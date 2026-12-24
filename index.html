@@ -39,10 +39,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill:active,.rb.on{background:#5a5047}
 #pad{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));width:210px;height:200px}
 .rb{position:absolute;border-radius:50%;background:#211c17b3;border:2px solid #fffa;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px}
-#bHand{right:0;bottom:0;width:92px;height:92px;border-color:var(--acc);font-size:13px}
+#bHand{display:none!important}
 #bBreak{right:100px;bottom:0;width:68px;height:68px}
-#bUse{right:176px;bottom:90px;width:56px;height:56px}
-#bJump{right:12px;bottom:100px;width:68px;height:68px}
+#bUse{right:12px;bottom:100px;width:68px;height:68px}
+#bJump{right:0;bottom:0;width:92px;height:92px;border-color:var(--acc);font-size:14px}
 #bRun{right:100px;bottom:80px;width:62px;height:62px}#bRun.lit{background:#d9a23acc;color:#16120e}
 #joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#fff1;left:calc(30px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom))}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5;border:2px solid #fff9}
@@ -133,7 +133,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.16.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.17.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1205,7 +1205,7 @@ function finishPlank(o, tg, n) {
     if (autoFasten(o, n)) return say('Angebaut und sofort ' + (holz ? 'festgenagelt (2 Nägel)' : 'festgeschraubt (2 Schrauben)'));
     return say('Angebaut - aber lose, du hast keine ' + (holz ? 'Nägel' : 'Schrauben') + ' mehr.');
   }
-  say(`${f.n} hingelegt. Festmachen: ${holz ? 'Hammer' : 'Schrauber'} in die Hand und ${isTouch ? 'den großen Knopf' : 'Linksklick'} - der ${holz ? 'Nagel' : 'Schraube'} kommt genau da rein, wo du hinschaust.`);
+  say(`${f.n} hingelegt. Festmachen: ${holz ? 'Hammer' : 'Schrauber'} in die Hand und ${isTouch ? 'aufs Bild tippen' : 'Linksklick'} - der ${holz ? 'Nagel' : 'Schraube'} kommt genau da rein, wo du hinschaust.`);
 }
 
 // --- R halten + Maus = drehen
@@ -1710,11 +1710,11 @@ const TUT = [
   ['move', 'Lauf mit dem Joystick links ein paar Schritte. Wisch rechts über den Bildschirm, um dich umzuschauen.'],
   ['jump', 'Spring mit dem Knopf „Springen“.'],
   ['holdwood', 'Tipp unten in der Leiste auf „Holz 100 cm“. Dann hast du es in der Hand.'],
-  ['bench', 'Geh zur Werkbank vor dir, schau sie an und tipp auf den großen Knopf „Auflegen“.'],
-  ['saw', 'Nimm die Säge (Platz 1), schau aufs Brett und halt den großen Knopf gedrückt. Die Länge stellst du mit „Benutzen“ an der Werkbank ein.'],
+  ['bench', 'Geh zur Werkbank vor dir, schau sie an und tipp einmal kurz rechts aufs Bild.'],
+  ['saw', 'Nimm die Säge (Platz 1), schau aufs Brett und halt den Finger rechts still aufs Bild. Die Länge stellst du mit „Benutzen“ an der Werkbank ein.'],
   ['pickup', 'Das abgesägte Stück ist runtergefallen. Lauf einfach drüber, dann hebst du es auf.'],
   ['switch', 'Links von der Werkbank steht ein Stromkreis. Schau auf den Schalter und tipp „Benutzen“: Die Lampe leuchtet!'],
-  ['place', 'Nimm den Holzblock (Platz 6) und stell ihn mit dem großen Knopf auf den Boden.'],
+  ['place', 'Nimm den Holzblock (Platz 6) und stell ihn hin: einmal kurz rechts aufs Bild tippen.'],
   ['bag', 'Öffne oben rechts deinen Rucksack und mach ihn wieder zu.'],
   ['phone', 'Hol dein Handy raus (oben rechts).'],
   ['buy', 'Kauf im Handy etwas, zum Beispiel ein Holzbrett 50 cm.'],
@@ -1845,7 +1845,7 @@ function putOnBench(o, h) {
   if (o.board) return say('Da liegt schon was drauf. Erst sägen oder im Werkbank-Menü wegnehmen.');
   o.board = h[0]; o.marks = []; const f = info(h[0]); o.cut = f.L ? Math.max(1, Math.min(o.cut || 30, f.L - 1)) : 30; remove(h[0], 1); drawBoard(o); event('bench');
   if (f.place === 'asm') return say(`${f.n} liegt auf der Werkbank. ${isTouch ? 'Benutzen' : keyName(key('use'))} = Teile ansehen, auseinandernehmen oder eins zum Sägen hinlegen.`);
-  say(`${f.n} liegt auf der Werkbank. ${isTouch ? 'Benutzen' : key('use').toUpperCase()} = Linien anzeichnen · Säge in die Hand und ${isTouch ? 'Hand' : 'Linksklick'} halten = sägen.`);
+  say(`${f.n} liegt auf der Werkbank. ${isTouch ? 'Benutzen' : key('use').toUpperCase()} = Linien anzeichnen · Säge in die Hand und ${isTouch ? 'Tippen' : 'Linksklick'} halten = sägen.`);
 }
 function sawTime(o, line, speed) {
   const [mat, T, Pp] = pieceGeo(o.board); const ln = Math.max(1, lineLenInside(line, Pp));
@@ -2366,14 +2366,14 @@ canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return; // Maustasten: siehe mousedown (jede Taste einzeln, auch gleichzeitig)
   e.preventDefault();
   if (e.clientX < innerWidth * .42 && joyId === null && !giz) { joyId = e.pointerId; const r = joyEl.getBoundingClientRect(); joyO = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; if (Math.hypot(e.clientX - joyO.x, e.clientY - joyO.y) > 90) { joyO = { x: e.clientX, y: e.clientY }; joyEl.style.left = (e.clientX - 60) + 'px'; joyEl.style.bottom = (innerHeight - e.clientY - 60) + 'px'; } moveJoy(e); }
-  else looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  else { const L = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, held: false }; looks.set(e.pointerId, L); L.tm = setTimeout(() => { if (looks.get(e.pointerId) === L && !L.moved && !menuOpen) { L.held = true; act('hand', true); } }, 350); }
 });
 function moveJoy(e) { let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } joy = { x: dx / m, y: dy / m }; joyK.style.transform = `translate(${dx}px,${dy}px)`; }
 addEventListener('pointermove', e => {
   if (giz && giz.drag && e.pointerId === giz.pid) return gizDrag(e.clientX, e.clientY);
   if (giz && !giz.drag && e.pointerType === 'mouse' && document.pointerLockElement !== canvas) gizHighlight(gizPickAt(e.clientX, e.clientY));
   if (e.pointerId === joyId) return moveJoy(e);
-  const l = looks.get(e.pointerId); if (l) { const s = .0055 * S.opt.look; yaw -= (e.clientX - l.x) * s; pitch -= (e.clientY - l.y) * s * S.opt.lookY * (S.opt.invY ? -1 : 1); l.x = e.clientX; l.y = e.clientY; event('look'); }
+  const l = looks.get(e.pointerId); if (l) { if (!l.moved && Math.hypot(e.clientX - l.sx, e.clientY - l.sy) > 14) l.moved = true; const s = .0055 * S.opt.look; yaw -= (e.clientX - l.x) * s; pitch -= (e.clientY - l.y) * s * S.opt.lookY * (S.opt.invY ? -1 : 1); l.x = e.clientX; l.y = e.clientY; event('look'); }
   else if (e.pointerType === 'mouse' && document.pointerLockElement === canvas) {
     if (turning) turnBy(e.movementX * .6 * S.opt.turnS, e.movementY * .6 * S.opt.turnS, 0);
     else { const s = .0025 * S.opt.look; yaw -= e.movementX * s; pitch -= e.movementY * s * S.opt.lookY * (S.opt.invY ? -1 : 1); }
@@ -2383,7 +2383,7 @@ addEventListener('pointermove', e => {
 const endPtr = e => {
   if (giz && e.pointerId === giz.pid) { gizEnd(); giz.pid = null; }
   if (giz && e.pointerType === 'mouse' && e.button === 2 && giz.look) { giz.look = false; if (document.pointerLockElement) document.exitPointerLock(); }
-  if (e.pointerId === joyId) { joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; joyEl.style.left = ''; joyEl.style.bottom = ''; } looks.delete(e.pointerId);
+  if (e.pointerId === joyId) { joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; joyEl.style.left = ''; joyEl.style.bottom = ''; } { const L = looks.get(e.pointerId); if (L) { clearTimeout(L.tm); if (L.held) act('hand', false); else if (!L.moved && e.type === 'pointerup' && performance.now() - L.t < 350 && !menuOpen) { act('hand', true); act('hand', false); } } } looks.delete(e.pointerId);
 };
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -2429,7 +2429,7 @@ function updHint(a) {
     if (k === 'obj') {
       const fi = info(x.id); t = fi.n;
       if (x.t === 'holo') t = 'Bauplan ' + MACH[fi.mach].n + ` · ${isTouch ? 'Benutzen' : keyName(key('use'))} = Material ansehen und bauen`;
-      else if (x.id === 'werkbank') { if (x.board) { const nm = (x.marks || []).length; t += `: ${info(x.board).n}` + (nm ? `, ${nm} Linie${nm > 1 ? 'n' : ''} angezeichnet (rot wird zuerst gesägt)` : `, Schnitt bei ${x.cut} cm` + (isTouch ? '' : ' (Mausrad)')) + ` · ${isTouch ? 'Benutzen' : keyName(key('use'))} = Linien anzeichnen · ${isTouch ? 'Hand' : keyName(key('hand'))} ohne Säge = Holz nehmen`; hb = h && /^t:(saege|metallsaege)/.test(h[0]) ? 'Sägen<br>(halten)' : 'Nehmen'; } else if (f && f.mat) hb = 'Auflegen'; }
+      else if (x.id === 'werkbank') { if (x.board) { const nm = (x.marks || []).length; t += `: ${info(x.board).n}` + (nm ? `, ${nm} Linie${nm > 1 ? 'n' : ''} angezeichnet (rot wird zuerst gesägt)` : `, Schnitt bei ${x.cut} cm` + (isTouch ? '' : ' (Mausrad)')) + ` · ${isTouch ? 'Benutzen' : keyName(key('use'))} = Linien anzeichnen · ${isTouch ? 'Tippen' : keyName(key('hand'))} ohne Säge = Holz nehmen`; hb = h && /^t:(saege|metallsaege)/.test(h[0]) ? 'Sägen<br>(halten)' : 'Nehmen'; } else if (f && f.mat) hb = 'Auflegen'; }
       else if (x.t === 'plank') { t += ` (${(x.nl || []).length} ${fi.mat === 'holz' ? 'Nägel' : 'Schrauben'})` + ((x.nl || []).length || isTouch ? '' : ` · ${keyName(key('rot'))} halten + Maus = drehen`); if (h && /^t:(hammer|schrauber)/.test(h[0])) hb = fi.mat === 'holz' ? 'Nageln' : 'Schrauben'; }
       else if (fi.col) t += ` (${Math.round(x.fill ?? 100)} % voll)`;
       else if (fi.cap > 0) t += ` (${Math.round((x.charge ?? fi.cap) / fi.cap * 100)} %)`;
@@ -2439,13 +2439,13 @@ function updHint(a) {
     } else if (k === 'pile') t = { holz: 'Holzstapel', metall: 'Metallstangen', kiste: 'Kisten', glas: 'Glas', schrott: 'Schrott', werkzeug: 'Werkzeugkiste' }[x.userData.pile.kind] + ` (${x.userData.pile.left}x) · ${isTouch ? 'Benutzen' : '[' + keyName(key('use')) + ']'} = durchsuchen`;
     else if (k === 'body') t = info(x.userData.body.id).n + ` · drüberlaufen oder ${isTouch ? 'Benutzen' : '[' + keyName(key('use')) + ']'} = aufheben`;
     else if (k === 'sock') t = 'Steckdose';
-    else if (k === 'duct') t = `Kabelkanal · ${selCable ? (isTouch ? 'Hand' : 'Linksklick') + ' = Kabel hier reinlegen · ' : ''}${isTouch ? 'Abbauen halten' : 'Rechtsklick halten'} = abbauen`;
+    else if (k === 'duct') t = `Kabelkanal · ${selCable ? (isTouch ? 'Tippen' : 'Linksklick') + ' = Kabel hier reinlegen · ' : ''}${isTouch ? 'Abbauen halten' : 'Rechtsklick halten'} = abbauen`;
   }
   if (h && h[0] === 'kabel') hb = cableStart ? 'Kabel<br>Ende' : 'Kabel<br>Anfang';
-  else if (isGlue(h)) { hb = 'Kleben'; t = !glue ? `${info(h[0]).n}: ${isTouch ? 'Hand' : 'Linksklick'} = erste Ecke vom Kasten (Mausrad = näher/weiter)` : !glue.sel ? 'Hinschauen, Mausrad = weiter/näher, Klick = Kasten fertig · Esc = abbrechen' : `Teile anklicken = rein/raus · ${keyName(key('ok'))} oder Klick daneben = kleben · Esc = abbrechen`; }
-  else if (isBrush(h)) { hb = f.erase ? 'Radieren' : 'Malen'; const bl = brushLoad(h[0]), pn = bl && PAINTS.find(p => p[0] === bl[0]); if (a && a.t[0] === 'obj' && info(a.t[1].id).col && !f.erase) t = `${isTouch ? 'Hand' : 'Linksklick'} = Pinsel in ${info(a.t[1].id).n} tauchen (${Math.round(a.t[1].fill ?? 100)} % voll)`; else t = f.erase ? `${isTouch ? 'Hand' : 'Linksklick'} halten = Farbe wegradieren` : pn ? `Pinsel: ${pn[1]}, noch ${Math.max(1, Math.round(bl[1] / f.load * 100))} % · ${isTouch ? 'Hand' : 'Linksklick'} halten = malen` : 'Pinsel ist trocken: Farbeimer hinstellen und mit dem Pinsel anklicken.'; }
-  else if (isPaper(h)) { hb = 'Malen'; t = `${isTouch ? 'Hand' : 'Linksklick'} = malen und schreiben · ${isTouch ? 'Werfen' : keyName(key('throw'))} = fallen lassen`; }
-  else if (h && h[0] === 'kabelkanal') { hb = 'Kanal<br>ziehen'; if (!ductDrag) t = (t ? t + ' · ' : '') + (selCable ? 'Kabel in der Hand: Kanäle anklicken = Kabel rein · woanders klicken = loslassen' : `Kabelkanal: auf Wand, Decke oder Boden ${isTouch ? 'Knopf' : 'Linksklick'} halten und ziehen · Kabel anklicken, dann Kanäle anklicken = Kabel rein`); }
+  else if (isGlue(h)) { hb = 'Kleben'; t = !glue ? `${info(h[0]).n}: ${isTouch ? 'Tippen' : 'Linksklick'} = erste Ecke vom Kasten (Mausrad = näher/weiter)` : !glue.sel ? 'Hinschauen, Mausrad = weiter/näher, Klick = Kasten fertig · Esc = abbrechen' : `Teile anklicken = rein/raus · ${keyName(key('ok'))} oder Klick daneben = kleben · Esc = abbrechen`; }
+  else if (isBrush(h)) { hb = f.erase ? 'Radieren' : 'Malen'; const bl = brushLoad(h[0]), pn = bl && PAINTS.find(p => p[0] === bl[0]); if (a && a.t[0] === 'obj' && info(a.t[1].id).col && !f.erase) t = `${isTouch ? 'Tippen' : 'Linksklick'} = Pinsel in ${info(a.t[1].id).n} tauchen (${Math.round(a.t[1].fill ?? 100)} % voll)`; else t = f.erase ? `${isTouch ? 'Tippen' : 'Linksklick'} halten = Farbe wegradieren` : pn ? `Pinsel: ${pn[1]}, noch ${Math.max(1, Math.round(bl[1] / f.load * 100))} % · ${isTouch ? 'Tippen' : 'Linksklick'} halten = malen` : 'Pinsel ist trocken: Farbeimer hinstellen und mit dem Pinsel anklicken.'; }
+  else if (isPaper(h)) { hb = 'Malen'; t = `${isTouch ? 'Tippen' : 'Linksklick'} = malen und schreiben · ${isTouch ? 'Werfen' : keyName(key('throw'))} = fallen lassen`; }
+  else if (h && h[0] === 'kabelkanal') { hb = 'Kanal<br>ziehen'; if (!ductDrag) t = (t ? t + ' · ' : '') + (selCable ? 'Kabel in der Hand: Kanäle anklicken = Kabel rein · woanders klicken = loslassen' : `Kabelkanal: auf Wand, Decke oder Boden ${isTouch ? 'den Finger aufs Bild' : 'Linksklick'} halten und ziehen · Kabel anklicken, dann Kanäle anklicken = Kabel rein`); }
   else if (hb === 'Hand' && f) hb = f.place === 'phys' ? 'Werfen' : f.place === 'plank' ? 'Hinlegen' : f.place ? 'Hinstellen' : 'Hand';
   if (cableStart) t = 'Kabel liegt an: ' + nameOf(cableStart) + (t ? ' · ' + t : '');
   if (h && !isTouch) t += (t ? ' · ' : '') + f.n + (f.place === 'plank' ? ` · ${keyName(key('rot'))} halten + Maus = drehen/kippen, Mausrad = aufstellen` + (attachTarget(a) ? ' · Klick = anbauen' : '') : '');
@@ -2516,7 +2516,7 @@ function renderMenu() {
       h += `<p style="margin:0 0 8px;color:#cbbfa9">Gebaute Sachen bringen den vollen Preis, Material die Hälfte. Verdient bisher: ${eur(S.earned)} · gebaut: ${S.built}</p>`;
       inv.forEach((s, i) => { if (!s) return; const v = sellValue(s); h += `<div class="row">${slotHTML(s)}<div class="t">${esc(info(s[0]).n)}<small>${eur(v)} pro Stück</small></div><button class="btn y" data-sell="${i}">1 verkaufen</button>${s[1] > 1 ? `<button class="btn" data-sellall="${i}">Alle (${eur(v * s[1])})</button>` : ''}</div>`; });
     } else {
-      h += `<h3>Handy</h3><p>Links: Joystick zum Laufen (ganz nach außen = rennen). Rechts übers Bild wischen = umschauen.<br>Großer Knopf: hinstellen, Holz auf die Werkbank legen, Kabel verbinden, nageln. Gedrückt halten an der Werkbank = sägen.<br>Abbauen: gedrückt halten (mit Hammer geht's schneller).<br>Benutzen: Schalter, Werkbank, Kisten, Stapel durchsuchen.<br>Drehen: dreht, was du hinstellst. Bei Brettern: flach oder hochkant.</p>`;
+      h += `<h3>Handy</h3><p>Links: Joystick zum Laufen (ganz nach außen = rennen). Rechts übers Bild wischen = umschauen. Rennen: Knopf antippen (an/aus). Springen: großer Knopf unten rechts.<br>Rechts kurz aufs Bild tippen: hinstellen, Holz auf die Werkbank legen, Kabel verbinden, nageln. Finger still aufs Bild halten = sägen, malen, Kabelkanal ziehen. Leere Hand: unten in der Leiste das ✋ antippen.<br>Abbauen: gedrückt halten (mit Hammer geht's schneller).<br>Benutzen: Schalter, Werkbank, Kisten, Stapel durchsuchen.<br>Drehen: dreht, was du hinstellst. Bei Brettern: flach oder hochkant.</p>`;
       h += `<h3>Computer</h3><p>${['vor', 'links', 'zurueck', 'rechts'].map(a => keyName(key(a))).join(' ')} laufen, Maus schauen, ${keyName(key('run'))} rennen, ${keyName(key('jump'))} springen.<br>${keyName(key('hand'))} hinstellen, halten = sägen, ${keyName(key('brk'))} halten = abbauen.<br>${keyName(key('use'))} benutzen, ${keyName(key('bag'))} Rucksack, ${keyName(key('phone'))} Handy, ${keyName(key('rot'))} drehen, ${keyName(key('throw'))} werfen. Mausrad auf der Werkbank: Schnittlänge.<br>Alle Tasten und eigene Kurztasten kannst du unter Einstellungen ändern.</p>`;
       h += `<h3>Strom</h3><p>Kabel in die Hand, erstes Teil antippen, dann das zweite. Strom kommt aus Batterien, Solarpanels oder den Steckdosen an den kleinen gelben Stromsäulen. Schalter, Hebel, Knöpfe und Druckplatten unterbrechen den Strom. Ein Motor dreht Räder und Zahnräder, die direkt daneben stehen.</p>`;
     }
@@ -2531,7 +2531,7 @@ function renderMenu() {
       h += `<h3>Baupläne (grün = hast du, rot = fehlt noch)</h3>`;
       for (const r of REC) { const nd = needs(r, where), ok = nd.every(x => x[1]); h += `<div class="row">${slotHTML(['p:' + r.id, 1, null])}<div class="t"><b>${esc(r.n)}</b> · ${eur(r.sell)}<small>${nd.map(([l, g]) => `<span class="${g ? 'ok' : 'no'}">${esc(l)}</span>`).join(' · ')}</small></div><button class="btn y ${ok ? '' : 'off'}" data-craft="${r.id}">Bauen</button></div>`; }
     } else if (!o.board) {
-      h += `<p style="color:#cbbfa9">Leg zuerst Holz oder Metall auf die Werkbank: in die Hand nehmen, auf die Werkbank schauen und ${isTouch ? 'den großen Knopf tippen' : 'Linksklick'}.<br>Dann kannst du hier Linien zeichnen und sägen - gerade oder rund.</p>`;
+      h += `<p style="color:#cbbfa9">Leg zuerst Holz oder Metall auf die Werkbank: in die Hand nehmen, auf die Werkbank schauen und ${isTouch ? 'aufs Bild tippen' : 'Linksklick'}.<br>Dann kannst du hier Linien zeichnen und sägen - gerade oder rund.</p>`;
     } else if (o.board.startsWith('bt:')) {
       h += asmBenchHTML(o);
     } else {
@@ -2544,7 +2544,7 @@ function renderMenu() {
         h += `<div class="row"><div class="t">Vorschlag (grün):</div>${[['gerade', 'Gerade machen'], ['rund', 'Rund machen'], ['frei', 'So lassen']].map(([k, l]) => `<button class="btn ${sg && sg[0] === k ? 'y' : ''}" data-stroke="${k}">${l}</button>`).join('')}<button class="btn" data-stroke="weg">Weg damit</button></div>`;
       } else h += `<p style="margin:6px 0;color:#cbbfa9">Zeichnen: ${isTouch ? 'mit dem Finger' : 'mit gedrückter Maustaste'} über das Holz ziehen (am besten ganz durch). Danach: gerade machen, rund machen oder so lassen.</p>`;
       const nm = (o.marks || []).length;
-      h += `<div class="row"><div class="t ok">${nm} Linie${nm === 1 ? '' : 'n'} · Sägen: Menü zu, Säge in die Hand, ${isTouch ? 'Hand' : 'Linksklick'} an der Werkbank halten</div>${nm ? '<button class="btn" data-a="popmark">Letzte weg</button><button class="btn" data-a="clrmark">Alle weg</button>' : ''}</div>`;
+      h += `<div class="row"><div class="t ok">${nm} Linie${nm === 1 ? '' : 'n'} · Sägen: Menü zu, Säge in die Hand, ${isTouch ? 'Tippen' : 'Linksklick'} an der Werkbank halten</div>${nm ? '<button class="btn" data-a="popmark">Letzte weg</button><button class="btn" data-a="clrmark">Alle weg</button>' : ''}</div>`;
     }
   } else if (m === 'holo') {
     const o = mobj, f = info(o.id), mm = MACH[f.mach], r = Object.assign({}, MNEEDS[f.mach], { tools: ['schrauber'] }), nd = needs(r, pos);
