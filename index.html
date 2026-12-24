@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bBreak{right:100px;bottom:0;width:68px;height:68px}
 #bUse{right:12px;bottom:100px;width:68px;height:68px}
 #bJump{right:100px;bottom:80px;width:62px;height:62px}
+#bRun{right:170px;bottom:86px;width:56px;height:56px}#bRun.lit{background:#d9a23acc;color:#16120e}
 #joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#fff1;left:calc(30px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom))}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5;border:2px solid #fff9}
 body.desk #pad,body.desk #joy,body.desk #topr{display:none}
@@ -131,7 +132,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.15.1</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.15.2</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -151,6 +152,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <div id="joy"><i></i></div>
   <div id="pad">
     <button class="rb b" id="bJump" data-k="jump">Springen</button>
+    <button class="rb b" id="bRun" data-k="sprint">Rennen</button>
     <button class="rb b" id="bUse" data-k="use">Benutzen</button>
     <button class="rb b" id="bBreak" data-k="brk">Abbauen<br>(halten)</button>
     <button class="rb b" id="bHand" data-k="hand">Hand</button>
@@ -2329,6 +2331,7 @@ function act(k, down) {
   if (k === 'jump') { btn.jump = down; return; }
   if (!down) return;
   if (k === 'use') { const a = aim(); if (held() && held()[0] === 'kabel' && a && (a.t[0] === 'sock')) return cableClick(a); use(a); }
+  if (k === 'sprint') { touchRun = !touchRun; $('#bRun').classList.toggle('lit', touchRun); }
   if (k === 'rot') rotTap();
   if (k === 'throw') throwOne();
   if (k === 'bag') toggleMenu('bag');
@@ -2963,7 +2966,7 @@ addEventListener('auxclick', e => { if (swallowClick) { swallowClick = false; e.
 addEventListener('wheel', e => { if (!rebind) return; e.preventDefault(); e.stopPropagation(); assignKey(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { capture: true, passive: false });
 addEventListener('mouseup', e => { if (e.button > 2) e.preventDefault(); keyUp('mouse' + e.button); });
 
-let lastVor = 0, sprint = false; // zweimal schnell Vorwärts = rennen (wie bei vielen Spielen)
+let lastVor = 0, sprint = false, touchRun = false; // zweimal schnell Vorwärts = rennen (wie bei vielen Spielen)
 function keyDown(k) {
   if (keys[k]) return; keys[k] = true;
   const is = a => S.opt.keys[a] === k;
@@ -3284,7 +3287,7 @@ function move(dt) {
   if (!menuOpen) {
     fx = joy.x; fz = -joy.y; run = Math.hypot(joy.x, joy.y) > .95;
     if (keys[key('vor')]) fz += 1; if (keys[key('zurueck')]) fz -= 1; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; if (keys[key('run')]) run = true;
-    if (sprint && !keys[key('vor')]) sprint = false; if (sprint) run = true;
+    if (sprint && !keys[key('vor')]) sprint = false; if (sprint || touchRun) run = true;
   }
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
@@ -3320,7 +3323,7 @@ let last = performance.now(), saveT = 0, simT = 0, bob = 0, lastAim = null, paus
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now; if (!started) { renderer.render(scene, camera); return; }
-  T += dt; netTick(dt);
+  T += dt; try { netTick(dt); } catch (e) { if (!window.__netErr) { window.__netErr = 1; console.error(e); } }
   const l = move(dt);
   chunkLoad();
   camera.position.set(pos.x, pos.y + EYE, pos.z);
@@ -3708,7 +3711,7 @@ function netTick(dt) {
     if (sh && !known && typeof pr.id === 'string' && !(performance.now() - (skinAsked.get(sh) || -1e9) < 5000)) { skinAsked.set(sh, performance.now()); netSend({ t: 'skinq', to: pr.id, h: sh }); }
     if (!A || A.userData.n !== n || (ready && A.userData.h !== sh) || (!ready && !A.userData.def && DEF_SKIN && DEF_SKIN.c)) { const old = A; A = makeAvatar(ready ? sh : null, n); if (old) { A.position.copy(old.position); freeAvatar(old); } else A.position.set(...pr.p.map(v => +v || 0)); scene.add(A); avatars.set(peer, A); }
     const to = new THREE.Vector3(...pr.p.map(v => +v || 0)), sp = to.distanceTo(A.position); A.position.lerp(to, Math.min(1, dt * 10));
-    A.rotation.y = +pr.y || 0; // Gesicht zeigt dahin, wohin der Spieler schaut const u = A.userData; u.walk += Math.min(sp, .5) * dt * 60; const sw = Math.sin(u.walk) * Math.min(1, sp * 8) * .6;
+    A.rotation.y = +pr.y || 0; /* Gesicht zeigt dahin, wohin der Spieler schaut */ const u = A.userData; u.walk += Math.min(sp, .5) * dt * 60; const sw = Math.sin(u.walk) * Math.min(1, sp * 8) * .6;
     u.legL.rotation.x = sw; u.legR.rotation.x = -sw; u.armL.rotation.x = -sw; u.armR.rotation.x = sw;
   }
   for (const [p, A] of avatars) if (!seen.has(p)) { freeAvatar(A); avatars.delete(p); }
