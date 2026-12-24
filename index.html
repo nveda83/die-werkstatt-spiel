@@ -48,6 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5;border:2px solid #fff9}
 body.desk #pad,body.desk #joy,body.desk #topr{display:none}
 #tpbox{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#211c17ee;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:6;text-align:center;max-width:90vw}#tpbox .btn{margin:6px 4px 0;pointer-events:auto}#tptxt{font-weight:700}
+#layed{position:fixed;inset:0;z-index:30;background:#0002;touch-action:none;pointer-events:auto}#layed *{pointer-events:auto}.layon{outline:2px dashed #ffc21acc!important;outline-offset:2px}.laysel{outline:3px solid #ffc21a!important}#laypan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:80vh;overflow:auto;background:#211c17f2;border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px}#laypan .hd{font-weight:800;cursor:move;padding:4px 0;user-select:none}#laypan .row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:3px 8px;min-height:0}#laypan .btn{padding:5px 10px;min-height:0;height:auto;font-size:13px}#laypan.fade{opacity:.25}body.laymode #pause{display:none!important}#laypan .row>span{flex:1}#laypan input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}#laypan input[type=range]{flex:1.4}#laypan .btn{margin:3px 2px}#laypan small{color:#cbbfa9}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
 #keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
 body.desk #keys{display:block}
@@ -133,7 +134,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.17.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.18.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -168,6 +169,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   </div>
   <div id="bar" class="b"></div>
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
+  <div id="layed" style="display:none"><div id="laypan"></div></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
   <button class="pill b" id="gmdesk" data-k="gmenu">☰ Menü</button>
   <div id="gizval"></div>
@@ -899,7 +901,7 @@ const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 // PC (Maus) oder Handy (Touch)? Ein PC mit Maus bekommt immer die PC-Steuerung - auch wenn der Bildschirm Touch kann.
 let isTouch = !matchMedia('(any-pointer:fine)').matches && (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window);
-function setTouch(t) { if (t === isTouch) return; isTouch = t; document.body.classList.toggle('desk', !t); if (typeof updTut === 'function') { updTut(); updKeys(); } }
+function setTouch(t) { if (t === isTouch) return; isTouch = t; document.body.classList.toggle('desk', !t); if (typeof layApply === 'function') layApply(); if (typeof updTut === 'function') { updTut(); updKeys(); } }
 document.body.classList.toggle('desk', !isTouch);
 addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') setTouch(false); else if (e.pointerType === 'touch') setTouch(true); }, true);
 addEventListener('keydown', () => setTouch(false), true);
@@ -1050,7 +1052,7 @@ S.opt.keys = Object.assign(Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), S
 const key = a => S.opt.keys[a];
 const keyName = k => !k ? '—' : ({ mouse0: 'Linksklick', mouse1: 'Mausrad-Klick', mouse2: 'Rechtsklick', mouse3: 'Maustaste 4', mouse4: 'Maustaste 5', wheelup: 'Mausrad hoch', wheeldown: 'Mausrad runter', backspace: 'Rücktaste', escape: 'Esc', capslock: 'Feststell', ' ': 'Leertaste', shift: 'Shift', control: 'Strg', alt: 'Alt', tab: 'Tab', enter: 'Enter', arrowup: 'Pfeil hoch', arrowdown: 'Pfeil runter', arrowleft: 'Pfeil links', arrowright: 'Pfeil rechts' }[k] || k.toUpperCase());
 let rebind = null;
-function lockMouse() { if (isTouch || document.pointerLockElement === canvas) return; try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (_) { } }
+function lockMouse() { if (isTouch || document.pointerLockElement === canvas) return; { const le = document.getElementById('layed'); if (le && le.style.display === 'block') return; } try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (_) { } }
 function save() { if (noSave) return; if (GUEST) { try { localStorage.setItem(SKEY, JSON.stringify({ v: 1, inv: S.inv, money: S.money, p: [pos.x, pos.y, pos.z], opt: S.opt })); } catch (e) { } return; } try { S.p = [pos.x, pos.y, pos.z]; S.yaw = yaw; S.pitch = pitch; S.objs = [...objs.values()]; localStorage.setItem(SKEY, JSON.stringify(S)); saveWarned = false; } catch (e) { if (!saveWarned && typeof say === 'function') { saveWarned = true; say('Achtung: Der Spielstand ist zu groß zum Speichern. Radiere etwas Farbe weg oder bau etwas ab.'); } } }
 let saveWarned = false;
 
@@ -2365,7 +2367,8 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (e.pointerType === 'mouse') return; // Maustasten: siehe mousedown (jede Taste einzeln, auch gleichzeitig)
   e.preventDefault();
-  if (e.clientX < innerWidth * .42 && joyId === null && !giz) { joyId = e.pointerId; const r = joyEl.getBoundingClientRect(); joyO = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; if (Math.hypot(e.clientX - joyO.x, e.clientY - joyO.y) > 90) { joyO = { x: e.clientX, y: e.clientY }; joyEl.style.left = (e.clientX - 60) + 'px'; joyEl.style.bottom = (innerHeight - e.clientY - 60) + 'px'; } moveJoy(e); }
+  const jl = layCur().joy, jr = jl && jl.x != null ? joyEl.getBoundingClientRect() : null, inJoy = jr ? (Math.hypot(e.clientX - jr.left - jr.width / 2, e.clientY - jr.top - jr.height / 2) < jr.width * .9 || (jl.x < .45 && e.clientX < innerWidth * .42)) : e.clientX < innerWidth * .42;
+  if (inJoy && joyId === null && !giz) { joyId = e.pointerId; const r = joyEl.getBoundingClientRect(); joyO = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; if (Math.hypot(e.clientX - joyO.x, e.clientY - joyO.y) > 90) { joyO = { x: e.clientX, y: e.clientY }; if (layCur().joy && layCur().joy.x != null) { joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; } else { joyEl.style.left = (e.clientX - 60) + 'px'; joyEl.style.bottom = (innerHeight - e.clientY - 60) + 'px'; } } moveJoy(e); }
   else { const L = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, held: false }; looks.set(e.pointerId, L); L.tm = setTimeout(() => { if (looks.get(e.pointerId) === L && !L.moved && !menuOpen) { L.held = true; act('hand', true); } }, 350); }
 });
 function moveJoy(e) { let dx = e.clientX - joyO.x, dy = e.clientY - joyO.y; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } joy = { x: dx / m, y: dy / m }; joyK.style.transform = `translate(${dx}px,${dy}px)`; }
@@ -2383,7 +2386,7 @@ addEventListener('pointermove', e => {
 const endPtr = e => {
   if (giz && e.pointerId === giz.pid) { gizEnd(); giz.pid = null; }
   if (giz && e.pointerType === 'mouse' && e.button === 2 && giz.look) { giz.look = false; if (document.pointerLockElement) document.exitPointerLock(); }
-  if (e.pointerId === joyId) { joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; joyEl.style.left = ''; joyEl.style.bottom = ''; } { const L = looks.get(e.pointerId); if (L) { clearTimeout(L.tm); if (L.held) act('hand', false); else if (!L.moved && e.type === 'pointerup' && performance.now() - L.t < 350 && !menuOpen) { act('hand', true); act('hand', false); } } } looks.delete(e.pointerId);
+  if (e.pointerId === joyId) { joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; joyEl.style.left = ''; joyEl.style.bottom = ''; joyEl.style.top = ''; layApply(); } { const L = looks.get(e.pointerId); if (L) { clearTimeout(L.tm); if (L.held) act('hand', false); else if (!L.moved && e.type === 'pointerup' && performance.now() - L.t < 350 && !menuOpen) { act('hand', true); act('hand', false); } } } looks.delete(e.pointerId);
 };
 addEventListener('pointerup', endPtr); addEventListener('pointercancel', endPtr);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -2824,6 +2827,7 @@ mbody.addEventListener('click', e => {
   if (a === 'skundo') { (mstate.sk || []).pop(); renderMenu(); }
   if (a && a.startsWith('rdef|')) { const k = a.slice(5); S.opt[k] = { look: 1, lookY: 1, turnS: 1, fov: 75 }[k]; if (k === 'fov') { camera.fov = S.opt.fov; camera.updateProjectionMatrix(); } renderMenu(); }
   if (a === 'repair') { const o = mobj, mm = MACH[info(o.id).mach], cost = Math.round(mm.price * .3 * (1 - o.u / mm.u)); if (S.money >= cost) { S.money -= cost; o.u = mm.u; say('Repariert!'); updBar(); } }
+  if (a === 'layed') { layOpen(); closeMenu(); return; }
   if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => say('Vollbild geht hier leider nicht.')); } catch (_) { say('Vollbild geht hier leider nicht.'); } }
   if (a === 'tut') { S.tutOff = !S.tutOff; if (!S.tutOff && S.tut >= TUT.length) S.tut = 0; updTut(); renderMenu(); }
   if (a === 'askreset') { mstate.reset = true; renderMenu(); }
@@ -2859,6 +2863,7 @@ function einstHTML() {
         for (const [a, l, , g] of ACTIONS) { if (g !== grp) { grp = g; h += `<div class="kgrp">${g}</div>`; } h += `<div class="row"><div class="t">${l}</div><button class="btn key ${rebind === a ? 'y' : ''}" data-rebind="${a}">${rebind === a ? '...' : esc(keyName(key(a)))}</button></div>`; }
         h += `<div class="row"><div class="t">Standard-Tasten</div><button class="btn" data-a="keyreset">Zurücksetzen</button></div>`;
       }
+      h += `<div class="row"><div class="t">${isTouch ? 'Knöpfe anpassen' : 'Leiste und Farben anpassen'}<small>${isTouch ? 'Alle Knöpfe, Joystick und Leiste verschieben, größer oder kleiner machen und die Farben ändern' : 'Die Leiste verschieben und größer machen, Farben der Knöpfe ändern'}</small></div><button class="btn y" data-a="layed">Anpassen</button></div>`;
       h += `<div class="row"><div class="t">Vollbild</div><button class="btn" data-a="full">Vollbild an/aus</button></div>`;
       h += `<div class="row"><div class="t">Tutorial</div><button class="btn" data-a="tut">${S.tutOff ? 'Wieder zeigen' : 'Ausblenden'}</button></div>`;
       h += `<div class="row"><div class="t">Neues Spiel<small>Alles Gebaute und dein Geld sind dann weg.</small></div>${mstate.reset ? '<button class="btn" data-a="noreset">Nein</button><button class="btn y" data-a="reset">Ja, neu anfangen</button>' : '<button class="btn" data-a="askreset">Neues Spiel</button>'}</div>`;
@@ -2896,6 +2901,90 @@ function voiceHTML() {
   for (const { pr } of L) { const id = pr.id.slice(0, 12), mu = V.mute.has(id), sp = voiceSpeaking(id); h += `<div class="row"><div class="t">${sp ? '🔊 ' : ''}${esc(cleanName(pr.n))}</div><button class="btn ${mu ? 'y' : ''}" data-vmute="${esc(id)}">${mu ? 'Stumm' : 'Hörbar'}</button></div>`; }
   h += `<p style="color:#cbbfa9;font-size:13px">Das Mikrofon ist am Anfang immer aus. „Stumm“ gilt nur für dich.</p>`;
   return h;
+}
+// --- Knöpfe anpassen: verschieben, Größe, Farben (Tablet alles, PC Leiste + Farben). Gespeichert im Browser, für alle Welten.
+const LAY_EL = [['bar', 'Leiste', 0], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
+let LAY = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_lay') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } })();
+LAY.t = LAY.t || {}; LAY.d = LAY.d || {};
+const laySave = () => { try { localStorage.setItem('werkstatt_lay', JSON.stringify(LAY)); } catch (_) { } };
+const layCur = () => LAY[isTouch ? 't' : 'd'];
+const layEl = id => id.startsWith('p:') ? document.querySelector(`#topr [data-k="${id.slice(2)}"]`) : document.getElementById(id);
+const layList = () => LAY_EL.filter(([id, , m]) => m === 0 || (m === 1) === isTouch).filter(([id]) => { const el = layEl(id); return el && getComputedStyle(el).display !== 'none'; });
+const layCanMove = id => isTouch || id === 'bar';
+const HEX = /^#[0-9a-f]{6}$/i;
+function layApplyOne(id) {
+  const el = layEl(id); if (!el) return; const o = layCur()[id] || {}, st = el.style;
+  for (const k of ['position', 'left', 'top', 'right', 'bottom', 'transform', 'margin', 'background', 'color', 'borderColor', 'opacity', 'zIndex']) st[k] = '';
+  if (layCanMove(id) && typeof o.x === 'number' && typeof o.y === 'number') { st.position = 'fixed'; st.left = (Math.max(0, Math.min(1, o.x)) * 100) + '%'; st.top = (Math.max(0, Math.min(1, o.y)) * 100) + '%'; st.right = st.bottom = 'auto'; st.margin = '0'; st.transform = `translate(-50%,-50%) scale(${Math.max(.4, Math.min(2.5, +o.s || 1))})`; }
+  if (HEX.test(o.bg || '')) st.background = o.bg + (o.op != null ? Math.round(Math.max(.15, Math.min(1, o.op)) * 255).toString(16).padStart(2, '0') : 'd0');
+  if (HEX.test(o.fg || '')) st.color = o.fg; if (HEX.test(o.bd || '')) st.borderColor = o.bd;
+}
+function layApply() { for (const [id] of LAY_EL) layApplyOne(id); document.documentElement.style.setProperty('--acc', HEX.test(LAY.acc || '') ? LAY.acc : '#ffc21a'); }
+const LE = { on: false, sel: null, drag: null };
+function layOpen() { if (document.pointerLockElement) document.exitPointerLock(); LE.on = true; LE.sel = null; document.body.classList.add('laymode'); $('#layed').style.display = 'block'; for (const [id] of layList()) layEl(id).classList.add('layon'); layPanel(); }
+function layClose() { LE.on = false; LE.drag = null; document.body.classList.remove('laymode'); $('#layed').style.display = 'none'; for (const [id] of LAY_EL) { const el = layEl(id); if (el) el.classList.remove('layon', 'laysel'); } laySave(); say('Gespeichert.'); }
+function laySel(id) { for (const [i] of LAY_EL) { const el = layEl(i); if (el) el.classList.toggle('laysel', i === id); } LE.sel = id; layPanel(); }
+function layPanel() {
+  const id = LE.sel, o = id ? (layCur()[id] || {}) : null, nm = id ? LAY_EL.find(x => x[0] === id)[1] : '';
+  const col = (k, l, def) => `<div class="row"><span>${l}</span><input type="color" data-lc="${k}" value="${HEX.test(o[k] || '') ? o[k] : def}"><button class="btn" data-ld="${k}">Standard</button></div>`;
+  let h = `<div class="hd" id="layhd">✥ ${isTouch ? 'Knöpfe anpassen' : 'Leiste und Farben'}</div>`;
+  if (!id) h += `<p style="margin:4px 0"><small>${isTouch ? 'Tipp einen Knopf, den Joystick oder die Leiste an. Zum Verschieben einfach mit dem Finger ziehen.' : 'Klick die Leiste oder den Menü-Knopf an. Die Leiste kannst du mit der Maus verschieben.'} Dieses Fenster kannst du oben am Titel wegziehen.</small></p>`;
+  else {
+    h += `<div style="font-weight:700;margin-top:4px">${esc(nm)}</div>`;
+    if (layCanMove(id)) h += `<div class="row"><span>Größe <b id="lsv">${Math.round((+o.s || 1) * 100)} %</b></span><input type="range" data-ls min="40" max="250" step="5" value="${Math.round((+o.s || 1) * 100)}"></div>`;
+    h += col('bg', 'Farbe', id === 'bar' ? '#000000' : '#211c17') + col('fg', 'Schrift', '#fffaf1') + (id === 'bar' ? '' : col('bd', 'Rand', '#5a5047'));
+    h += `<div class="row"><span>Deckkraft <b id="lov">${Math.round((o.op ?? .82) * 100)} %</b></span><input type="range" data-lo min="15" max="100" step="5" value="${Math.round((o.op ?? .82) * 100)}"></div>`;
+    h += `<div><button class="btn" data-la="all">Farben für alle Knöpfe</button><button class="btn" data-la="one">Diesen zurücksetzen</button></div>`;
+  }
+  h += `<div class="row" style="border-top:1px solid #5a5047;padding-top:6px"><span>Akzentfarbe<br><small>Rahmen, Markierung in der Leiste</small></span><input type="color" data-lacc value="${HEX.test(LAY.acc || '') ? LAY.acc : '#ffc21a'}"><button class="btn" data-la="acc">Standard</button></div>`;
+  h += `<div>${LE.reset ? '<button class="btn" data-la="nores">Nein</button><button class="btn y" data-la="res">Ja, alles zurück</button>' : '<button class="btn" data-la="ares">Alles zurücksetzen</button>'}<button class="btn y" data-la="ok">Fertig</button></div>`;
+  $('#laypan').innerHTML = h;
+}
+{
+  const ed = $('#layed'), pan = $('#laypan'); let panDrag = null;
+  const ent = id => (layCur()[id] = layCur()[id] || {});
+  ed.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    if (e.target.id === 'layhd') { const r = pan.getBoundingClientRect(); panDrag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top }; ed.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    if (pan.contains(e.target)) return;
+    e.preventDefault();
+    let hit = null, ha = 1e12; for (const x of layList()) { const r = layEl(x[0]).getBoundingClientRect(), A = r.width * r.height; if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6 && A < ha) { hit = x; ha = A; } }
+    const ok = !!hit;
+    if (!ok) { laySel(null); return; }
+    const id = hit[0]; laySel(id);
+    if (layCanMove(id)) { const o = ent(id), r = layEl(id).getBoundingClientRect(); if (typeof o.x !== 'number') { o.x = (r.left + r.width / 2) / innerWidth; o.y = (r.top + r.height / 2) / innerHeight; } LE.drag = { id, pid: e.pointerId, dx: e.clientX - o.x * innerWidth, dy: e.clientY - o.y * innerHeight }; ed.setPointerCapture(e.pointerId); layApplyOne(id); pan.classList.add('fade'); }
+  });
+  ed.addEventListener('pointermove', e => {
+    if (panDrag && e.pointerId === panDrag.id) { pan.style.transform = 'none'; pan.style.left = Math.max(0, Math.min(innerWidth - 60, e.clientX - panDrag.dx)) + 'px'; pan.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - panDrag.dy)) + 'px'; return; }
+    const d = LE.drag; if (!d || e.pointerId !== d.pid) return; const o = ent(d.id);
+    o.x = Math.max(.02, Math.min(.98, (e.clientX - d.dx) / innerWidth)); o.y = Math.max(.02, Math.min(.98, (e.clientY - d.dy) / innerHeight)); layApplyOne(d.id);
+  });
+  const up = e => { if (panDrag && e.pointerId === panDrag.id) panDrag = null; if (LE.drag && e.pointerId === LE.drag.pid) { LE.drag = null; pan.classList.remove('fade'); laySave(); } };
+  ed.addEventListener('pointerup', up); ed.addEventListener('pointercancel', up);
+  pan.addEventListener('input', e => {
+    const t = e.target, id = LE.sel;
+    if (t.dataset.lacc != null) { LAY.acc = t.value; layApply(); return; }
+    if (!id) return; const o = ent(id);
+    if (t.dataset.ls != null) { if (typeof o.x !== 'number') { const r = layEl(id).getBoundingClientRect(); o.x = (r.left + r.width / 2) / innerWidth; o.y = (r.top + r.height / 2) / innerHeight; } o.s = +t.value / 100; $('#lsv').textContent = t.value + ' %'; }
+    if (t.dataset.lo != null) { o.op = +t.value / 100; if (!HEX.test(o.bg || '')) o.bg = id === 'bar' ? '#000000' : '#211c17'; $('#lov').textContent = t.value + ' %'; }
+    if (t.dataset.lc) o[t.dataset.lc] = t.value;
+    layApplyOne(id);
+  });
+  pan.addEventListener('change', laySave);
+  pan.addEventListener('click', e => {
+    const b = e.target.closest('[data-la],[data-ld]'); if (!b) return; const id = LE.sel, a = b.dataset.la;
+    if (b.dataset.ld) { if (id) { delete ent(id)[b.dataset.ld]; if (b.dataset.ld === 'bg') delete ent(id).op; layApplyOne(id); layPanel(); } laySave(); return; }
+    if (a === 'ok') return layClose();
+    if (a === 'acc') { delete LAY.acc; layApply(); layPanel(); }
+    if (a === 'one' && id) { delete layCur()[id]; layApplyOne(id); layPanel(); }
+    if (a === 'all' && id) { const o = ent(id); for (const [i] of layList()) if (i !== id && i !== 'bar' && i !== 'joy') { const q = ent(i); for (const k of ['bg', 'fg', 'bd', 'op']) { if (o[k] != null) q[k] = o[k]; else delete q[k]; } layApplyOne(i); } say('Farben für alle Knöpfe übernommen.'); }
+    if (a === 'ares') { LE.reset = true; layPanel(); return; }
+    if (a === 'nores') { LE.reset = false; layPanel(); return; }
+    if (a === 'res') { LE.reset = false; LAY[isTouch ? 't' : 'd'] = {}; delete LAY.acc; layApply(); laySel(null); pan.style.left = pan.style.top = pan.style.transform = ''; }
+    laySave();
+  });
+  addEventListener('keydown', e => { if (!LE.on) return; if (e.key === 'Escape') { e.preventDefault(); layClose(); } if (!(e.target && e.target.tagName === 'INPUT')) e.stopImmediatePropagation(); }, true);
+  layApply();
 }
 // --- Teleportieren: Anfrage an einen Mitspieler, er nimmt an, dann landet man vor ihm
 const TP = { wait: null, req: null, t: 0 };
