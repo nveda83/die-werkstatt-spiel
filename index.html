@@ -13,7 +13,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 #hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #hud .b{pointer-events:auto}
-#mp{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));font-size:13px;color:#cfe6ff;text-shadow:0 1px 2px #000c;pointer-events:none}
+#mp{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;pointer-events:none;font-weight:600}
 #money{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));font-weight:800;font-size:20px;color:var(--acc);text-shadow:0 2px 3px #000a}
 #tut{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(38px + env(safe-area-inset-top));max-width:min(300px,34vw);background:#211c17d9;border-left:4px solid var(--acc);padding:5px 8px;border-radius:6px;font-size:12px}
 #tut:empty{display:none}
@@ -41,14 +41,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rb{position:absolute;border-radius:50%;background:#211c17b3;border:2px solid #fffa;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px}
 #bHand{right:0;bottom:0;width:92px;height:92px;border-color:var(--acc);font-size:13px}
 #bBreak{right:100px;bottom:0;width:68px;height:68px}
-#bUse{right:12px;bottom:100px;width:68px;height:68px}
-#bJump{right:100px;bottom:80px;width:62px;height:62px}
-#bRun{right:170px;bottom:86px;width:56px;height:56px}#bRun.lit{background:#d9a23acc;color:#16120e}
+#bUse{right:176px;bottom:90px;width:56px;height:56px}
+#bJump{right:12px;bottom:100px;width:68px;height:68px}
+#bRun{right:100px;bottom:80px;width:62px;height:62px}#bRun.lit{background:#d9a23acc;color:#16120e}
 #joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff6;background:#fff1;left:calc(30px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom))}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff5;border:2px solid #fff9}
 body.desk #pad,body.desk #joy,body.desk #topr{display:none}
+#tpbox{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#211c17ee;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:6;text-align:center;max-width:90vw}#tpbox .btn{margin:6px 4px 0;pointer-events:auto}#tptxt{font-weight:700}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
-#keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#e8dcc6;text-shadow:0 1px 3px #000;display:none}
+#keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
 body.desk #keys{display:block}
 #menu{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));touch-action:pan-y}
 #menu.on{display:flex}
@@ -132,7 +133,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.15.2</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.16.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -166,6 +167,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
     <button class="pill b" data-k="gmenu">☰ Menü</button>
   </div>
   <div id="bar" class="b"></div>
+  <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
   <button class="pill b" id="gmdesk" data-k="gmenu">☰ Menü</button>
   <div id="gizval"></div>
@@ -180,7 +182,7 @@ const startBtn = $('#play');
 if (!window.THREE) { $('#load').textContent = 'Die 3D-Grafik konnte nicht geladen werden. Hast du Internet?'; }
 else {
 // ================================================================== Daten
-const CELL = .5, CH = 16, HALL_H = 7, D2R = Math.PI / 180;
+const CELL = .5, CH = 16, HALL_H = 7, BUILD_H = 400, D2R = Math.PI / 180; // keine Decke mehr: bauen bis 400 m
 const WOOD = '#c98a4b', MET = '#aab5bc', DARK = '#333333';
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 let R7 = rng(7); const U = (a, b) => a + (b - a) * R7();
@@ -903,12 +905,12 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') setTouch(f
 addEventListener('keydown', () => setTouch(false), true);
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#3b362f');
-scene.fog = new THREE.Fog('#3b362f', 14, 38);
-const camera = new THREE.PerspectiveCamera(75, 1, .05, 80);
+scene.background = new THREE.Color('#9cc0e0'); // offen nach oben: Himmel
+scene.fog = new THREE.Fog('#b9cfe2', 18, 60);
+const camera = new THREE.PerspectiveCamera(75, 1, .05, 400);
 scene.add(camera);
-scene.add(new THREE.HemisphereLight('#fff6e6', '#5a5048', .6));
-const sun = new THREE.DirectionalLight('#ffffff', .45); sun.position.set(.4, 1, .25); scene.add(sun);
+scene.add(new THREE.HemisphereLight('#eaf4ff', '#6a6052', .7));
+const sun = new THREE.DirectionalLight('#fff4e0', .6); sun.position.set(.4, 1, .25); scene.add(sun);
 scene.add(new THREE.AmbientLight('#ffffff', .12));
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
@@ -1330,11 +1332,10 @@ function mk(geo, mat, p, s, parent) { const m = new THREE.Mesh(geo, mat); m.posi
 function makeChunk(cx, cz) {
   const g = new THREE.Group(); const x0 = cx * CH, z0 = cz * CH; const px = x0 + CH / 2, pz = z0 + CH / 2;
   const fl = mk(PLANE, FLOOR_M, [px, 0, pz], null, g); fl.rotation.x = -Math.PI / 2; fl.userData.floor = true;
-  const ce = mk(PLANE, CEIL_M, [px, HALL_H, pz], null, g); ce.rotation.x = Math.PI / 2;
-  mk(BASE.cube, PILL_M, [px, HALL_H / 2, pz], [.8, HALL_H, .8], g); mk(BASE.cube, YEL_M, [px, 1.2, pz], [.84, .25, .84], g);
-  const so = mk(BASE.cube, SOCK_M, [px, .6, pz - .42], [.18, .22, .05], g); so.userData.sock = `s:${cx}:${cz}`;
-  for (const dx of [-.04, .04]) mk(BASE.cube, DK_M, [px + dx, .6, pz - .45], [.02, .06, .01], g);
-  for (const [lx, lz] of [[4, 4], [12, 12], [4, 12], [12, 4]]) mk(BASE.cube, LAMP_M, [x0 + lx, HALL_H - .05, z0 + lz], [2.4, .08, .3], g);
+  // statt der hohen Säule: kleine Stromsäule mit Steckdose (Kabel daran bleiben)
+  mk(BASE.cube, PILL_M, [px, .45, pz], [.3, .9, .3], g); mk(BASE.cube, YEL_M, [px, .92, pz], [.34, .06, .34], g);
+  const so = mk(BASE.cube, SOCK_M, [px, .6, pz - .165], [.18, .22, .05], g); so.userData.sock = `s:${cx}:${cz}`;
+  for (const dx of [-.04, .04]) mk(BASE.cube, DK_M, [px + dx, .6, pz - .195], [.02, .06, .01], g);
   mk(BASE.cube, LINE_M, [x0 + .05, .004, pz], [.1, .006, CH], g);
   const piles = [];
   const r = rng((cx * 73856093) ^ (cz * 19349663) ^ S.seed); const n = 2 + Math.floor(r() * 3);
@@ -1428,7 +1429,7 @@ function boxes(mn, mx) {
     for (const bx of partBoxes(o)) if (mn.x < bx[3] && mx.x > bx[0] && mn.y < bx[4] && mx.y > bx[1] && mn.z < bx[5] && mx.z > bx[2]) out.push(bx);
   }
   for (const o of objs.values()) if (o.t === 'plank' && o._box) { const b = o._box; if (mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2]) for (const hl of hullsOf(o)) if (hullHits(hl, mn, mx)) out.push(hl.b); }
-  for (let cx = Math.floor(mn.x / CH); cx <= Math.floor(mx.x / CH); cx++) for (let cz = Math.floor(mn.z / CH); cz <= Math.floor(mx.z / CH); cz++) { const px = cx * CH + CH / 2, pz = cz * CH + CH / 2; out.push([px - .42, 0, pz - .42, px + .42, HALL_H, pz + .42]); }
+  for (let cx = Math.floor(mn.x / CH); cx <= Math.floor(mx.x / CH); cx++) for (let cz = Math.floor(mn.z / CH); cz <= Math.floor(mx.z / CH); cz++) { const px = cx * CH + CH / 2, pz = cz * CH + CH / 2; out.push([px - .17, 0, pz - .17, px + .17, .95, pz + .17]); }
   return out;
 }
 const overlap = (b, mn, mx) => mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2];
@@ -1478,7 +1479,7 @@ function pushBodies(center, half, dv) {
 const cableG = new THREE.Group(); scene.add(cableG);
 const CABLE_M = new THREE.MeshLambertMaterial({ color: '#1b1b1d' });
 function nodePos(id) {
-  if (id.startsWith('s:')) { const [, cx, cz] = id.split(':').map(Number); return new THREE.Vector3(cx * CH + CH / 2, .6, cz * CH + CH / 2 - .45); }
+  if (id.startsWith('s:')) { const [, cx, cz] = id.split(':').map(Number); return new THREE.Vector3(cx * CH + CH / 2, .6, cz * CH + CH / 2 - .2); }
   const o = objs.get(id); if (!o) return null; const c = objPos(o), rb = info(o.id).rb, h = rb ? Math.min(rb[1] / 2, CELL * .2) : 0;
   if (o.m) c.addScaledVector(new THREE.Vector3(...o.m), rb ? CELL / 2 - h : CELL * .3); else if (o.t === 'comp') c.y -= rb ? CELL / 2 - h : CELL * .2; return c;
 }
@@ -1607,7 +1608,7 @@ function ductTick() {
   const ax = axes.reduce((b, x) => Math.abs(v.dot(x)) > Math.abs(v.dot(b)) ? x : b, axes[0]);
   let L = Math.round(v.dot(ax) / .05) * .05; L = Math.max(-8, Math.min(8, L));
   d.b = d.a.clone().addScaledVector(ax, L);
-  if (ax.y) d.b.y = Math.max(0, Math.min(HALL_H, d.b.y));
+  if (ax.y) d.b.y = Math.max(0, Math.min(BUILD_H, d.b.y));
   const pd = { a: r3(d.a), b: r3(d.b), n: r3(d.n) }; ductMesh(pd, DUCT_P, ductPrev);
   const len = d.a.distanceTo(d.b);
   gizVal.textContent = `${len.toFixed(2).replace('.', ',')} m Kabelkanal (${Math.max(1, Math.ceil(len - 1e-6))} m werden gebraucht)`; gizVal.style.display = 'block';
@@ -1717,7 +1718,7 @@ const TUT = [
   ['bag', 'Öffne oben rechts deinen Rucksack und mach ihn wieder zu.'],
   ['phone', 'Hol dein Handy raus (oben rechts).'],
   ['buy', 'Kauf im Handy etwas, zum Beispiel ein Holzbrett 50 cm.'],
-  ['cable', 'Kabel verlegen: Nimm Kabel (Platz 3), tipp auf die Steckdose an einer Säule und dann auf die Batterie.'],
+  ['cable', 'Kabel verlegen: Nimm Kabel (Platz 3), tipp auf die Steckdose an einer kleinen Stromsäule und dann auf die Batterie.'],
   ['loot', 'Lauf durch die Halle und durchsuch einen Holzstapel oder eine Kiste mit „Benutzen“.'],
   ['craft', 'Bau an der Werkbank ein Vogelhaus („Benutzen“ auf die Werkbank). Es braucht 4x 30 cm und 2x 20 cm Holz.'],
   ['sell', 'Verkauf dein Vogelhaus im Handy (Verkaufen).'],
@@ -1787,8 +1788,8 @@ function placeCells(a, f) {
   o.c = c; return o;
 }
 function canPlace(o) {
-  if (o.m) { for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > HALL_H) return false; return true; }
-  for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > HALL_H) return false;
+  if (o.m) { for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > BUILD_H) return false; return true; }
+  for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > BUILD_H) return false;
   const [w, h, d] = footOf(o); const mn = [o.c[0] * CELL, o.c[1] * CELL, o.c[2] * CELL], mx = [(o.c[0] + w) * CELL, (o.c[1] + h) * CELL, (o.c[2] + d) * CELL];
   const pmn = new THREE.Vector3(pos.x - PR, pos.y, pos.z - PR), pmx = new THREE.Vector3(pos.x + PR, pos.y + PH, pos.z + PR);
   if (o.t !== 'comp' || info(o.id).hgt) if (overlap([...mn, ...mx], pmn, pmx)) return false;
@@ -2517,7 +2518,7 @@ function renderMenu() {
     } else {
       h += `<h3>Handy</h3><p>Links: Joystick zum Laufen (ganz nach außen = rennen). Rechts übers Bild wischen = umschauen.<br>Großer Knopf: hinstellen, Holz auf die Werkbank legen, Kabel verbinden, nageln. Gedrückt halten an der Werkbank = sägen.<br>Abbauen: gedrückt halten (mit Hammer geht's schneller).<br>Benutzen: Schalter, Werkbank, Kisten, Stapel durchsuchen.<br>Drehen: dreht, was du hinstellst. Bei Brettern: flach oder hochkant.</p>`;
       h += `<h3>Computer</h3><p>${['vor', 'links', 'zurueck', 'rechts'].map(a => keyName(key(a))).join(' ')} laufen, Maus schauen, ${keyName(key('run'))} rennen, ${keyName(key('jump'))} springen.<br>${keyName(key('hand'))} hinstellen, halten = sägen, ${keyName(key('brk'))} halten = abbauen.<br>${keyName(key('use'))} benutzen, ${keyName(key('bag'))} Rucksack, ${keyName(key('phone'))} Handy, ${keyName(key('rot'))} drehen, ${keyName(key('throw'))} werfen. Mausrad auf der Werkbank: Schnittlänge.<br>Alle Tasten und eigene Kurztasten kannst du unter Einstellungen ändern.</p>`;
-      h += `<h3>Strom</h3><p>Kabel in die Hand, erstes Teil antippen, dann das zweite. Strom kommt aus Batterien, Solarpanels oder den Steckdosen an den Säulen. Schalter, Hebel, Knöpfe und Druckplatten unterbrechen den Strom. Ein Motor dreht Räder und Zahnräder, die direkt daneben stehen.</p>`;
+      h += `<h3>Strom</h3><p>Kabel in die Hand, erstes Teil antippen, dann das zweite. Strom kommt aus Batterien, Solarpanels oder den Steckdosen an den kleinen gelben Stromsäulen. Schalter, Hebel, Knöpfe und Druckplatten unterbrechen den Strom. Ein Motor dreht Räder und Zahnräder, die direkt daneben stehen.</p>`;
     }
   } else if (m === 'game') {
     mtitle.textContent = 'Menü'; const gt = mstate.gtab || 'spieler';
@@ -2777,7 +2778,8 @@ function updBuy(order) {
   if (CREATIVE) S.money = 1e9; mtitle.textContent = 'Handy · ' + moneyTxt(); $('#money').textContent = moneyTxt();
 }
 mbody.addEventListener('click', e => {
-  const b = e.target.closest('[data-i],[data-a],[data-cat],[data-buy],[data-sell],[data-sellall],[data-opt],[data-cut],[data-craft],[data-ci],[data-bi],[data-qty],[data-ord],[data-mv],[data-mark],[data-stroke],[data-rebind],[data-qdel],[data-qadd],[data-dim],[data-dimtog],[data-asmsel],[data-asmout],[data-asmsaw],[data-vmute]'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-i],[data-a],[data-cat],[data-buy],[data-sell],[data-sellall],[data-opt],[data-cut],[data-craft],[data-ci],[data-bi],[data-qty],[data-ord],[data-mv],[data-mark],[data-stroke],[data-rebind],[data-qdel],[data-qadd],[data-dim],[data-dimtog],[data-asmsel],[data-asmout],[data-asmsaw],[data-vmute],[data-tp]'); if (!b) return; const d = b.dataset;
+  if (d.tp) { tpAsk(d.tp); closeMenu(); return; }
   if (d.vmute) { if (VOICE.mute.has(d.vmute)) VOICE.mute.delete(d.vmute); else VOICE.mute.add(d.vmute); renderMenu(); return; }
   if (d.i != null && menuOpen === 'bag' && bagDrag && bagDrag.skipClick) { bagDrag = null; return; }
   if (d.i != null && menuOpen === 'bag') { const i = +d.i; if (mstate.pick == null) { if (inv[i]) mstate.pick = i; } else { const j = mstate.pick; if (i !== j) { const A = inv[j], Bs = inv[i]; if (A && Bs && A[0] === Bs[0] && info(A[0]).stack > 1) { const k = Math.min(A[1], info(A[0]).stack - Bs[1]); Bs[1] += k; A[1] -= k; if (!A[1]) inv[j] = null; } else { inv[j] = Bs; inv[i] = A; } } mstate.pick = null; } updBar(); return; }
@@ -2876,6 +2878,7 @@ function gameMenuHTML(gt) {
     h += `<div class="row"><div class="t">Welt verlassen<small>${GUEST ? 'Du gehst zurück zur Weltauswahl.' : 'Dein Spiel wird vorher gespeichert. Danach kannst du eine andere Welt wählen oder eine neue erstellen.'}</small></div><button class="btn" data-a="worlds">Verlassen</button></div>`;
     h += `<h3>Bei jemandem mitspielen</h3><div class="row"><input id="gmcode" class="txt" maxlength="12" placeholder="Code der Welt" style="text-transform:uppercase"><button class="btn y" data-a="gmjoin">Beitreten</button></div>`;
     h += `<p style="color:#cbbfa9;font-size:13px;margin:4px 0">${GUEST ? 'Du verlässt dann diese Welt.' : 'Deine Welt wird vorher gespeichert.'}</p>`;
+    if (NET) { const L = NET.t.peers().filter(x => x.pr && typeof x.pr.id === 'string'); h += `<h3>Zu Mitspielern teleportieren</h3>`; if (!L.length) h += `<p style="color:#cbbfa9">Gerade ist niemand sonst da.</p>`; for (const { pr } of L) h += `<div class="row"><div class="t">${esc(cleanName(pr.n))}<small>Bekommt eine Anfrage und muss annehmen.</small></div><button class="btn y" data-tp="${esc(pr.id.slice(0, 12))}">Teleportieren</button></div>`; }
   } else if (gt === 'sprache') h += voiceHTML();
   else h += einstHTML();
   return h;
@@ -2894,6 +2897,14 @@ function voiceHTML() {
   h += `<p style="color:#cbbfa9;font-size:13px">Das Mikrofon ist am Anfang immer aus. „Stumm“ gilt nur für dich.</p>`;
   return h;
 }
+// --- Teleportieren: Anfrage an einen Mitspieler, er nimmt an, dann landet man vor ihm
+const TP = { wait: null, req: null, t: 0 };
+function tpAsk(id) { if (!NET) return; if (TP.wait && performance.now() - TP.t < 30000) return say('Warte noch auf die Antwort auf deine letzte Anfrage.'); TP.wait = id; TP.t = performance.now(); netSend({ t: 'tpq', to: id, id: NET_ID, n: myName() }); const pe = NET.t.peers().find(x => x.pr && x.pr.id === id); say('Anfrage an ' + (pe ? cleanName(pe.pr.n) : 'Mitspieler') + ' geschickt. Warte auf Antwort …'); setTimeout(() => { if (TP.wait === id && performance.now() - TP.t >= 29000) { TP.wait = null; say('Keine Antwort auf die Teleport-Anfrage.'); } }, 30000); }
+function tpShow(id, n) { TP.req = { id, n, t: performance.now() }; $('#tptxt').textContent = `${n} möchte sich zu dir teleportieren.`; $('#tpyes').textContent = isTouch ? 'Annehmen' : 'Annehmen (J)'; $('#tpno').textContent = isTouch ? 'Ablehnen' : 'Ablehnen (N)'; $('#tpbox').style.display = 'block'; setTimeout(() => { if (TP.req && TP.req.id === id && performance.now() - TP.req.t >= 29000) tpAnswer(false); }, 30000); }
+function tpAnswer(yes) { const r = TP.req; if (!r) return; TP.req = null; $('#tpbox').style.display = 'none'; if (!NET) return; if (yes) { netSend({ t: 'tpa', to: r.id, id: NET_ID, p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), y: Math.round(yaw * 100) / 100 }); say(r.n + ' kommt zu dir.'); } else netSend({ t: 'tpd', to: r.id, id: NET_ID, n: myName() }); }
+function tpGo(p, y) { const t = new THREE.Vector3(p[0] + Math.sin(y) * 1.2, p[1], p[2] + Math.cos(y) * 1.2); const tries = [t, new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(p[0], p[1] + 1, p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[1]; pos.copy(ok); vel.set(0, 0, 0); yaw = y + Math.PI; pitch = 0; say('Teleportiert!'); }
+for (const [id, yes] of [['tpyes', true], ['tpno', false]]) { const b = document.getElementById(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); tpAnswer(yes); }); }
+addEventListener('keydown', e => { if (!TP.req || (e.target && e.target.tagName === 'INPUT')) return; const k = e.key.toLowerCase(); if (k === 'j' || k === 'n') { e.stopImmediatePropagation(); e.preventDefault(); tpAnswer(k === 'j'); } }, true);
 // --- Sprachchat: Mikrofon → 8 kHz, μ-law, Pakete von 0,2 s über dieselbe Verbindung wie das Spiel
 const VOICE = { on: false, err: '', mute: new Set(), stream: null, ctx: null, proc: null, src: null, buf: [], seq: 0, lvl: 0, hang: 0, peers: new Map() };
 const VRATE = 8000, VCHUNK = 1600;
@@ -3291,7 +3302,7 @@ function move(dt) {
   }
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
-  const sp = run ? 7.5 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 8; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
+  const sp = run ? 9 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
   const sx = Math.sin(yaw), cz = Math.cos(yaw);
   // vorwärts = (sin yaw, cos yaw); rechts = (-cos yaw, sin yaw) (gespiegelte Welt)
   const wx = (fz * sx - fx * cz) * sp, wz = (fz * cz + fx * sx) * sp;
@@ -3565,7 +3576,7 @@ let DEF_SKIN = null;
 function makeAvatar(h, n) {
   const e = SKINS.get(h), slim = !!(e && e.s); if (!DEF_SKIN) { DEF_SKIN = { d: defaultMC(), c: null }; const img = new Image(); img.onload = () => DEF_SKIN.c = mcFromImage(img).c; img.src = DEF_SKIN.d; }
   const cv = e && e.c || DEF_SKIN.c || newSkinCanvas(), tex = skinTex(cv), G = mcModel(tex, slim), P = G.userData.parts;
-  const lab = nameSprite(n); lab.position.y = 1.86; G.add(lab);
+  const lab = nameSprite(n); lab.position.y = 2.0; lab.scale.set(1.25, .31, 1); G.add(lab);
   G.userData = Object.assign(G.userData, { legL: P.legL, legR: P.legR, armL: P.armL, armR: P.armR, head: P.head, tex, h: e && e.c ? h : null, def: !(e && e.c) && !!DEF_SKIN.c, n, walk: 0 });
   return G;
 }
@@ -3689,6 +3700,9 @@ function netHandle(m, peer) {
   if (m.to && m.to !== NET_ID) return;
   if (m.t === 'welcome' || m.t === 'deny') { netJoinAnswer && netJoinAnswer(m); return; }
   if (m.t === 'v') { voiceRecv(m); return; }
+  if (m.t === 'tpq' && typeof m.id === 'string') { tpShow(m.id.slice(0, 12), cleanName(m.n)); return; }
+  if (m.t === 'tpa' && TP.wait && m.id === TP.wait && Array.isArray(m.p) && m.p.length === 3) { TP.wait = null; tpGo(m.p.map(v => +v || 0), +m.y || 0); return; }
+  if (m.t === 'tpd' && TP.wait && m.id === TP.wait) { TP.wait = null; say(cleanName(m.n) + ' hat die Teleport-Anfrage abgelehnt.'); return; }
   if (m.t === 'skinq') { if (m.h === mySkinHash()) netSend({ t: 'skin', h: m.h, d: PROF.png, s: !!PROF.slim }); return; }
   if (m.t === 'skin') { if (typeof m.h === 'string' && okPng(m.d) && String(hashStr(m.d)).slice(0, 14) + (m.s ? 's' : '') === m.h) skinEntry(m.h, m.d, !!m.s); return; }
   if (m.t === 'snap' && GUEST) { // ganze Welt vom Besitzer: alles Fremde weg, alles Neue her
