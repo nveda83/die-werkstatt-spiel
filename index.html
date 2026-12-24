@@ -131,7 +131,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.15.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.15.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1722,7 +1722,7 @@ const TUT = [
 ];
 const TUT_T = TUT.map(x => x[1]), TUT_D = TUT_T.slice(); { const TUT = TUT_D.map(x => [0, x]);  TUT[0][1] = 'Lauf mit W A S D. Klick ins Bild, dann schaust du mit der Maus.'; TUT[1][1] = 'Spring mit der Leertaste.'; TUT[3][1] = 'Geh zur Werkbank, schau sie an und leg das Holz mit Linksklick drauf.'; TUT[4][1] = 'Nimm die Säge (Taste 1), schau aufs Brett und halt die linke Maustaste. Länge: F an der Werkbank.'; TUT[6][1] = 'Schau auf den Schalter links von der Werkbank und drück F.'; TUT[7][1] = 'Nimm den Holzblock (Taste 6) und stell ihn mit Linksklick hin.'; TUT[8][1] = 'Öffne den Rucksack mit E.'; TUT[9][1] = 'Hol dein Handy raus mit G.'; TUT[12][1] = 'Durchsuch einen Holzstapel oder eine Kiste in der Halle mit F.';  TUT.forEach((x, k) => TUT_D[k] = x[1]); }
 function event(k) { if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) { S.tut++; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); } }
-function updKeys() { const K = a => keyName(key(a)); $('#keys').style.visibility = S.opt.hideKeys ? 'hidden' : ''; $('#keys').innerHTML = `${K('vor')} ${K('links')} ${K('zurueck')} ${K('rechts')} laufen · ${K('run')} rennen · ${K('jump')} springen<br>${K('use')} benutzen · ${K('bag')} Rucksack · ${K('phone')} Handy · ${K('throw')} werfen · ${K('tut')} Tutorial<br>${K('hand')} hinstellen / halten = sägen · ${K('brk')} halten abbauen · ${K('rot')} halten + Maus = drehen` + (S.opt.quick.length ? '<br>Kurztasten: ' + S.opt.quick.map(([k, id]) => keyName(k) + ' ' + esc(quickName(id).replace(' (der beste, den du hast)', ''))).join(' · ') : '') + ` · ${K('keyhelp')} ausblenden`; }
+function updKeys() { const K = a => keyName(key(a)); $('#keys').style.visibility = S.opt.hideKeys ? 'hidden' : ''; $('#keys').innerHTML = `${K('vor')} ${K('links')} ${K('zurueck')} ${K('rechts')} laufen · ${K('run')} halten oder ${K('vor')} zweimal = rennen · ${K('jump')} springen<br>${K('use')} benutzen · ${K('bag')} Rucksack · ${K('phone')} Handy · ${K('throw')} werfen · ${K('tut')} Tutorial<br>${K('hand')} hinstellen / halten = sägen · ${K('brk')} halten abbauen · ${K('rot')} halten + Maus = drehen` + (S.opt.quick.length ? '<br>Kurztasten: ' + S.opt.quick.map(([k, id]) => keyName(k) + ' ' + esc(quickName(id).replace(' (der beste, den du hast)', ''))).join(' · ') : '') + ` · ${K('keyhelp')} ausblenden`; }
 function updTut() { $('#tut').textContent = !S.tutOff && S.tut < TUT.length ? `Aufgabe ${S.tut + 1}/${TUT.length}: ${(isTouch ? TUT_T : TUT_D)[S.tut]}` : ''; }
 
 // ================================================================== Hand & Halte-Anzeige
@@ -2963,9 +2963,11 @@ addEventListener('auxclick', e => { if (swallowClick) { swallowClick = false; e.
 addEventListener('wheel', e => { if (!rebind) return; e.preventDefault(); e.stopPropagation(); assignKey(e.deltaY > 0 ? 'wheeldown' : 'wheelup'); }, { capture: true, passive: false });
 addEventListener('mouseup', e => { if (e.button > 2) e.preventDefault(); keyUp('mouse' + e.button); });
 
+let lastVor = 0, sprint = false; // zweimal schnell Vorwärts = rennen (wie bei vielen Spielen)
 function keyDown(k) {
   if (keys[k]) return; keys[k] = true;
   const is = a => S.opt.keys[a] === k;
+  if (is('vor')) { const n = performance.now(); if (n - lastVor < 300) sprint = true; lastVor = n; }
   if (giz) {
     if (k === 'escape') return gizCancel();
     if (is('ok')) return gizOk();
@@ -3276,16 +3278,17 @@ function protoScores(sk) {
 let ICONW = 1, ICONADD = 3; const SKW = { m: .15, ar: 1.4 };
 window.__sk = { get SKETCH() { return SKETCH; }, rastStrokes, protoScores, strokeScore, G, SKW };
 // ================================================================== Bewegung
-const EYE = 1.5;
+const EYE = 1.5; let runFov = 0;
 function move(dt) {
   let fx = 0, fz = 0, run = false;
   if (!menuOpen) {
     fx = joy.x; fz = -joy.y; run = Math.hypot(joy.x, joy.y) > .95;
     if (keys[key('vor')]) fz += 1; if (keys[key('zurueck')]) fz -= 1; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; if (keys[key('run')]) run = true;
+    if (sprint && !keys[key('vor')]) sprint = false; if (sprint) run = true;
   }
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
-  const sp = run ? 6.5 : 4;
+  const sp = run ? 7.5 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 8; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
   const sx = Math.sin(yaw), cz = Math.cos(yaw);
   // vorwärts = (sin yaw, cos yaw); rechts = (-cos yaw, sin yaw) (gespiegelte Welt)
   const wx = (fz * sx - fx * cz) * sp, wz = (fz * cz + fx * sx) * sp;
@@ -3705,11 +3708,11 @@ function netTick(dt) {
     if (sh && !known && typeof pr.id === 'string' && !(performance.now() - (skinAsked.get(sh) || -1e9) < 5000)) { skinAsked.set(sh, performance.now()); netSend({ t: 'skinq', to: pr.id, h: sh }); }
     if (!A || A.userData.n !== n || (ready && A.userData.h !== sh) || (!ready && !A.userData.def && DEF_SKIN && DEF_SKIN.c)) { const old = A; A = makeAvatar(ready ? sh : null, n); if (old) { A.position.copy(old.position); freeAvatar(old); } else A.position.set(...pr.p.map(v => +v || 0)); scene.add(A); avatars.set(peer, A); }
     const to = new THREE.Vector3(...pr.p.map(v => +v || 0)), sp = to.distanceTo(A.position); A.position.lerp(to, Math.min(1, dt * 10));
-    A.rotation.y = (+pr.y || 0) + Math.PI; const u = A.userData; u.walk += Math.min(sp, .5) * dt * 60; const sw = Math.sin(u.walk) * Math.min(1, sp * 8) * .6;
+    A.rotation.y = +pr.y || 0; // Gesicht zeigt dahin, wohin der Spieler schaut const u = A.userData; u.walk += Math.min(sp, .5) * dt * 60; const sw = Math.sin(u.walk) * Math.min(1, sp * 8) * .6;
     u.legL.rotation.x = sw; u.legR.rotation.x = -sw; u.armL.rotation.x = -sw; u.armR.rotation.x = sw;
   }
   for (const [p, A] of avatars) if (!seen.has(p)) { freeAvatar(A); avatars.delete(p); }
-  const el = $('#mp'); const txt = avatars.size ? 'Mitspieler: ' + [...avatars.values()].map(a => a.userData.n).join(', ') : (NET.host ? `Welt offen · Code ${NET.code}` + (NET.t.kind === 'local' ? ' (nur in diesem Browser: die Verbindung übers Internet hat nicht geklappt)' : '') : GUEST ? (NET.ready ? 'Allein hier' : 'Verbinde …') : ''); if (el.textContent !== txt) el.textContent = txt;
+  const el = $('#mp'); const txt = avatars.size ? 'Mitspieler: ' + [...avatars.values()].map(a => a.userData.n).join(', ') : (NET.host ? `Welt offen · Code ${NET.code}` + (NET.t.kind === 'local' ? ' (nur in diesem Browser)' : '') : GUEST ? (NET.ready ? 'Allein hier' : 'Verbinde …') : ''); if (el.textContent !== txt) el.textContent = txt;
 }
 // --- Beitreten (Startbildschirm) und Gast-Modus
 let netJoinAnswer = null;
