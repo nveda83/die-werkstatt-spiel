@@ -134,7 +134,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.18.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.19.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -2827,7 +2827,7 @@ mbody.addEventListener('click', e => {
   if (a === 'skundo') { (mstate.sk || []).pop(); renderMenu(); }
   if (a && a.startsWith('rdef|')) { const k = a.slice(5); S.opt[k] = { look: 1, lookY: 1, turnS: 1, fov: 75 }[k]; if (k === 'fov') { camera.fov = S.opt.fov; camera.updateProjectionMatrix(); } renderMenu(); }
   if (a === 'repair') { const o = mobj, mm = MACH[info(o.id).mach], cost = Math.round(mm.price * .3 * (1 - o.u / mm.u)); if (S.money >= cost) { S.money -= cost; o.u = mm.u; say('Repariert!'); updBar(); } }
-  if (a === 'layed') { layOpen(); closeMenu(); return; }
+  if (a === 'layed' || a === 'laycol') { layOpen(a === 'laycol'); closeMenu(); return; }
   if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => say('Vollbild geht hier leider nicht.')); } catch (_) { say('Vollbild geht hier leider nicht.'); } }
   if (a === 'tut') { S.tutOff = !S.tutOff; if (!S.tutOff && S.tut >= TUT.length) S.tut = 0; updTut(); renderMenu(); }
   if (a === 'askreset') { mstate.reset = true; renderMenu(); }
@@ -2863,10 +2863,10 @@ function einstHTML() {
         for (const [a, l, , g] of ACTIONS) { if (g !== grp) { grp = g; h += `<div class="kgrp">${g}</div>`; } h += `<div class="row"><div class="t">${l}</div><button class="btn key ${rebind === a ? 'y' : ''}" data-rebind="${a}">${rebind === a ? '...' : esc(keyName(key(a)))}</button></div>`; }
         h += `<div class="row"><div class="t">Standard-Tasten</div><button class="btn" data-a="keyreset">Zurücksetzen</button></div>`;
       }
-      h += `<div class="row"><div class="t">${isTouch ? 'Knöpfe anpassen' : 'Leiste und Farben anpassen'}<small>${isTouch ? 'Alle Knöpfe, Joystick und Leiste verschieben, größer oder kleiner machen und die Farben ändern' : 'Die Leiste verschieben und größer machen, Farben der Knöpfe ändern'}</small></div><button class="btn y" data-a="layed">Anpassen</button></div>`;
       h += `<div class="row"><div class="t">Vollbild</div><button class="btn" data-a="full">Vollbild an/aus</button></div>`;
       h += `<div class="row"><div class="t">Tutorial</div><button class="btn" data-a="tut">${S.tutOff ? 'Wieder zeigen' : 'Ausblenden'}</button></div>`;
-      h += `<div class="row"><div class="t">Neues Spiel<small>Alles Gebaute und dein Geld sind dann weg.</small></div>${mstate.reset ? '<button class="btn" data-a="noreset">Nein</button><button class="btn y" data-a="reset">Ja, neu anfangen</button>' : '<button class="btn" data-a="askreset">Neues Spiel</button>'}</div>`;
+      h += `<h3>Aussehen</h3><div class="row"><div class="t">Steuerung bearbeiten<small>${isTouch ? 'Ein Teil antippen: verschieben, größer oder kleiner, Farbe und Form nur für dieses' : 'Leiste verschieben und größer machen, Farbe und Form einzeln ändern'}</small></div><button class="btn y" data-a="layed">Bearbeiten</button></div>`;
+      h += `<div class="row"><div class="t">Farbe ändern<small>Farbe und Form für alle Knöpfe auf einmal</small></div><button class="btn y" data-a="laycol">Ändern</button></div>`;
       h += `<p style="color:#cbbfa9;font-size:13px">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>`;
   return h;
 }
@@ -2911,30 +2911,33 @@ const layCur = () => LAY[isTouch ? 't' : 'd'];
 const layEl = id => id.startsWith('p:') ? document.querySelector(`#topr [data-k="${id.slice(2)}"]`) : document.getElementById(id);
 const layList = () => LAY_EL.filter(([id, , m]) => m === 0 || (m === 1) === isTouch).filter(([id]) => { const el = layEl(id); return el && getComputedStyle(el).display !== 'none'; });
 const layCanMove = id => isTouch || id === 'bar';
-const HEX = /^#[0-9a-f]{6}$/i;
+const HEX = /^#[0-9a-f]{6}$/i, LSHAPE = { rund: ['Rund', '50%'], abg: ['Abgerundet', '14px'], eckig: ['Eckig', '3px'] };
 function layApplyOne(id) {
   const el = layEl(id); if (!el) return; const o = layCur()[id] || {}, st = el.style;
-  for (const k of ['position', 'left', 'top', 'right', 'bottom', 'transform', 'margin', 'background', 'color', 'borderColor', 'opacity', 'zIndex']) st[k] = '';
+  for (const k of ['position', 'left', 'top', 'right', 'bottom', 'transform', 'margin', 'background', 'color', 'borderColor', 'opacity', 'zIndex', 'borderRadius']) st[k] = '';
+  if (LSHAPE[o.sh]) st.borderRadius = LSHAPE[o.sh][1];
   if (layCanMove(id) && typeof o.x === 'number' && typeof o.y === 'number') { st.position = 'fixed'; st.left = (Math.max(0, Math.min(1, o.x)) * 100) + '%'; st.top = (Math.max(0, Math.min(1, o.y)) * 100) + '%'; st.right = st.bottom = 'auto'; st.margin = '0'; st.transform = `translate(-50%,-50%) scale(${Math.max(.4, Math.min(2.5, +o.s || 1))})`; }
   if (HEX.test(o.bg || '')) st.background = o.bg + (o.op != null ? Math.round(Math.max(.15, Math.min(1, o.op)) * 255).toString(16).padStart(2, '0') : 'd0');
   if (HEX.test(o.fg || '')) st.color = o.fg; if (HEX.test(o.bd || '')) st.borderColor = o.bd;
 }
 function layApply() { for (const [id] of LAY_EL) layApplyOne(id); document.documentElement.style.setProperty('--acc', HEX.test(LAY.acc || '') ? LAY.acc : '#ffc21a'); }
 const LE = { on: false, sel: null, drag: null };
-function layOpen() { if (document.pointerLockElement) document.exitPointerLock(); LE.on = true; LE.sel = null; document.body.classList.add('laymode'); $('#layed').style.display = 'block'; for (const [id] of layList()) layEl(id).classList.add('layon'); layPanel(); }
+function layOpen(all) { if (document.pointerLockElement) document.exitPointerLock(); LE.on = true; LE.sel = null; LE.all = !!all; document.body.classList.add('laymode'); $('#layed').style.display = 'block'; for (const [id] of layList()) layEl(id).classList.add('layon'); layPanel(); }
 function layClose() { LE.on = false; LE.drag = null; document.body.classList.remove('laymode'); $('#layed').style.display = 'none'; for (const [id] of LAY_EL) { const el = layEl(id); if (el) el.classList.remove('layon', 'laysel'); } laySave(); say('Gespeichert.'); }
 function laySel(id) { for (const [i] of LAY_EL) { const el = layEl(i); if (el) el.classList.toggle('laysel', i === id); } LE.sel = id; layPanel(); }
 function layPanel() {
-  const id = LE.sel, o = id ? (layCur()[id] || {}) : null, nm = id ? LAY_EL.find(x => x[0] === id)[1] : '';
+  const id = LE.sel, o = LE.all ? (layCur()._all || {}) : id ? (layCur()[id] || {}) : null, nm = id ? LAY_EL.find(x => x[0] === id)[1] : '';
+  const shp = `<div class="row" style="flex-wrap:wrap;gap:2px"><span style="flex-basis:100%">Form</span>${Object.entries(LSHAPE).map(([k, [l]]) => `<button class="btn ${o && (o.sh || '') === k ? 'y' : ''}" data-lsh="${k}">${l}</button>`).join('')}<button class="btn ${o && !o.sh ? 'y' : ''}" data-lsh="">Normal</button></div>`;
   const col = (k, l, def) => `<div class="row"><span>${l}</span><input type="color" data-lc="${k}" value="${HEX.test(o[k] || '') ? o[k] : def}"><button class="btn" data-ld="${k}">Standard</button></div>`;
-  let h = `<div class="hd" id="layhd">✥ ${isTouch ? 'Knöpfe anpassen' : 'Leiste und Farben'}</div>`;
-  if (!id) h += `<p style="margin:4px 0"><small>${isTouch ? 'Tipp einen Knopf, den Joystick oder die Leiste an. Zum Verschieben einfach mit dem Finger ziehen.' : 'Klick die Leiste oder den Menü-Knopf an. Die Leiste kannst du mit der Maus verschieben.'} Dieses Fenster kannst du oben am Titel wegziehen.</small></p>`;
+  let h = `<div class="hd" id="layhd">✥ ${LE.all ? 'Farbe ändern (alle Knöpfe)' : 'Steuerung bearbeiten'}</div>`;
+  if (LE.all) { h += col('bg', 'Farbe', '#211c17') + col('fg', 'Schrift', '#fffaf1') + col('bd', 'Rand', '#5a5047') + `<div class="row"><span>Deckkraft <b id="lov">${Math.round((o.op ?? .82) * 100)} %</b></span><input type="range" data-lo min="15" max="100" step="5" value="${Math.round((o.op ?? .82) * 100)}"></div>` + shp; }
+  else if (!id) h += `<p style="margin:4px 0"><small>${isTouch ? 'Tipp einen Knopf, den Joystick oder die Leiste an. Zum Verschieben einfach mit dem Finger ziehen.' : 'Klick die Leiste oder den Menü-Knopf an. Die Leiste kannst du mit der Maus verschieben.'} Dieses Fenster kannst du oben am Titel wegziehen.</small></p>`;
   else {
     h += `<div style="font-weight:700;margin-top:4px">${esc(nm)}</div>`;
     if (layCanMove(id)) h += `<div class="row"><span>Größe <b id="lsv">${Math.round((+o.s || 1) * 100)} %</b></span><input type="range" data-ls min="40" max="250" step="5" value="${Math.round((+o.s || 1) * 100)}"></div>`;
     h += col('bg', 'Farbe', id === 'bar' ? '#000000' : '#211c17') + col('fg', 'Schrift', '#fffaf1') + (id === 'bar' ? '' : col('bd', 'Rand', '#5a5047'));
     h += `<div class="row"><span>Deckkraft <b id="lov">${Math.round((o.op ?? .82) * 100)} %</b></span><input type="range" data-lo min="15" max="100" step="5" value="${Math.round((o.op ?? .82) * 100)}"></div>`;
-    h += `<div><button class="btn" data-la="all">Farben für alle Knöpfe</button><button class="btn" data-la="one">Diesen zurücksetzen</button></div>`;
+    h += shp + `<div><button class="btn" data-la="all">Farben für alle Knöpfe</button><button class="btn" data-la="one">Diesen zurücksetzen</button></div>`;
   }
   h += `<div class="row" style="border-top:1px solid #5a5047;padding-top:6px"><span>Akzentfarbe<br><small>Rahmen, Markierung in der Leiste</small></span><input type="color" data-lacc value="${HEX.test(LAY.acc || '') ? LAY.acc : '#ffc21a'}"><button class="btn" data-la="acc">Standard</button></div>`;
   h += `<div>${LE.reset ? '<button class="btn" data-la="nores">Nein</button><button class="btn y" data-la="res">Ja, alles zurück</button>' : '<button class="btn" data-la="ares">Alles zurücksetzen</button>'}<button class="btn y" data-la="ok">Fertig</button></div>`;
@@ -2943,11 +2946,13 @@ function layPanel() {
 {
   const ed = $('#layed'), pan = $('#laypan'); let panDrag = null;
   const ent = id => (layCur()[id] = layCur()[id] || {});
+  // Alle-Modus: Farben/Form auf jedes Teil (Joystick behält seine Form)
+  const layAll = clear => { const A = ent('_all'); for (const [i] of layList()) { const q = ent(i); for (const k of ['bg', 'fg', 'bd', 'op', 'sh']) { if (i === 'joy' && k === 'sh') continue; if (i === 'bar' && k === 'bd') continue; if (A[k] != null) q[k] = A[k]; else if (clear) delete q[k]; } layApplyOne(i); } };
   ed.addEventListener('pointerdown', e => {
     e.stopPropagation();
     if (e.target.id === 'layhd') { const r = pan.getBoundingClientRect(); panDrag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top }; ed.setPointerCapture(e.pointerId); e.preventDefault(); return; }
     if (pan.contains(e.target)) return;
-    e.preventDefault();
+    e.preventDefault(); if (LE.all) return;
     let hit = null, ha = 1e12; for (const x of layList()) { const r = layEl(x[0]).getBoundingClientRect(), A = r.width * r.height; if (e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6 && A < ha) { hit = x; ha = A; } }
     const ok = !!hit;
     if (!ok) { laySel(null); return; }
@@ -2964,6 +2969,7 @@ function layPanel() {
   pan.addEventListener('input', e => {
     const t = e.target, id = LE.sel;
     if (t.dataset.lacc != null) { LAY.acc = t.value; layApply(); return; }
+    if (LE.all) { const A = ent('_all'); if (t.dataset.lo != null) { A.op = +t.value / 100; $('#lov').textContent = t.value + ' %'; } if (t.dataset.lc) A[t.dataset.lc] = t.value; layAll(); return; }
     if (!id) return; const o = ent(id);
     if (t.dataset.ls != null) { if (typeof o.x !== 'number') { const r = layEl(id).getBoundingClientRect(); o.x = (r.left + r.width / 2) / innerWidth; o.y = (r.top + r.height / 2) / innerHeight; } o.s = +t.value / 100; $('#lsv').textContent = t.value + ' %'; }
     if (t.dataset.lo != null) { o.op = +t.value / 100; if (!HEX.test(o.bg || '')) o.bg = id === 'bar' ? '#000000' : '#211c17'; $('#lov').textContent = t.value + ' %'; }
@@ -2972,7 +2978,9 @@ function layPanel() {
   });
   pan.addEventListener('change', laySave);
   pan.addEventListener('click', e => {
-    const b = e.target.closest('[data-la],[data-ld]'); if (!b) return; const id = LE.sel, a = b.dataset.la;
+    const b = e.target.closest('[data-la],[data-ld],[data-lsh]'); if (!b) return; const id = LE.sel, a = b.dataset.la;
+    if (b.dataset.lsh != null) { const tg = LE.all ? ent('_all') : id ? ent(id) : null; if (tg) { if (b.dataset.lsh) tg.sh = b.dataset.lsh; else delete tg.sh; if (LE.all) layAll(); else layApplyOne(id); layPanel(); laySave(); } return; }
+    if (b.dataset.ld && LE.all) { const A = ent('_all'); delete A[b.dataset.ld]; if (b.dataset.ld === 'bg') delete A.op; layAll(true); layPanel(); laySave(); return; }
     if (b.dataset.ld) { if (id) { delete ent(id)[b.dataset.ld]; if (b.dataset.ld === 'bg') delete ent(id).op; layApplyOne(id); layPanel(); } laySave(); return; }
     if (a === 'ok') return layClose();
     if (a === 'acc') { delete LAY.acc; layApply(); layPanel(); }
