@@ -15,7 +15,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hud .b{pointer-events:auto}
 #mp{position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;pointer-events:none;font-weight:600}
 #money{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));font-weight:800;font-size:20px;color:var(--acc);text-shadow:0 2px 3px #000a}
-#tut{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(38px + env(safe-area-inset-top));max-width:min(300px,34vw);background:#211c17d9;border-left:4px solid var(--acc);padding:5px 8px;border-radius:6px;font-size:12px}
+#tut .tutb{display:flex;gap:6px;margin-top:5px;pointer-events:auto}#tut .tutb button{pointer-events:auto;font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:0;background:#4a3d2e;color:#f3e9d8;cursor:pointer}#tut .tutb button:disabled{opacity:.4}#tut .tutb button[data-tut=hide]{margin-left:auto;background:transparent}
+#tut{pointer-events:auto;position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(38px + env(safe-area-inset-top));max-width:min(300px,34vw);background:#211c17d9;border-left:4px solid var(--acc);padding:5px 8px;border-radius:6px;font-size:12px}
 #tut:empty{display:none}
 #msgs{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,52vw);text-align:center}
 #msgs{display:flex;flex-direction:column;align-items:center;pointer-events:none}#msgs div{background:#000a;margin:0 0 4px;padding:3px 10px;border-radius:6px;font-size:13px;transition:opacity .5s}
@@ -137,13 +138,14 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.28.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.29.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
 <h3>Werkzeug</h3><div class="seg"><button class="btn" data-t="pinsel">🖌 Pinsel</button><button class="btn" data-t="radierer">Radierer</button><button class="btn" data-t="pipette">Pipette</button><button class="btn" data-t="drehen">✋ Drehen</button></div><div class="seg" style="margin-top:6px;align-items:center"><span style="font-size:13px">Größe:</span><button class="btn" data-bs="1">1</button><button class="btn" data-bs="2">2</button><button class="btn" data-bs="3">3</button></div>
 <div class="pal" id="skpal"></div><label style="font-size:13px">Eigene Farbe: <input type="color" id="skcol" value="#2f6db5" style="width:60px;height:30px;padding:0;vertical-align:middle"></label>
 <h3>Arme</h3><div class="seg"><button class="btn" data-arm="wide">Normal</button><button class="btn" data-arm="slim">Schmal</button></div>
+<h3>Skin sichern</h3><div class="seg"><button class="btn" id="skexp">💾 Als Datei</button><button class="btn" id="skcopy">📋 Text kopieren</button><button class="btn" id="skimp">📂 Skin laden</button></div><div id="skmsg" style="font-size:12px;color:#cbbfa9;margin-top:4px"></div><div id="skimpbox" style="display:none;margin-top:4px"><input type="file" id="skfile" accept=".json,.txt,application/json,text/plain" style="max-width:100%"><textarea id="sktxt" placeholder="Oder hier den Text einfügen" style="width:100%;height:56px;font-size:11px"></textarea><button class="btn y" id="skimpgo">Laden</button></div>
 <div style="margin-top:12px"><button class="btn" id="preset">Zurücksetzen</button> <button class="btn y" id="pok">Fertig</button></div></div></div></div>
 <canvas id="c"></canvas>
 <div id="hud">
@@ -1064,8 +1066,9 @@ const ACTIONS = [
   ['vor', 'Vorwärts', 'w', 'Laufen'], ['zurueck', 'Rückwärts', 's', 'Laufen'], ['links', 'Links', 'a', 'Laufen'], ['rechts', 'Rechts', 'd', 'Laufen'], ['jump', 'Springen', ' ', 'Laufen'], ['run', 'Rennen', 'shift', 'Laufen'],
   ['hand', 'Hinstellen / Sägen / Nageln (halten)', 'mouse0', 'Arbeiten'], ['brk', 'Abbauen (halten)', 'mouse2', 'Arbeiten'], ['use', 'Benutzen / Werkbank-Menü', 'f', 'Arbeiten'], ['rot', 'Drehen (halten + Maus = kippen)', 'r', 'Arbeiten'], ['throw', 'Werfen', 'q', 'Arbeiten'], ['ok', 'Festnageln beim Ausrichten', 'enter', 'Arbeiten'], ['fine', 'Feine Schritte (mit Mausrad an der Werkbank)', 'control', 'Arbeiten'],
   ['next', 'Nächstes Feld', 'wheeldown', 'Leiste'], ['prev', 'Voriges Feld', 'wheelup', 'Leiste'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['slot' + i, 'Feld ' + i, String(i), 'Leiste']), ['handslot', 'Leere Hand (nochmal = zurück)', 'tab', 'Leiste'],
-  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'm', 'Menüs'], ['karte', 'Karte und Wegpunkte', 'n', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
+  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'escape', 'Menüs'], ['karte', 'Karte und Wegpunkte', 'n', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
 S.opt.keys = Object.assign(Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), S.opt.keys || {});
+if (!S.opt.escMenu) { S.opt.escMenu = 1; if (S.opt.keys.gmenu === 'm') S.opt.keys.gmenu = 'escape'; } /* Spielmenü jetzt auf Esc (Wunsch Waldemar) */
 const key = a => S.opt.keys[a];
 const keyName = k => !k ? '—' : ({ mouse0: 'Linksklick', mouse1: 'Mausrad-Klick', mouse2: 'Rechtsklick', mouse3: 'Maustaste 4', mouse4: 'Maustaste 5', wheelup: 'Mausrad hoch', wheeldown: 'Mausrad runter', backspace: 'Rücktaste', escape: 'Esc', capslock: 'Feststell', ' ': 'Leertaste', shift: 'Shift', control: 'Strg', alt: 'Alt', tab: 'Tab', enter: 'Enter', arrowup: 'Pfeil hoch', arrowdown: 'Pfeil runter', arrowleft: 'Pfeil links', arrowright: 'Pfeil rechts' }[k] || k.toUpperCase());
 let rebind = null;
@@ -1281,14 +1284,14 @@ function placePlank(a, h) {
   spawnPlank(o);
   const b = o._box;
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
-  remove(h[0], 1); event('place'); snapSet(o);
+  remove(h[0], 1); event('place'); if (sp) TF.add('snap'); snapSet(o);
   const gm = S.opt.gizmo;
   if (!sp && (f.mat === 'holz' || f.mat === 'metall') && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz und Metall
   finishPlank(o, !!tg, n);
 }
 function finishPlank(o, tg, n) {
   const f = info(o.id), holz = f.mat === 'holz';
-  if (tg) {
+  if (tg) { TF.add('attach');
     if (!f.mat) { linkTouching(o); return say(f.gear ? `${f.n} angesetzt. Zahnräder, die sich berühren, drehen sich zusammen, ein Motor treibt sie an.` : `${f.n} angesetzt. Mit Kleber kannst du Steine fest verbinden.`); }
     if (autoFasten(o, n)) return say('Angebaut und sofort ' + (holz ? 'festgenagelt (2 Nägel)' : 'festgeschraubt (2 Schrauben)'));
     return say('Angebaut - aber lose, du hast keine ' + (holz ? 'Nägel' : 'Schrauben') + ' mehr.');
@@ -1820,9 +1823,157 @@ const TUT = [
   ['sell', 'Verkauf dein Vogelhaus im Handy (Verkaufen).'],
 ];
 const TUT_T = TUT.map(x => x[1]), TUT_D = TUT_T.slice(); { const TUT = TUT_D.map(x => [0, x]);  TUT[0][1] = 'Lauf mit W A S D. Klick ins Bild, dann schaust du mit der Maus.'; TUT[1][1] = 'Spring mit der Leertaste.'; TUT[3][1] = 'Geh zur Werkbank, schau sie an und leg das Holz mit Linksklick drauf.'; TUT[4][1] = 'Nimm die Säge (Taste 1), schau aufs Brett und halt die linke Maustaste. Länge: F an der Werkbank.'; TUT[6][1] = 'Schau auf den Schalter links von der Werkbank und drück F.'; TUT[7][1] = 'Nimm den Holzblock (Taste 6) und stell ihn mit Linksklick hin.'; TUT[8][1] = 'Öffne den Rucksack mit E.'; TUT[9][1] = 'Hol dein Handy raus mit G.'; TUT[12][1] = 'Durchsuch einen Holzstapel oder eine Kiste in der Halle mit F.';  TUT.forEach((x, k) => TUT_D[k] = x[1]); }
-function event(k) { const sn = { place: 'place', saw: 'cut', cable: 'cable', switch: 'switch', jump: 'jump', buy: 'coin' }[k]; if (sn && typeof SFX === 'function') SFX(sn); if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) { S.tut++; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); } }
+/* Weitere Schritte: [Text {Tablet|PC}, Prüfung(d = jetzt, b = beim Start des Schritts, F = was du in diesem Schritt getan hast)] */
+const TF = new Set();
+const more = (k, n = 1) => (d, b) => (d.o[k] || 0) >= (b.o[k] || 0) + n, gotI = (k, n = 1) => (d, b) => (d.i[k] || 0) >= (b.i[k] || 0) + n, flag = k => () => TF.has(k);
+const anyOn = id => () => [...objs.values()].some(o => o.id === id && powered.has(o.uid)), spinN = (id, n = 1) => () => [...objs.values()].filter(o => o.id === id && spinning.has(o.uid)).length >= n;
+const linked = (id, n = 1) => () => [...objs.values()].filter(o => o.id === id && (o.jn || []).length).length >= n;
+const TUT2 = [
+  ['Renn ein Stück: {Knopf „Rennen“|Shift halten oder W zweimal}.', flag('run')],
+  ['Öffne die große Karte ({Knopf „Karte“|Taste N}) und mach sie wieder zu.', flag('map')],
+  ['Nimm die leere Hand: Tipp in der Leiste auf ✋{| oder drück Tab}.', () => S.sel === -1],
+  ['Wirf etwas weg: Nimm ein Teil in die Hand und {tipp „Werfen“|drück Q}.', flag('throw')],
+  ['Schau ganz nach oben in den Himmel.', () => pitch > 1],
+  ['Öffne das Spielmenü ({☰ Menü|Taste Esc}).', () => menuOpen === 'game'],
+  ['Stell einen Ventilator an eine Wand.', more('ventilator')],
+  ['Kauf im Handy eine Packung Nägel.', gotI('nagel')],
+  ['Nimm den Hammer in die Hand.', () => { const h = held(); return !!h && /^t:hammer/.test(h[0]); }],
+  ['Schlag mit dem Hammer einen Nagel in ein Brett: Brett anschauen und {aufs Bild tippen|Linksklick}.', flag('nail')],
+  ['Bau ein Brett an ein anderes an: Brett in die Hand und auf ein liegendes Brett zielen.', flag('attach')],
+  ['Kauf im Handy Schrauben.', gotI('schraube')],
+  ['Kauf im Handy einen Schraubenzieher.', d => Object.keys(d.i).some(k => /^t:schrauber/.test(k))],
+  ['Schraub mit dem Schraubenzieher eine Schraube in ein Brett.', flag('screw')],
+  ['Dreh eine Schraube oder einen Nagel wieder raus: Schraubenzieher in der Hand, genau auf die Schraube zielen und {tippen|klicken}.', flag('unscrew')],
+  ['Mach ein Brett ganz los: Schraubenzieher in der Hand, Brett anschauen, „Benutzen“.', flag('loosen')],
+  ['Bau ein Teil wieder ab: {„Abbauen“ gedrückt halten|rechte Maustaste halten}.', flag('dismantle')],
+  ['Dreh ein Teil, bevor du es hinstellst ({Knopf „Drehen“|Taste R}).', flag('rot')],
+  ['Kauf im Handy Mauerziegel.', gotI('mauerziegel')],
+  ['Stell einen Mauerziegel hin.', more('mauerziegel')],
+  ['Setz den nächsten Ziegel genau auf einen Vorschlag: Ziel auf den Punkt, bis er gelb wird.', flag('snap')],
+  ['Bau eine kleine Mauer aus 6 Mauerziegeln.', d => (d.o.mauerziegel || 0) >= 6],
+  ['Setz 2 Glasbausteine übereinander, dann verschwindet der Rahmen dazwischen.', more('glasblock', 2)],
+  ['Stell ein Fenster hin (Handy: Fenster & Türen).', (d, b) => Object.keys(d.o).some(k => /fenster/.test(k) && d.o[k] > (b.o[k] || 0))],
+  ['Stell eine Tür hin.', (d, b) => Object.keys(d.o).some(k => /tuer|tor/.test(k) && d.o[k] > (b.o[k] || 0))],
+  ['Kauf ein Baugerüst und stell es hin.', more('geruest')],
+  ['Kletter am Gerüst höher als 2 m: davor stellen und vorwärts laufen.', () => pos.y > 2],
+  ['Stell einen Stahlträger hin.', more('traeger')],
+  ['Leg Holz auf die Werkbank und öffne sie mit „Benutzen“.', () => menuOpen === 'bench'],
+  ['Säg ein Brett an der Werkbank durch.', flag('saw')],
+  ['Kauf Kleber und kleb zwei Steine zusammen.', flag('glue')],
+  ['Kauf einen Pinsel und einen Farbeimer.', d => Object.keys(d.i).some(k => /^pinsel|^farbrolle/.test(k)) && Object.keys(d.i).some(k => /^farbe:/.test(k))],
+  ['Stell den Farbeimer hin.', (d, b) => Object.keys(d.o).some(k => /^farbe:/.test(k) && d.o[k] > (b.o[k] || 0))],
+  ['Tauch den Pinsel in den Eimer und mal etwas an.', flag('paint')],
+  ['Kauf Papier und mal ein Bild darauf.', flag('paper')],
+  ['Kauf eine Batterie.', gotI('batterie')],
+  ['Stell eine Glühbirne hin.', more('gluehbirne')],
+  ['Verbinde Batterie und Glühbirne mit Kabel.', (d, b) => d.cab > b.cab],
+  ['Bring eine Glühbirne zum Leuchten.', anyOn('gluehbirne')],
+  ['Bau einen Schalter in den Stromkreis ein.', more('schalter')],
+  ['Schalte einen Schalter um.', flag('switch')],
+  ['Stell einen Knopf hin.', more('knopf')],
+  ['Stell einen Hebel hin.', more('hebel')],
+  ['Häng eine LED an eine Wand.', more('led')],
+  ['Bring ein Warnlicht zum Blinken (mit Strom).', anyOn('warnlicht')],
+  ['Kauf einen Kabelkanal und zieh ihn an einer Wand entlang.', (d, b) => d.duct > b.duct],
+  ['Leg ein Kabel durch einen Kabelkanal.', () => S.cables.some(c => c[2] && c[2].ds && c[2].ds.length)],
+  ['Stell ein Solarpanel hin.', more('solarpanel')],
+  ['Gib einer Lampe Strom vom Solarpanel.', () => S.cables.some(c => [c[0], c[1]].some(u => { const o = objs.get(u); return o && o.id === 'solarpanel'; })) && (anyOn('gluehbirne')() || anyOn('led')())],
+  ['Stell eine Druckplatte hin und stell dich drauf.', () => [...objs.values()].some(o => o.id === 'druckplatte' && o.on)],
+  ['Bring einen Ventilator zum Laufen.', anyOn('ventilator')],
+  ['Kauf einen Motor.', gotI('motor')],
+  ['Stell den Motor hin.', more('motor')],
+  ['Gib dem Motor Strom: Batterie hinstellen und mit Kabel verbinden.', anyOn('motor')],
+  ['Steck ein Zahnrad auf die Motorwelle: Zahnrad in der Hand, auf den Motor zielen.', spinN('zahnrad')],
+  ['Setz ein zweites Zahnrad auf einen Vorschlag daneben, damit es sich mitdreht.', spinN('zahnrad', 2)],
+  ['Bau eine Kette aus 4 Zahnrädern, die sich alle drehen.', spinN('zahnrad', 4)],
+  ['Stell ein Rad hin.', more('rad')],
+  ['Lass ein Rad vom Motor drehen (direkt daneben oder über Zahnräder).', spinN('rad')],
+  ['Bring ein Förderband zum Laufen.', anyOn('foerderband')],
+  ['Bring einen Kolben zum Ausfahren.', anyOn('kolben')],
+  ['Mach eine Elektrotür mit Strom auf.', anyOn('tuer')],
+  ['Bring einen Propeller zum Drehen.', spinN('propeller')],
+  ['Kauf einen Gummiball und wirf ihn.', flag('throwball')],
+  ['Kauf einen Sitz.', gotI('sitz')],
+  ['Stell den Sitz hin und setz dich mit „Benutzen“ drauf.', flag('sit')],
+  ['Steh wieder auf: {Knopf „Springen“|Leertaste}.', flag('stand')],
+  ['Kauf ein Lenkrad und stell es vor den Sitz.', more('lenkrad')],
+  ['Bau einen Rahmen (Träger oder Bretter) und setz 4 Räder seitlich daran.', linked('rad', 4)],
+  ['Setz Motor und Batterie auf den Rahmen und verbinde sie mit Kabel.', () => [...objs.values()].some(o => o.id === 'motor' && (o.jn || []).length && powered.has(o.uid))],
+  ['Setz Sitz und Lenkrad auf den Rahmen.', () => linked('sitz')() && linked('lenkrad')()],
+  ['Setz dich in dein Auto und fahr los!', flag('drive')],
+  ['Fahr eine Kurve mit links/rechts.', flag('steerdrive')],
+  ['Fahr rückwärts.', flag('reverse')],
+  ['Fahr 50 m weit.', () => (S.driven || 0) >= 50],
+  ['Verkauf etwas im Handy.', flag('sell')],
+  ['Spar 200 € an.', () => CREATIVE || S.money >= 200],
+  ['Stell eine Lagerkiste hin.', more('lagerkiste')],
+  ['Stell einen Teleporter hin.', more('teleporter')],
+  ['Stell einen zweiten Teleporter woanders hin.', d => (d.o.teleporter || 0) >= 2],
+  ['Teleportier dich: „Benutzen“ am Teleporter oder über die Karte.', flag('tp')],
+  ['Bau etwas Großes: 30 Teile mehr als jetzt.', (d, b) => d.n >= b.n + 30],
+  ['Bau ein kleines Haus mit Tür, Fenster und mindestens 20 Steinen.', d => Object.keys(d.o).some(k => /tuer/.test(k)) && Object.keys(d.o).some(k => /fenster/.test(k)) && ['mauerziegel', 'ziegel', 'klinker', 'kalksandstein', 'porenbeton', 'sandstein', 'naturstein', 'granit', 'schalstein', 'beton', 'holzblock'].reduce((a, k) => a + (d.o[k] || 0), 0) >= 20],
+  ['Kauf Sperrholz und leg eine Platte hin.', more('sperrholz')],
+  ['Bau eine Treppe aus 3 Stufen.', more('treppe', 3)],
+  ['Stell ein Metallgitter hin.', more('gitter')],
+  ['Stell eine Glasscheibe hin.', more('glasscheibe')],
+  ['Stapel 4 Holzblöcke.', more('holzblock', 4)],
+  ['Leg ein Metallblech hin.', more('blech')],
+  ['Bau eine Reihe aus 5 Klinkern.', more('klinker', 5)],
+  ['Stell einen Kalksandstein hin.', more('kalksandstein')],
+  ['Stell einen Granitblock hin.', more('granit')],
+  ['Stell einen Blockhaus-Stamm hin.', more('blockbohle')],
+  ['Stapel zwei Baugerüste übereinander.', d => (d.o.geruest || 0) >= 2],
+  ['Kauf eine Metallkugel.', gotI('kugel')],
+  ['Bau ein Teil ab und stell es woanders wieder hin.', () => TF.has('dismantle') && TF.has('place')],
+  ['Spring oben auf einen Block.', () => onGround && pos.y > .4 && !seatU],
+  ['Kauf eine bessere Säge (Stufe 2 oder 3).', d => Object.keys(d.i).some(k => /^t:saege:[12]/.test(k))],
+  ['Kauf eine Metallsäge.', d => Object.keys(d.i).some(k => /^t:metallsaege/.test(k))],
+  ['Säg mit der Metallsäge ein Metallstück durch.', () => TF.has('saw') && /metallsaege/.test((held() || [''])[0])],
+  ['Kauf eine Zange.', d => Object.keys(d.i).some(k => /^t:zange/.test(k))],
+  ['Kauf einen Lötkolben.', d => Object.keys(d.i).some(k => /^t:loet/.test(k))],
+  ['Bau an der Werkbank noch etwas anderes.', flag('craft')],
+  ['Durchsuch noch eine Kiste oder einen Holzstapel.', flag('loot')],
+  ['Heb etwas vom Boden auf.', flag('pickup')],
+  ['Spar 500 € an.', () => CREATIVE || S.money >= 500],
+  ['Lauf 100 m weit weg von der Werkbank.', () => Math.hypot(pos.x, pos.z) > 100],
+  ['Bring 2 Glühbirnen gleichzeitig zum Leuchten.', () => [...objs.values()].filter(o => o.id === 'gluehbirne' && powered.has(o.uid)).length >= 2],
+  ['Schalte eine LED mit Strom ein.', anyOn('led')],
+  ['Stell eine Autobatterie hin.', more('autobatterie')],
+  ['Bring 5 Lampen gleichzeitig zum Leuchten (Glühbirnen, LEDs, Warnlichter).', () => [...objs.values()].filter(o => ['gluehbirne', 'led', 'warnlicht'].includes(o.id) && powered.has(o.uid)).length >= 5],
+  ['Teleportier dich noch einmal.', flag('tp')],
+  ['Bau ein Fahrzeug, bei dem Zahnräder ein Rad antreiben.', () => spinN('rad')() && spinN('zahnrad')()],
+  ['Fahr insgesamt 200 m.', () => (S.driven || 0) >= 200],
+  ['Fahr vorsichtig gegen eine Wand: Das Auto bleibt stehen.', flag('crash')],
+  ['Mal ein Teil von deinem Auto an.', flag('paint')],
+  ['Ändere in den Einstellungen das Sichtfeld.', (d, b) => d.fov !== b.fov],
+  ['Stell in den Einstellungen die Lautstärke der Geräusche ein.', (d, b) => d.svol !== b.svol],
+  ['Mach das Raster (Bauvorschläge) in den Einstellungen aus und wieder an.', () => TF.has('snapoff') && S.opt.snap !== false],
+  ['Mach die Minimap in den Einstellungen aus und wieder an.', () => TF.has('mmoff') && S.opt.mm !== false],
+  ['Leg in den Einstellungen einen eigenen Kurzbefehl an.', (d, b) => d.cmd > b.cmd],
+  ['Wähl für den Kurzbefehl ein Item deiner Wahl und gib ihm {einen Knopf|eine Taste}.', () => CMD.some(c => /^item:./.test(c.a) && (c.k || c.t))],
+  ['Benutz deinen Kurzbefehl.', flag('cmd')],
+  ['Öffne in den Einstellungen „Steuerung bearbeiten“.', () => document.body.classList.contains('laymode')],
+  ['Öffne im Spielmenü den Tab „Welt“.', () => menuOpen === 'game' && mstate.gtab === 'welt'],
+  ['Speicher deine Welt als Datei: Spielmenü → Welt → „💾 Als Datei speichern“.', flag('wexp')],
+  ['Kopier deine Welt als Text: Spielmenü → Welt → „📋 Text kopieren“.', flag('wcopy')],
+  ['Lade eine gespeicherte Welt: Text einfügen oder Datei wählen, dann „📂 Laden“. Sie kommt als neue Welt dazu.', flag('wimp')],
+  ['Öffne „Name und Skin“ (Spielmenü → Spieler).', () => SKE.on],
+  ['Gib dir einen Namen und tipp auf „Fertig“.', () => !!(PROF.n || '').trim()],
+  ['Mal etwas auf deinen Skin.', () => SKE.on && skHist.length > 0],
+  ['Speicher deinen Skin als Datei (Skin sichern → „💾 Als Datei“).', flag('sexp')],
+  ['Kopier deinen Skin als Text (Skin sichern → „📋 Text kopieren“).', flag('scopy')],
+  ['Lade einen Skin: „📂 Skin laden“, Text einfügen oder Datei wählen, dann „Laden“.', flag('simp')],
+  ['Geschafft! Du kennst jetzt alles. Tipp auf „Fertig“ und bau, was du willst.', () => false],
+];
+for (const [t, c] of TUT2) { TUT.push(['', t, c]); const tx = m => t.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => m ? a : b); TUT_T.push(tx(true)); TUT_D.push(tx(false)); }
+let tutBase = null;
+function tutSnap() { const o = {}, i = {}; for (const x of objs.values()) o[x.id] = (o[x.id] || 0) + 1; for (const s of inv) if (s) { const k = s[0].replace(/^(t:\w+):\d+.*/, '$1:'); i[s[0]] = (i[s[0]] || 0) + s[1]; if (k !== s[0]) i[k] = 1; } return { o, i, cab: S.cables.length, duct: (S.ducts || []).length, n: objs.size, fov: S.opt.fov, svol: S.opt.svol, cmd: CMD.length }; }
+function tutGo(n) { S.tut = Math.max(0, Math.min(TUT.length, n)); TF.clear(); tutBase = null; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); }
+function tutPoll() { if (!started || S.tutOff || S.tut >= TUT.length || GUEST) return; if (S.opt.snap === false) TF.add('snapoff'); if (S.opt.mm === false) TF.add('mmoff'); const st = TUT[S.tut]; if (!st[2]) return; const d = tutSnap(); if (!tutBase) { tutBase = d; } let ok = false; try { ok = st[2](d, tutBase); } catch (e) { } if (ok) { SFX && SFX('wp'); tutGo(S.tut + 1); } }
+setInterval(tutPoll, 400);
+function event(k) { const sn = { place: 'place', saw: 'cut', cable: 'cable', switch: 'switch', jump: 'jump', buy: 'coin' }[k]; if (sn && typeof SFX === 'function') SFX(sn); TF.add(k); if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) tutGo(S.tut + 1); }
 function updKeys() { const K = a => keyName(key(a)); $('#keys').style.visibility = S.opt.hideKeys ? 'hidden' : ''; $('#keys').innerHTML = `${K('vor')} ${K('links')} ${K('zurueck')} ${K('rechts')} laufen · ${K('run')} halten oder ${K('vor')} zweimal = rennen · ${K('jump')} springen<br>${K('use')} benutzen · ${K('bag')} Rucksack · ${K('phone')} Handy · ${K('throw')} werfen · ${K('tut')} Tutorial<br>${K('hand')} hinstellen / halten = sägen · ${K('brk')} halten abbauen · ${K('rot')} halten + Maus = drehen` + (S.opt.quick.length ? '<br>Kurztasten: ' + S.opt.quick.map(([k, id]) => keyName(k) + ' ' + esc(quickName(id).replace(' (der beste, den du hast)', ''))).join(' · ') : '') + ` · ${K('keyhelp')} ausblenden`; }
-function updTut() { $('#tut').textContent = !S.tutOff && S.tut < TUT.length ? `Aufgabe ${S.tut + 1}/${TUT.length}: ${(isTouch ? TUT_T : TUT_D)[S.tut]}` : ''; }
+function updTut() { const el = $('#tut'); if (!(!S.tutOff && S.tut < TUT.length)) { el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; el.innerHTML = `<div>Aufgabe ${S.tut + 1}/${TUT.length}: ${esc((isTouch ? TUT_T : TUT_D)[S.tut])}</div><div class="tutb"><button data-tut="back" ${S.tut ? '' : 'disabled'}>◀ Zurück</button><button data-tut="skip">${S.tut === TUT.length - 1 ? 'Fertig ✓' : 'Überspringen ▶'}</button><button data-tut="hide" title="Tutorial ausblenden">✕</button></div>${S.tut === 0 ? '<div class="tutb"><button data-tut="all">⏭ Ganzes Tutorial überspringen</button></div>' : ''}`; }
 
 // ================================================================== Hand & Halte-Anzeige
 const handG = new THREE.Group(); camera.add(handG); handG.position.set(.3, -.3, -.6);
@@ -1987,18 +2138,40 @@ function takeFromBench(o) { // Holz von der Werkbank nehmen (und Reste, die drau
   for (const m of [...bodies.values()]) { const p = m.userData.body.p; if (Math.abs(p[0] - c.x) < w * CELL / 2 + .5 && Math.abs(p[2] - c.z) < d * CELL / 2 + .5 && p[1] < 1.4) { pickup(m); n++; } }
   if (!n) say('Auf der Werkbank liegt nichts. Holz in die Hand nehmen und auf die Werkbank klicken = hinlegen.');
 }
+function nailWorld(o) { const e = ents.get(o.uid); e.updateMatrixWorld(true); return (o.nl || []).map(n => e.localToWorld(new THREE.Vector3(n[0], n[1], n[2]))); }
+/* Verbindungen neu prüfen: zwei Holz/Metall-Teile bleiben nur verbunden, wenn noch ein Nagel oder eine Schraube sie hält */
+function relinkAfterLoosen(o) {
+  for (const u of [...(o.jn || [])]) { const p = objs.get(u); if (!p || p.t !== 'plank') continue; const fo = info(o.id), fp = info(p.id); if (!fo.mat || !fp.mat) continue;
+    const bo = plankBox(o), bp = plankBox(p), held = nailWorld(o).some(w => boxNear(bp, w, .035)) || nailWorld(p).some(w => boxNear(bo, w, .035));
+    if (!held) { o.jn = o.jn.filter(x => x !== p.uid); p.jn = (p.jn || []).filter(x => x !== o.uid); } }
+}
+function unfastenOne(o, a) {
+  const f = info(o.id); if (!f.mat || !(o.nl || []).length) return false; const ws = nailWorld(o); let bi = -1, bd = .06;
+  ws.forEach((w, i) => { const dd = w.distanceTo(a.hit.point); if (dd < bd) { bd = dd; bi = i; } }); if (bi < 0) return false;
+  const n = o.nl.splice(bi, 1)[0], scr = n[3] === 1 || f.mat !== 'holz'; give(scr ? 'schraube' : 'nagel', 1); SFX('nail'); drawNails(o); relinkAfterLoosen(o); event('unscrew');
+  say(`${scr ? 'Schraube' : 'Nagel'} raus${o.nl.length ? ` (noch ${o.nl.length})` : ' - das Teil ist jetzt lose.'}`); return true;
+}
+function loosenAll(o) {
+  if (o.t !== 'plank' || !info(o.id).mat) return false; let ns = 0, nn = 0; const bo = plankBox(o);
+  const take = (p, keep) => { if (!(p.nl || []).length) return; const ws = nailWorld(p), fp = info(p.id); p.nl = p.nl.filter((n, i) => { if (keep(ws[i])) return true; if (n[3] === 1 || fp.mat !== 'holz') ns++; else nn++; return false; }); drawNails(p); };
+  take(o, () => false); for (const u of [...(o.jn || [])]) { const p = objs.get(u); if (p && p.t === 'plank' && info(p.id).mat) take(p, w => !boxNear(bo, w, .035)); }
+  if (!ns && !nn) return false; if (ns) give('schraube', ns); if (nn) give('nagel', nn); SFX('nail');
+  for (const u of [...(o.jn || [])]) { const p = objs.get(u); if (p) relinkAfterLoosen(p); } relinkAfterLoosen(o); event('loosen');
+  say(`Losgeschraubt: ${[ns ? ns + ' Schrauben' : '', nn ? nn + ' Nägel' : ''].filter(Boolean).join(' und ')} zurück in den Rucksack. Das Teil ist jetzt lose.`); return true;
+}
 function fasten(o, a) {
   const f = info(o.id), holz = f.mat === 'holz'; if (!f.mat) return false; // Steine nagelt man nicht
-  const [tcat, fix] = holz ? ['hammer', 'nagel'] : ['schrauber', 'schraube'];
-  const ti = tool(tcat); if (ti == null || info(inv[S.sel][0]).tool !== tcat) return false;
+  const ht = info(inv[S.sel][0]).tool; if (ht === 'schrauber' && unfastenOne(o, a)) return true;
+  const [tcat, fix] = holz && ht !== 'schrauber' ? ['hammer', 'nagel'] : ['schrauber', 'schraube'];
+  const ti = tool(tcat); if (ti == null || ht !== tcat) return false;
   if (!count(fix)) { say(`Du hast keine ${holz ? 'Nägel' : 'Schrauben'} mehr.`); return true; }
   const e = ents.get(o.uid); const local = e.worldToLocal(a.hit.point.clone());
-  SFX('nail'); o.nl = o.nl || []; o.nl.push(local.toArray().map(v => Math.round(v * 1000) / 1000)); remove(fix, 1); drawNails(o); linkAtNail(o, a.hit.point);
+  SFX('nail'); o.nl = o.nl || []; const nv = local.toArray().map(v => Math.round(v * 1000) / 1000); if (holz && fix === 'schraube') nv.push(1); o.nl.push(nv); remove(fix, 1); event(fix === 'schraube' ? 'screw' : 'nail'); drawNails(o); linkAtNail(o, a.hit.point);
   if (o.nl.length % 3 === 1) wearTool(S.sel);
-  say(`${holz ? 'Nagel' : 'Schraube'} rein (${o.nl.length})${o.nl.length === 1 ? ' - jetzt ist es fest!' : ''}`); return true;
+  say(`${fix === 'nagel' ? 'Nagel' : 'Schraube'} rein (${o.nl.length})${o.nl.length === 1 ? ' - jetzt ist es fest!' : ''}`); return true;
 }
 function throwOne() {
-  const h = held(); if (!h) return; camera.getWorldDirection(fwd);
+  const h = held(); if (!h) return; event(h[0] === 'ball' ? 'throwball' : 'throw'); camera.getWorldDirection(fwd);
   const soft = isPaper(h); // Papier nur fallen lassen
   drop(h[0], 1, h[2], camera.position.clone().addScaledVector(fwd, soft ? .6 : .5), soft ? fwd.clone().setY(0).multiplyScalar(1.2) : fwd.clone().multiplyScalar(7).add(new THREE.Vector3(0, 1.5, 0)));
   h[1]--; if (h[1] <= 0) inv[S.sel] = null; updBar();
@@ -2031,6 +2204,7 @@ function use(a) {
   if (k === 'sock') return say('Steckdose: unendlich Strom. Mit Kabel in der Hand antippen zum Verbinden.');
   if (k !== 'obj') return;
   const o = x, f = info(o.id);
+  { const h = held(); if (h && /^t:schrauber/.test(h[0]) && o.t === 'plank' && loosenAll(o)) return; }
   if (f.role === 'sw' && f.mode !== 'plate') {
     if (f.mode === 'button') { o.on = true; o.tOn = 1; say('Klick!'); }
     else { o.on = !o.on; say(`${f.n}: ${o.on ? 'an' : 'aus'}`); if (o.on) event('switch'); }
@@ -2089,7 +2263,7 @@ function workTick(dt, a, handHeld, brkHeld) {
   if (work >= 1) { work = 0; dismantle(t); }
 }
 let handHeldUsed = false;
-function dismantle(o) { SFX('brk');
+function dismantle(o) { SFX('brk'); event('dismantle');
   if (o.t === 'plank') { const g = groupOf(o); if (g.length > 1) { const id = packGroup(g); g.forEach(removeObj); give(id); return say(`Abgebaut: ${info(id).n} - als ein Ding im Rucksack.`); } }
   const f = info(o.id), e = ents.get(o.uid);
   if (o.id === 'werkbank' && o.board) give(o.board);
@@ -2235,7 +2409,7 @@ function glueApply() {
     link(best[1], best[2]);
   }
   remove(held()[0], 1); glue = null; glueHighlight(); event('place');
-  say(`Zusammengeklebt: ${list.length} Teile. Abbauen geht jetzt nur noch alles zusammen.`);
+  event('glue'); say(`Zusammengeklebt: ${list.length} Teile. Abbauen geht jetzt nur noch alles zusammen.`);
 }
 function glueTick() {
   const h = held(); if (!isGlue(h) || menuOpen) { if (glue) glueCancel(false); glueG.visible = false; return; }
@@ -2243,7 +2417,9 @@ function glueTick() {
   const show = !!glue; GLUE_BOX.visible = GLUE_EDGE.visible = show;
   if (show) { const b = glueBox(); for (const m of [GLUE_BOX, GLUE_EDGE]) { m.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); m.scale.set(Math.max(.01, b[3] - b[0]), Math.max(.01, b[4] - b[1]), Math.max(.01, b[5] - b[2])); } }
 }
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && glue && !isTouch) glueCancel(); });
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && glue && !isTouch) glueCancel();
+  /* Esc löst am PC die Maus: dann gleich das Spielmenü zeigen (wenn Esc das Spielmenü ist) */
+  if (!document.pointerLockElement && !isTouch && started && !menuOpen && !giz && !glue && key('gmenu') === 'escape' && !(typeof MM !== 'undefined' && MM.big) && !(typeof LE !== 'undefined' && LE.on) && !(typeof SKE !== 'undefined' && SKE.on) && document.hasFocus()) setTimeout(() => { if (!document.pointerLockElement && !menuOpen && started) openMenu('game'); }, 30); });
 // ================================================================== Papier: malen und schreiben
 S.papers = S.papers || {};
 const PW = 500, PHt = 707, PAPER_BG = '#fbfaf5';
@@ -2434,7 +2610,7 @@ function act(k, down) {
   if (!down) return;
   if (k === 'use') { const a = aim(); if (held() && held()[0] === 'kabel' && a && (a.t[0] === 'sock')) return cableClick(a); use(a); }
   if (k === 'sprint') { touchRun = !touchRun; $('#bRun').classList.toggle('lit', touchRun); }
-  if (k === 'rot') rotTap();
+  if (k === 'rot') { rotTap(); event('rot'); }
   if (k === 'throw') throwOne();
   if (k === 'bag') toggleMenu('bag');
   if (k === 'phone') toggleMenu('phone');
@@ -2947,11 +3123,15 @@ mbody.addEventListener('click', e => {
   if (a === 'layed' || a === 'laycol') { layOpen(a === 'laycol'); closeMenu(); return; }
   if (a === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => say('Vollbild geht hier leider nicht.')); } catch (_) { say('Vollbild geht hier leider nicht.'); } }
   if (a === 'tut') { S.tutOff = !S.tutOff; if (!S.tutOff && S.tut >= TUT.length) S.tut = 0; updTut(); renderMenu(); }
+  if (a === 'tutnew') { S.tutOff = false; tutGo(0); closeMenu(); say('Tutorial startet von vorne.'); return; }
+  if (a === 'tutgo') { S.tutOff = false; updTut(); closeMenu(); return; }
   if (a === 'askreset') { mstate.reset = true; renderMenu(); }
   if (a === 'noreset') { mstate.reset = false; renderMenu(); }
   if (a === 'vmic') { voiceMic(!VOICE.on).then(() => renderMenu()); }
   if (a === 'gmname') { const v = $('#gmname').value; PROF.n = v.trim() ? cleanName(v) : ''; saveProf(); say('Name gespeichert: ' + myName()); renderMenu(); }
   if (a === 'gmskin') { menuOpen = null; rebind = null; menuEl.classList.remove('on'); if (document.pointerLockElement) document.exitPointerLock(); openProf(); return; }
+  if (a === 'gwfile' || a === 'gwcopy') { save(); const t = worldExport(WORLD), m = x => { const el = $('#gwmsg'); if (el) el.textContent = x; }; if (!t) return m('Die Welt konnte nicht gelesen werden.'); event(a === 'gwfile' ? 'wexp' : 'wcopy'); if (a === 'gwcopy') return copyText(t, m); return worldSaveFile('EasyBuild-' + fileSafe(WORLD.name) + '.json', t, m); }
+  if (a === 'gwimp') { const m = x => { const el = $('#gwimsg'); if (el) el.textContent = x; }; return readImport($('#gwfilein'), $('#gwtxt'), t => { const r = worldImport(t); m(r.ok ? r.msg.replace('Tipp auf „Spielen“.', 'Du findest sie in der Weltauswahl (Welt verlassen).') : r.msg); if (r.ok) { event('wimp'); $('#gwtxt').value = ''; } }, m); }
   if (a === 'gmjoin') { const c = normCode($('#gmcode').value); if (!c) { say('Gib den Code der Welt ein.'); return; } save(); noSave = true; try { sessionStorage.removeItem('werkstatt_gast'); sessionStorage.setItem('werkstatt_join', c); } catch (e) { } location.reload(); return; }
   if (a === 'worlds') { save(); noSave = true; try { sessionStorage.removeItem('werkstatt_gast'); } catch (e) { } location.reload(); return; }
   if (a === 'reset') { try { localStorage.removeItem(SKEY); } catch (_) { } S = null; location.reload(); }
@@ -2984,7 +3164,7 @@ function einstHTML() {
         h += `<div class="row"><div class="t">Standard-Tasten</div><button class="btn" data-a="keyreset">Zurücksetzen</button></div>`;
       }
       h += `<div class="row"><div class="t">Vollbild</div><button class="btn" data-a="full">Vollbild an/aus</button></div>`;
-      h += `<div class="row"><div class="t">Tutorial</div><button class="btn" data-a="tut">${S.tutOff ? 'Wieder zeigen' : 'Ausblenden'}</button></div>`;
+      h += `<div class="row"><div class="t">Tutorial<small>${S.tut >= TUT.length ? 'Geschafft' : 'Aufgabe ' + (S.tut + 1) + ' von ' + TUT.length}</small></div>${S.tutOff && S.tut < TUT.length ? '<button class="btn" data-a="tutgo">Weiterspielen</button>' : ''}<button class="btn" data-a="tutnew">Tutorial erneut spielen</button></div>`;
       h += cmdHTML();
       h += `<h3>Aussehen</h3><div class="row"><div class="t">Steuerung bearbeiten<small>Ein Teil antippen: verschieben, größer oder kleiner, Farbe und Form nur für dieses</small></div><button class="btn y" data-a="layed">Bearbeiten</button></div>`;
       h += `<div class="row"><div class="t">Farbe ändern<small>Farbe und Form für alle Knöpfe auf einmal</small></div><button class="btn y" data-a="laycol">Ändern</button></div>`;
@@ -3002,6 +3182,8 @@ function gameMenuHTML(gt) {
     h += `<h3>Gerade in</h3><p style="margin:0 0 8px">${esc(wn)} · ${CREATIVE ? 'Kreativ' : 'Karriere'}${GUEST ? ' · du bist Gast' : ''}${NET ? ' · ' + esc(netStatus || '') : ''}</p>`;
     if (NET && NET.host) h += `<p style="color:#cbbfa9;font-size:13px;margin:0 0 8px">Andere kommen mit dem Code <b>${esc(NET.code)}</b> in deine Welt.</p>`;
     h += `<div class="row"><div class="t">Welt verlassen<small>${GUEST ? 'Du gehst zurück zur Weltauswahl.' : 'Dein Spiel wird vorher gespeichert. Danach kannst du eine andere Welt wählen oder eine neue erstellen.'}</small></div><button class="btn" data-a="worlds">Verlassen</button></div>`;
+    if (!GUEST) h += `<h3>Welt sichern</h3><p style="color:#cbbfa9;font-size:13px;margin:0 0 6px" id="gwmsg">Speicher die Welt als Datei oder kopier sie als Text. So holst du sie in einer neueren Version, auf einem anderen Gerät oder auf der anderen Seite wieder rein.</p><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn y" data-a="gwfile">💾 Als Datei speichern</button><button class="btn" data-a="gwcopy">📋 Text kopieren</button></div>`;
+    h += `<h3>Welt laden</h3><p style="color:#cbbfa9;font-size:13px;margin:0 0 6px" id="gwimsg">Datei wählen oder kopierten Text einfügen. Die Welt kommt als neue Welt dazu (Weltauswahl), keine wird überschrieben.</p><div class="row" style="flex-wrap:wrap;gap:6px"><input type="file" id="gwfilein" accept=".json,.txt,application/json,text/plain" style="max-width:100%"><textarea id="gwtxt" class="txt" placeholder="Oder hier den Text einfügen" style="width:100%;height:60px;font-size:11px"></textarea><button class="btn y" data-a="gwimp">📂 Laden</button></div>`;
     h += `<h3>Bei jemandem mitspielen</h3><div class="row"><input id="gmcode" class="txt" maxlength="12" placeholder="Code der Welt" style="text-transform:uppercase"><button class="btn y" data-a="gmjoin">Beitreten</button></div>`;
     h += `<p style="color:#cbbfa9;font-size:13px;margin:4px 0">${GUEST ? 'Du verlässt dann diese Welt.' : 'Deine Welt wird vorher gespeichert.'}</p>`;
     if (NET) { const L = NET.t.peers().filter(x => x.pr && typeof x.pr.id === 'string'); h += `<h3>Zu Mitspielern teleportieren</h3>`; if (!L.length) h += `<p style="color:#cbbfa9">Gerade ist niemand sonst da.</p>`; for (const { pr } of L) h += `<div class="row"><div class="t">${esc(cleanName(pr.n))}<small>Bekommt eine Anfrage und muss annehmen.</small></div><button class="btn y" data-tp="${esc(pr.id.slice(0, 12))}">Teleportieren</button></div>`; }
@@ -3182,7 +3364,7 @@ function mapSide() {
   for (const w of S.wp) h += `<div class="row"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn y" data-wtp="${esc(w.id)}">Teleportieren</button><button class="btn" data-wdl="${esc(w.id)}">Löschen</button></div>`;
   $('#mapside').innerHTML = h;
 }
-function mapOpen() { if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
+function mapOpen() { event('map'); if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
 function mapClose() { MM.big = false; $('#mm').appendChild($('#mmw')); $('#mapbig').style.display = 'none'; closeMenu(); MM.t = 0; }
 const TL_COL = ['#36d1e8', '#e8443a', '#3fbf5a', '#f2c230', '#a64ee8', '#e83ab8', '#ffffff', '#f08a24'];
 const tlG = new THREE.Group(); scene.add(tlG); let tlSig = '', tlT = 0;
@@ -3191,7 +3373,7 @@ function tlTick(dt) { tlT -= dt; if (tlT > 0) return; tlT = .5; const L = tlList
   while (tlG.children.length) { const c = tlG.children[0]; tlG.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } if (c.geometry) c.geometry.dispose(); }
   for (const t of L) { if (t.beam) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: t.c, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide })); m.position.set(t.p.x, t.p.y + 20, t.p.z); tlG.add(m); }
     if (t.lab) { const l = nameSprite(t.n); l.position.set(t.p.x, t.p.y + 1.3, t.p.z); l.scale.set(1.25, .31, 1); tlG.add(l); } } }
-function tlGo(t) { const b = t.p, tries = [new THREE.Vector3(b.x, b.y + .12, b.z + .7), new THREE.Vector3(b.x + .7, b.y + .12, b.z), new THREE.Vector3(b.x - .7, b.y + .12, b.z), new THREE.Vector3(b.x, b.y + .12, b.z - .7), new THREE.Vector3(b.x, b.y + 1.2, b.z)]; const ok = tries.find(v => !playerHits(v).length) || tries[4]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + t.n + '“.'); }
+function tlGo(t) { event('tp'); const b = t.p, tries = [new THREE.Vector3(b.x, b.y + .12, b.z + .7), new THREE.Vector3(b.x + .7, b.y + .12, b.z), new THREE.Vector3(b.x - .7, b.y + .12, b.z), new THREE.Vector3(b.x, b.y + .12, b.z - .7), new THREE.Vector3(b.x, b.y + 1.2, b.z)]; const ok = tries.find(v => !playerHits(v).length) || tries[4]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + t.n + '“.'); }
 function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w.p[0], w.p[1] + 1, w.p[2]), new THREE.Vector3(w.p[0] + 1, w.p[1], w.p[2]), new THREE.Vector3(w.p[0], w.p[1] + 2.5, w.p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[0]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + w.n + '“.'); }
 {
   $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
@@ -3232,7 +3414,7 @@ const cmdActName = a => a.startsWith('item:') ? (a.length > 5 && I[a.slice(5)] ?
 let CMD = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_cmd') || '[]'); return Array.isArray(v) ? v.filter(c => c && typeof c.id === 'string' && typeof c.a === 'string') : []; } catch (_) { return []; } })();
 const cmdSave = () => { try { localStorage.setItem('werkstatt_cmd', JSON.stringify(CMD)); } catch (_) { } cmdButtons(); };
 let tpIdx = 0;
-function cmdRun(c, down) {
+function cmdRun(c, down) { if (down) event('cmd');
   const a = c.a;
   if (['hand', 'brk', 'jump'].includes(a)) return act(a, down);
   if (!down) return;
@@ -3387,7 +3569,7 @@ function keyDown(k) {
   }
   if (glue && k === 'escape') return glueCancel();
   if (glue && glue.sel && is('ok')) return glueApply();
-  if (k === 'escape' && menuOpen) return closeMenu();
+  if (k === 'escape' && menuOpen) { if (menuOpen === 'game' && performance.now() - menuOpenedAt < 300) return; return closeMenu(); }
   if (is('bag')) act('bag', true); if (is('phone')) act('phone', true); if (is('gmenu')) act('gmenu', true); if (is('karte')) act('karte', true);
   for (const c of CMD) if (c.k === k && ['bag', 'phone', 'gmenu', 'karte'].includes(c.a)) cmdRun(c, true);
   if (menuOpen) return;
@@ -3696,8 +3878,8 @@ function nearScaf() { const m = .25; for (const o of objs.values()) { if (o.id !
     if (pos.x + PR + m > x0 && pos.x - PR - m < x0 + w * CELL && pos.z + PR + m > z0 && pos.z - PR - m < z0 + d * CELL && pos.y + 1.2 > y0 && pos.y < y0 + h * CELL + .05) return true; } return false; }
 let seatU = null, steer = 0;
 function seatPoint(o) { const e = ents.get(o.uid), sz = plankSize(o.id); e.updateMatrixWorld(true); return { p: new THREE.Vector3(0, -.22 * sz[1], .05 * sz[2]).applyMatrix4(e.matrixWorld), f: new THREE.Vector3(0, 0, 1).applyQuaternion(e.quaternion) }; }
-function sitDown(o) { if (o.t !== 'plank') return; seatU = o.uid; vel.set(0, 0, 0); const { f } = seatPoint(o); yaw = Math.atan2(f.x, f.z); pitch = -.3; sprint = false; SFX && SFX('place'); say('Du sitzt. Links/rechts = lenken, Springen = aufstehen.'); }
-function standUp() { const o = objs.get(seatU); seatU = null; vSpeed = 0; if (!o || !ents.has(o.uid)) return; const { p, f } = seatPoint(o); const side = new THREE.Vector3(-f.z, 0, f.x); for (const d of [side, side.clone().negate(), f.clone().negate(), f]) { const t = p.clone().addScaledVector(d, .6); t.y = Math.max(0, p.y - .3); if (!playerHits(t).length) { pos.copy(t); break; } } vel.set(0, 0, 0); }
+function sitDown(o) { if (o.t !== 'plank') return; seatU = o.uid; event('sit'); vel.set(0, 0, 0); const { f } = seatPoint(o); yaw = Math.atan2(f.x, f.z); pitch = -.3; sprint = false; SFX && SFX('place'); say('Du sitzt. Links/rechts = lenken, Springen = aufstehen.'); }
+function standUp() { const o = objs.get(seatU); seatU = null; vSpeed = 0; event('stand'); if (!o || !ents.has(o.uid)) return; const { p, f } = seatPoint(o); const side = new THREE.Vector3(-f.z, 0, f.x); for (const d of [side, side.clone().negate(), f.clone().negate(), f]) { const t = p.clone().addScaledVector(d, .6); t.y = Math.max(0, p.y - .3); if (!playerHits(t).length) { pos.copy(t); break; } } vel.set(0, 0, 0); }
 let vSpeed = 0, vInfoT = 0, vCabT = 0;
 /* Ein selbst gebautes Fahrzeug: alles, was mit dem Sitz verbunden ist (genagelt, geschraubt, angesetzt). Es fährt, wenn ein Motor mit Strom
    ein Rad dreht (direkt oder über Zahnräder) und das Rad den Boden berührt. Gelenkt wird mit einem Lenkrad, das dazugehört. */
@@ -3716,7 +3898,8 @@ function vehTick(dt, fz, seatO) {
   V.forEach(o => o._drv = true); apply(false);
   let hit = false; for (const o of V) { const b = o._box; if (boxes(new THREE.Vector3(b[0] + .02, Math.max(b[1], .03) + .02, b[2] + .02), new THREE.Vector3(b[3] - .02, b[4] - .02, b[5] - .02)).length) { hit = true; break; } }
   V.forEach(o => delete o._drv);
-  if (hit) { apply(true); if (Math.abs(vSpeed) > 2) SFX('land'); vSpeed = 0; return; }
+  if (hit) { TF.add('crash'); apply(true); if (Math.abs(vSpeed) > 2) SFX('land'); vSpeed = 0; return; }
+  if (Math.abs(vSpeed) > 1) { TF.add('drive'); if (Math.abs(steer) > .5) TF.add('steerdrive'); if (vSpeed < -1) TF.add('reverse'); } S.driven = (S.driven || 0) + Math.abs(vSpeed * dt);
   yaw += ang; vCabT -= dt; if (vCabT <= 0) { vCabT = .12; redrawCables(); }
 }
 function seatTick(dt) {
@@ -3737,6 +3920,7 @@ function move(dt) {
     if (keys[key('vor')]) fz += 1; if (keys[key('zurueck')]) fz -= 1; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; if (keys[key('run')]) run = true;
     if (sprint && !keys[key('vor')]) sprint = false; if (sprint || touchRun) run = true;
   }
+  if (run && Math.hypot(fx, fz) > .3) TF.add('run');
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
   const sp = run ? 12 : 6; // Rennen = genau doppelt so schnell runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
@@ -3858,7 +4042,7 @@ function paintedItem(id, pt) { if (!pt || !pt.length || id.startsWith('bt:')) re
 function unpaint(o) { if (!o.id || !o.id.startsWith('bm:')) return; const B = S.painted[o.id.slice(3)]; if (!B) return; o.id = B.id; o.pt = B.pt.map(d => d.slice()); }
 let paintLast = null, paintDirty = new Set(), paintAt0 = 0;
 const rnd3 = v => Math.round(v * 1000) / 1000;
-function paintAt(a, first) {
+function paintAt(a, first) { TF.add('paint');
   const h = held(); if (!isBrush(h)) return; const f = info(h[0]), r = f.brush;
   if (!a || !a.hit || !a.hit.face || a.hit.distance > 4) { if (first) say('Zu weit weg zum Malen.'); return; }
   const k = a.t[0]; if (k !== 'obj' && k !== 'wall' && k !== 'floor') return;
@@ -4193,6 +4377,8 @@ async function netStartGame() {
   if (WORLD.mp === 'oeffentlich' && WORLD.code) await netOpen(WORLD.code, true);
 }
 
+$('#tut').addEventListener('pointerdown', e => e.stopPropagation()); $('#tut').addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+$('#tut').addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; e.stopPropagation(); const k = b.dataset.tut; if (k === 'back') tutGo(S.tut - 1); else if (k === 'skip') tutGo(S.tut + 1); else if (k === 'all') { S.tut = TUT.length; TF.clear(); updTut(); say('Tutorial übersprungen. In den Einstellungen kannst du es jederzeit erneut spielen.'); } else if (k === 'hide') { S.tutOff = true; updTut(); say('Tutorial ausgeblendet. In den Einstellungen kannst du es weiterspielen oder neu anfangen.'); } });
 // ================================================================== Start
 for (const o of S.objs) if (o.t === 'comp' && o.id === 'zahnrad') { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (o.r || 0) * Math.PI / 2); o.t = 'plank'; o.p = [o.c[0] * CELL + CELL / 2, o.c[1] * CELL + .151, o.c[2] * CELL + CELL / 2]; o.q = [q.x, q.y, q.z, q.w]; o.nl = []; delete o.c; delete o.r; }
 for (const o of S.objs) spawnObj(o);
@@ -4227,6 +4413,10 @@ async function worldSaveFile(name, text, msg) {
   if (window.claude && DLNS === undefined) return msg('Einen Moment, Speichern wird noch vorbereitet. Versuch es gleich nochmal, oder kopier den Text.');
   try { const u = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); msg('Gespeichert als ' + name + ' (schau bei deinen Downloads).'); } catch (e) { msg('Datei speichern geht hier nicht. Kopier bitte den Text und heb ihn auf.'); }
 }
+function copyText(t, msg) { const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.focus(); ta.select(); const ok = document.execCommand('copy'); ta.remove(); msg(ok ? 'Kopiert! Füg den Text irgendwo ein, wo du ihn aufhebst.' : 'Kopieren ging nicht. Markier den Text im Feld und kopier ihn selbst.'); } catch (e) { msg('Kopieren ging nicht. Markier den Text im Feld und kopier ihn selbst.'); } };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => msg('Kopiert! Füg den Text irgendwo ein, wo du ihn aufhebst.'), fb); else fb(); } catch (e) { fb(); } }
+function readImport(fileEl, txtEl, go, msg) { const f = fileEl && fileEl.files && fileEl.files[0], txt = (txtEl && txtEl.value || '').trim(); if (f) { const rd = new FileReader(); rd.onload = () => go(String(rd.result || '')); rd.onerror = () => msg('Die Datei ließ sich nicht lesen.'); rd.readAsText(f); return; } if (!txt) return msg('Wähl zuerst eine Datei aus oder füg den Text ein.'); go(txt); }
+const fileSafe = n => (n || 'Welt').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/ +/g, '-') || 'Welt';
 function worldImport(t) {
   let j; try { j = JSON.parse(t.trim()); } catch (e) { return { ok: false, msg: 'Das ist keine Welt von Easy Build (der Text ist unvollständig oder falsch).' }; }
   let data, name = 'Geladene Welt', mode = 'karriere';
@@ -4275,10 +4465,11 @@ $('#worlds').addEventListener('click', e => {
   if (a === 'exp') { if (id === CUR && !GUEST && S) save(); wui.exp = id; wui.imp = false; wui.expMsg = ''; renderWorlds(); const t = worldExport(WORLDS.find(x => x.id === id)); $('#wexptxt').value = t || ''; if (!t) $('#wexpmsg').textContent = 'Diese Welt ist leer oder wurde noch nie gespeichert.'; return; }
   if (a === 'expno') wui.exp = null;
   if (a === 'expcopy') { const ta = $('#wexptxt'), t = ta.value; const ok = () => { $('#wexpmsg').textContent = 'Kopiert! Füg den Text irgendwo ein, wo du ihn aufhebst.'; }; ta.focus(); ta.select(); try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => { try { document.execCommand('copy'); ok(); } catch (_) { $('#wexpmsg').textContent = 'Der Text ist markiert: Lang drücken und „Kopieren“ wählen.'; } }); else { document.execCommand('copy'); ok(); } } catch (_) { $('#wexpmsg').textContent = 'Der Text ist markiert: Lang drücken und „Kopieren“ wählen.'; } return; }
+  if (a === 'expcopy' || a === 'expfile') event(a === 'expfile' ? 'wexp' : 'wcopy');
   if (a === 'expfile') { const w = WORLDS.find(x => x.id === wui.exp), t = $('#wexptxt').value; if (!w || !t) return; worldSaveFile('EasyBuild-' + (w.name || 'Welt').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/ +/g, '-') + '.json', t, m => { const el = $('#wexpmsg'); if (el) el.textContent = m; }); return; }
   if (a === 'imp') { wui.imp = true; wui.exp = null; wui.impMsg = ''; }
   if (a === 'impno') wui.imp = false;
-  if (a === 'impgo') { const f = $('#wimpfile').files && $('#wimpfile').files[0], txt = $('#wimptxt').value.trim(); const go = t => { const r = worldImport(t); wui.impMsg = r.msg; if (r.ok) wui.imp = false; renderWorlds(); if (r.ok) say(r.msg); };
+  if (a === 'impgo') { const f = $('#wimpfile').files && $('#wimpfile').files[0], txt = $('#wimptxt').value.trim(); const go = t => { const r = worldImport(t); wui.impMsg = r.msg; if (r.ok) { wui.imp = false; event('wimp'); } renderWorlds(); if (r.ok) say(r.msg); };
     if (f) { const rd = new FileReader(); rd.onload = () => go(String(rd.result || '')); rd.onerror = () => { wui.impMsg = 'Die Datei ließ sich nicht lesen.'; renderWorlds(); }; rd.readAsText(f); return; }
     if (!txt) { wui.impMsg = 'Wähl zuerst eine Datei aus oder füg den Text ein.'; renderWorlds(); return; } go(txt); return; }
   if (a === 'prof') return openProf();
@@ -4288,7 +4479,7 @@ $('#worlds').addEventListener('click', e => {
   renderWorlds();
 });
 $('#worlds').addEventListener('keydown', e => e.stopPropagation());
-$('#prof').addEventListener('keydown', e => { e.stopPropagation(); if (e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) { e.preventDefault(); $(k === 'y' || e.shiftKey ? '#skredo' : '#skundo').click(); } });
+$('#prof').addEventListener('keydown', e => { e.stopPropagation(); if (e.target.tagName === 'TEXTAREA') return; if (e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) { e.preventDefault(); $(k === 'y' || e.shiftKey ? '#skredo' : '#skundo').click(); } });
 // --- Skin-Editor in 3D
 function skErr(wo, e) { // Fehler im Editor sichtbar machen (zum Abfotografieren)
   const el = document.getElementById('skerr'); if (!el) return; const t = `Fehler (${wo}): ${e && e.message || e}`;
@@ -4396,6 +4587,9 @@ $('#prof').addEventListener('click', e => {
   if (b.dataset.bs) SKE.bs = +b.dataset.bs;
   if (b.id === 'skundo') { const s = skHist.pop(); if (s) { skFut.push(skSnap()); skPut(s); } skUndoUI(); }
   if (b.id === 'skredo') { const s = skFut.pop(); if (s) { skHist.push(skSnap()); skPut(s); } skUndoUI(); }
+  if (b.id === 'skexp' || b.id === 'skcopy') { const m = x => { $('#skmsg').textContent = x; }, t = JSON.stringify({ spiel: 'Easy Build', art: 'skin', v: 1, name: cleanName($('#pname').value) || PROF.n || '', slim: !!PROF.slim, png: skCv.toDataURL('image/png') }); event(b.id === 'skexp' ? 'sexp' : 'scopy'); if (b.id === 'skcopy') copyText(t, m); else worldSaveFile('EasyBuild-Skin-' + fileSafe(cleanName($('#pname').value) || 'Spieler') + '.json', t, m); }
+  if (b.id === 'skimp') { const bx = $('#skimpbox'); bx.style.display = bx.style.display === 'none' ? '' : 'none'; }
+  if (b.id === 'skimpgo') { const m = x => { $('#skmsg').textContent = x; }; readImport($('#skfile'), $('#sktxt'), t => { let j = null; try { j = JSON.parse(t.trim()); } catch (e) { } if (!j || j.art !== 'skin' || !okPng(j.png)) return m('Das ist kein Skin von Easy Build.'); skPush(); PROF.slim = !!j.slim; skLoadPng(j.png, PROF.slim); $('#skimpbox').style.display = 'none'; $('#sktxt').value = ''; event('simp'); m('Skin geladen. Tipp auf „Fertig“, dann trägst du ihn.'); skUI(); }, m); }
   if (b.id === 'preset') { skPush(); skLoadPng(defaultMC(), false); }
   if (b.id === 'pok') { PROF.n = cleanName($('#pname').value); if (!$('#pname').value.trim()) PROF.n = ''; PROF.png = skCv.toDataURL('image/png'); if (!saveProf() && !SKE.saveWarned) { SKE.saveWarned = true; skErr('Speichern', 'Der Browser lässt das Speichern nicht zu (privates Fenster oder Speicher voll). Der Skin gilt nur bis zum Schließen. Nochmal „Fertig“ drücken zum Schließen.'); skUI(); return; } SKE.on = false; $('#prof').classList.remove('on'); renderWorlds(); return; }
   skUI();
