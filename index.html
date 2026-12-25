@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.33.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.33.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1310,7 +1310,8 @@ function placePlank(a, h) {
   const b = o._box;
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
   remove(h[0], 1); event('place'); if (sp) TF.add('snap'); snapSet(o);
-  if (turn && objs.has(turn.o.uid)) { setPlank(turn.o, turn.p, turn.q); link(o, turn.o); } /* Motor dreht sich mit der Welle zum Rad */
+  if (turn && objs.has(turn.o.uid)) { setPlank(turn.o, turn.p, turn.q); link(o, turn.o); }
+  if (tg && ((f.wheel && info(tg.id).motor) || (f.motor && info(tg.id).wheel))) TF.add('wheelmotor'); /* Motor dreht sich mit der Welle zum Rad */
   const gm = S.opt.gizmo;
   if (!sp && (f.mat === 'holz' || f.mat === 'metall') && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz und Metall
   finishPlank(o, !!tg, n);
@@ -1859,7 +1860,6 @@ const TUT2 = [
   ['Öffne die große Karte ({Knopf „Karte“|Taste N}) und mach sie wieder zu.', flag('map')],
   ['Nimm die leere Hand: Tipp in der Leiste auf ✋{| oder drück Tab}.', () => S.sel === -1],
   ['Wirf etwas weg: Nimm ein Teil in die Hand und {tipp „Werfen“|drück Q}.', flag('throw')],
-  ['Schau ganz nach oben in den Himmel.', () => pitch > 1],
   ['Öffne das Spielmenü ({☰ Menü|Taste Esc}).', () => menuOpen === 'game'],
   ['Stell einen Ventilator an eine Wand.', more('ventilator')],
   ['Kauf im Handy eine Packung Nägel.', gotI('nagel')],
@@ -1885,6 +1885,8 @@ const TUT2 = [
   ['Stell einen Stahlträger hin.', more('traeger')],
   ['Leg Holz auf die Werkbank und öffne sie mit „Benutzen“.', () => menuOpen === 'bench'],
   ['Säg ein Brett an der Werkbank durch.', flag('saw')],
+  ['Nochmal schneiden: Werkbank öffnen, „Nochmal schneiden“, ein Stück aus dem Rucksack wählen und gleich schneiden.', flag('recut')],
+  ['Leg Holz unter die Werkbank: auf die untere Ablage zielen und hinlegen.', flag('underbench')],
   ['Kauf Kleber und kleb zwei Steine zusammen.', flag('glue')],
   ['Kauf einen Pinsel und einen Farbeimer.', d => Object.keys(d.i).some(k => /^pinsel|^farbrolle/.test(k)) && Object.keys(d.i).some(k => /^farbe:/.test(k))],
   ['Stell den Farbeimer hin.', (d, b) => Object.keys(d.o).some(k => /^farbe:/.test(k) && d.o[k] > (b.o[k] || 0))],
@@ -1914,11 +1916,11 @@ const TUT2 = [
   ['Bau eine Kette aus 4 Zahnrädern, die sich alle drehen.', spinN('zahnrad', 4)],
   ['Stell ein Rad hin.', more('rad')],
   ['Lass ein Rad vom Motor drehen (direkt daneben oder über Zahnräder).', spinN('rad')],
+  ['Setz ein Rad direkt auf einen Motor: Rad in der Hand, auf den Motor zielen. Das Rad kommt auf die Welle.', flag('wheelmotor')],
   ['Bring ein Förderband zum Laufen.', anyOn('foerderband')],
   ['Bring einen Kolben zum Ausfahren.', anyOn('kolben')],
   ['Mach eine Elektrotür mit Strom auf.', anyOn('tuer')],
   ['Bring einen Propeller zum Drehen.', spinN('propeller')],
-  ['Kauf einen Gummiball und wirf ihn.', flag('throwball')],
   ['Kauf einen Sitz.', gotI('sitz')],
   ['Stell den Sitz hin und setz dich mit „Benutzen“ drauf.', flag('sit')],
   ['Steh wieder auf: {Knopf „Springen“|Leertaste}.', flag('stand')],
@@ -1928,11 +1930,16 @@ const TUT2 = [
   ['Setz Sitz und Lenkrad auf den Rahmen.', () => linked('sitz')() && linked('lenkrad')()],
   ['Setz dich in dein Auto und fahr los!', flag('drive')],
   ['Fahr eine Kurve mit links/rechts.', flag('steerdrive')],
+  ['Lenkung: Kauf ein Lenkgelenk (Mechanik) und setz es seitlich an den Rahmen.', linked('lenkgelenk')],
+  ['Setz ein Rad an das Lenkgelenk. Das Lenkrad muss nur irgendwo auf dem Rahmen sitzen, ein Kabel braucht es nicht.', () => [...objs.values()].some(o => info(o.id).wheel && (o.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk'))],
+  ['Fahr eine Kurve und schau, wie das Rad am Lenkgelenk einschlägt.', () => TF.has('steerdrive') && [...objs.values()].some(o => info(o.id).wheel && (o.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk'))],
   ['Fahr rückwärts.', flag('reverse')],
   ['Fahr 50 m weit.', () => (S.driven || 0) >= 50],
   ['Verkauf etwas im Handy.', flag('sell')],
   ['Spar 200 € an.', () => CREATIVE || S.money >= 200],
   ['Stell eine Lagerkiste hin.', more('lagerkiste')],
+  ['Kauf eine Holzkiste (Maschinen & Möbel) und stell sie hin.', more('holzkiste')],
+  ['Leg etwas in eine Kiste: Teil in die Hand nehmen und auf die Kiste {tippen|klicken}. Mit „Benutzen“ schaust du rein.', flag('chestput')],
   ['Stell einen Teleporter hin.', more('teleporter')],
   ['Stell einen zweiten Teleporter woanders hin.', d => (d.o.teleporter || 0) >= 2],
   ['Teleportier dich: „Benutzen“ am Teleporter oder über die Karte.', flag('tp')],
@@ -1940,33 +1947,27 @@ const TUT2 = [
   ['Bau ein kleines Haus mit Tür, Fenster und mindestens 20 Steinen.', d => Object.keys(d.o).some(k => /tuer/.test(k)) && Object.keys(d.o).some(k => /fenster/.test(k)) && ['mauerziegel', 'ziegel', 'klinker', 'kalksandstein', 'porenbeton', 'sandstein', 'naturstein', 'granit', 'schalstein', 'beton', 'holzblock'].reduce((a, k) => a + (d.o[k] || 0), 0) >= 20],
   ['Kauf Sperrholz und leg eine Platte hin.', more('sperrholz')],
   ['Bau eine Treppe aus 3 Stufen.', more('treppe', 3)],
-  ['Stell ein Metallgitter hin.', more('gitter')],
-  ['Stell eine Glasscheibe hin.', more('glasscheibe')],
-  ['Stapel 4 Holzblöcke.', more('holzblock', 4)],
-  ['Leg ein Metallblech hin.', more('blech')],
-  ['Bau eine Reihe aus 5 Klinkern.', more('klinker', 5)],
-  ['Stell einen Kalksandstein hin.', more('kalksandstein')],
-  ['Stell einen Granitblock hin.', more('granit')],
-  ['Stell einen Blockhaus-Stamm hin.', more('blockbohle')],
-  ['Stapel zwei Baugerüste übereinander.', d => (d.o.geruest || 0) >= 2],
-  ['Kauf eine Metallkugel.', gotI('kugel')],
   ['Bau ein Teil ab und stell es woanders wieder hin.', () => TF.has('dismantle') && TF.has('place')],
-  ['Spring oben auf einen Block.', () => onGround && pos.y > .4 && !seatU],
   ['Kauf eine bessere Säge (Stufe 2 oder 3).', d => Object.keys(d.i).some(k => /^t:saege:[12]/.test(k))],
   ['Kauf eine Metallsäge.', d => Object.keys(d.i).some(k => /^t:metallsaege/.test(k))],
   ['Säg mit der Metallsäge ein Metallstück durch.', () => TF.has('saw') && /metallsaege/.test((held() || [''])[0])],
   ['Kauf eine Zange.', d => Object.keys(d.i).some(k => /^t:zange/.test(k))],
+  ['Kauf einen Zollstock (Werkzeug).', gotI('zollstock')],
+  ['Miss etwas: Zollstock in der Hand, ersten Punkt {antippen|anklicken}, dann den zweiten.', flag('measured')],
+  ['Kauf eine Lochsäge (Werkzeug).', gotI('stichsaege')],
+  ['Markier mit der Lochsäge mindestens 3 Punkte auf einem Brett (auch über mehrere Bretter nebeneinander), dann {„Benutzen“|Enter}.', () => menuOpen === 'jig'],
+  ['Stell die Tiefe ein und säg: „Ganz durch“ gibt ein Loch, weniger tief eine Vertiefung.', flag('jigcut')],
+  ['Nimm den letzten Schritt zurück: {Knopf „↶ Zurück“|Taste Z}.', flag('undo')],
   ['Kauf einen Lötkolben.', d => Object.keys(d.i).some(k => /^t:loet/.test(k))],
   ['Bau an der Werkbank noch etwas anderes.', flag('craft')],
   ['Durchsuch noch eine Kiste oder einen Holzstapel.', flag('loot')],
   ['Heb etwas vom Boden auf.', flag('pickup')],
   ['Spar 500 € an.', () => CREATIVE || S.money >= 500],
   ['Lauf 100 m weit weg von der Werkbank.', () => Math.hypot(pos.x, pos.z) > 100],
-  ['Bring 2 Glühbirnen gleichzeitig zum Leuchten.', () => [...objs.values()].filter(o => o.id === 'gluehbirne' && powered.has(o.uid)).length >= 2],
   ['Schalte eine LED mit Strom ein.', anyOn('led')],
   ['Stell eine Autobatterie hin.', more('autobatterie')],
+  ['Lad eine Batterie wieder auf: „Benutzen“ auf eine nicht volle Batterie (halber Preis, im Kreativmodus gratis).', flag('recharge')],
   ['Bring 5 Lampen gleichzeitig zum Leuchten (Glühbirnen, LEDs, Warnlichter).', () => [...objs.values()].filter(o => ['gluehbirne', 'led', 'warnlicht'].includes(o.id) && powered.has(o.uid)).length >= 5],
-  ['Teleportier dich noch einmal.', flag('tp')],
   ['Bau ein Fahrzeug, bei dem Zahnräder ein Rad antreiben.', () => spinN('rad')() && spinN('zahnrad')()],
   ['Fahr insgesamt 200 m.', () => (S.driven || 0) >= 200],
   ['Fahr vorsichtig gegen eine Wand: Das Auto bleibt stehen.', flag('crash')],
@@ -2094,6 +2095,7 @@ function place(a) {
   if (f.place === 'asm') { if (onBench) return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
   if (f.place === 'plank') {
     if (onBench) return putOnBench(a.t[1], h);
+    if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') TF.add('underbench');
     if (a.t[0] === 'body' || a.t[0] === 'pile') return;
     return placePlank(a, h);
   }
@@ -2195,7 +2197,7 @@ function recutRun(o) {
   const ti = tool(rc.mat === 'holz' ? 'saege' : 'metallsaege'); if (ti == null) return say(`Dafür brauchst du eine ${rc.mat === 'holz' ? 'Säge' : 'Metallsäge'}.`);
   const id = sl[0], n = Math.max(1, Math.min(st.n || 1, sl[1])); let got = 0; const names = {};
   for (let k = 0; k < n; k++) { const out = recutPieces(id, rc.lines); if (out.length < 2) break; remove(id, 1); for (const q of out) { give(q, 1); names[info(q).n] = (names[info(q).n] || 0) + 1; } got++; if (inv[ti]) wearTool(ti); }
-  SFX('cut'); event('saw'); mstate.recut = null; renderMenu();
+  SFX('cut'); event('saw'); TF.add('recut'); mstate.recut = null; renderMenu();
   if (!got) return say('Die Schnitte gehen bei diesem Stück nicht durch. Nimm ein Stück, das so groß ist wie das erste.');
   say(`${got}× geschnitten: ${Object.entries(names).map(([k, v]) => v + '× ' + k).join(', ')} sind jetzt in deinem Rucksack.`);
 }
