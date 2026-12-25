@@ -137,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.25.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.26.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -424,8 +424,10 @@ const REAL = {
   beton: ['Betonstein', [.4, .2, .2], 1.5, 7, stoneParts('#9b9a94')],
   glasblock: ['Glasbaustein', [.5, .25, .1], 1.5, 4, GLASSBRICK],
   blockbohle: ['Blockhaus-Stamm', [1, .2, .2], 5, 3, LOG],
+  traeger: ['Stahlträger (1 m)', [1, .2, .12], 6, 1, [P('cube', [0, .44, 0], [1, .12, 1], '#5d6b73'), P('cube', [0, -.44, 0], [1, .12, 1], '#5d6b73'), P('cube', [0, 0, 0], [1, .78, .16], '#56636b')]],
 };
 for (const [id, [n, sz, pr, per, parts]] of Object.entries(REAL)) { const f = I[id]; if (!f) continue; Object.assign(f, { blockParts: f.parts, parts, sz, n, price: pr, per, place: 'plank', stack: 100, real: true, ab: f.ab, hgt: undefined }); }
+I.traeger.hullParts = true;
 // Diese alten Blöcke werden zu echtem Holz/Metall, das man auch sägen kann
 for (const [id, to, per] of [['holzblock', 'holz:50:8:80', 6], ['balken', 'holz:100:12:120', 2], ['metallblock', 'metall:30:10:50', 4]]) if (I[id]) Object.assign(I[id], { alias: to, per });
 // Türen zum Aufmachen (ohne Strom, mit Benutzen)
@@ -482,7 +484,9 @@ item('foerderband', 'Förderband', 'mech', 15, [P('cube', [0, -.35, 0], [1, .3, 
 item('tuer', 'Elektrotür', 'mech', 22, [P('cube', [-.47, 0, 0], [.06, 1, .3], '#5d6b73'), P('cube', [.47, 0, 0], [.06, 1, .3], '#5d6b73'), P('cube', [0, .48, 0], [1, .04, .3], '#5d6b73'), P('cube', [0, -.02, 0], [.88, .94, .12], '#7a8a99', { name: 'door' }), P('cube', [0, .2, .07], [.5, .25, .01], '#bfe6f5', { name: 'doorwin' })], { place: 'big', foot: [2, 4, 1], role: 'load', door: true, sz: [.3, .4, .06], ab: 'Tü' });
 item('rad', 'Rad', 'mech', 6, [P('cyl', [0, 0, 0], [.9, .3, .9], '#222222', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cyl', [0, 0, 0], [.4, .32, .4], '#aaaaaa', { rot: [90, 0, 0], grp: 'spin', axis: 'z' })], { place: 'comp', spinner: true, hgt: .9, sz: [.2, .2, .07], ab: 'Ra' });
 const GEAR_OLD = [P('cyl', [0, 0, 0], [.75, .2, .75], '#9aa3a8', { rot: [90, 0, 0], grp: 'spin', axis: 'z' })].concat(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return P('cube', [Math.cos(a) * .42, Math.sin(a) * .42, 0], [.14, .14, .2], '#9aa3a8', { rot: [0, 0, a / D2R], grp: 'spin', axis: 'z' }); }));
-item('zahnrad', 'Zahnrad', 'mech', 5, [P('cyl', [0, 0, 0], [.8, 1, .8], '#9aa3a8', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cyl', [0, 0, 0], [.16, 1.3, .16], '#5d6468', { rot: [90, 0, 0], grp: 'spin', axis: 'z' })].concat(Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return P('cube', [Math.cos(a) * .44, Math.sin(a) * .44, 0], [.12, .11, 1], '#9aa3a8', { rot: [0, 0, a / D2R], grp: 'spin', axis: 'z' }); })), { place: 'plank', real: true, stack: 50, spinner: true, gear: true, sz: [.3, .3, .05], blockParts: GEAR_OLD, ab: 'Zr' });
+item('zahnrad', 'Zahnrad', 'mech', 5, [P('cyl', [0, 0, 0], [.8, 1, .8], '#9aa3a8', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cyl', [0, 0, 0], [.16, 1.3, .16], '#5d6468', { rot: [90, 0, 0], grp: 'spin', axis: 'z' })].concat(Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return P('cube', [Math.cos(a) * .44, Math.sin(a) * .44, 0], [.12, .11, 1], '#9aa3a8', { rot: [0, 0, a / D2R], grp: 'spin', axis: 'z' }); })), { place: 'plank', real: true, stack: 50, spinner: true, gear: true, disc: true, sz: [.3, .3, .05], blockParts: GEAR_OLD, ab: 'Zr' });
+item('sitz', 'Sitz', 'mech', 12, [P('cube', [0, -.4, .04], [1, .2, .92], '#3a3a3a'), P('cube', [0, -.27, .06], [.92, .08, .84], '#26282b'), P('cube', [0, .12, -.42], [1, .76, .16], '#3a3a3a'), P('cube', [0, .12, -.33], [.84, .64, .04], '#26282b'), P('cube', [0, -.47, -.3], [.9, .06, .1], '#555555'), P('cube', [0, -.47, .35], [.9, .06, .1], '#555555')], { place: 'plank', real: true, stack: 20, sz: [.45, .55, .45], ab: 'Si' });
+item('lenkrad', 'Lenkrad', 'mech', 8, [P('cyl', [0, 0, -.2], [.2, .6, .2], '#2a2a2a', { rot: [90, 0, 0] })].concat(Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return P('cube', [Math.cos(a) * .44, Math.sin(a) * .44, .1], [.2, .1, .4], '#222222', { rot: [0, 0, a / D2R + 90], grp: 'steer', axis: 'z' }); }), [0, 120, 240].map(d => P('cube', [Math.cos(d * D2R) * .22, Math.sin(d * D2R) * .22, .1], [.44, .07, .25], '#555555', { rot: [0, 0, d], grp: 'steer', axis: 'z' })), [P('cyl', [0, 0, .1], [.2, .3, .2], '#b0302a', { rot: [90, 0, 0], grp: 'steer', axis: 'z' })]), { place: 'plank', real: true, stack: 20, disc: true, sz: [.36, .36, .12], ab: 'Le' });
 item('propeller', 'Propeller', 'mech', 7, [P('cube', [0, 0, 0], [1, .14, .04], '#d9342b', { grp: 'spin', axis: 'z' }), P('cube', [0, 0, 0], [.14, .14, .1], DARK, { grp: 'spin', axis: 'z' })], { place: 'comp', spinner: true, blow: 10, sz: [.3, .05, .02], ab: 'Pr' });
 item('ball', 'Gummiball', 'mech', 2, [P('sphere', [0, 0, 0], [1, 1, 1], '#d9342b')], { sz: [.24, .24, .24], place: 'phys', bounce: .8, ab: 'Ba' });
 const CRATE = B('#c9a26b').concat([-.17, .17].map(y => P('cube', [0, y, 0], [1.004, .02, 1.004], '#a88252')));
@@ -1128,7 +1132,7 @@ const SNAP_DM = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false
 scene.add(SNAP.g);
 function snapClear() { SNAP.uid = null; SNAP.list = []; SNAP.pick = null; while (SNAP.g.children.length) { const c = SNAP.g.children[0]; SNAP.g.remove(c); if (c.geometry) c.geometry.dispose(); } }
 function snapSet(o) {
-  snapClear(); if (S.opt.snap === false) return; const sz = plankSize(o.id); if (!sz) return; const [L, H, D] = sz, q = new THREE.Quaternion(...o.q), c = new THREE.Vector3(...o.p);
+  snapClear(); if (S.opt.snap === false) return; const sz = plankSize(o.id); if (!sz) return; const gk = info(o.id).gear ? .9 : 1, [L, H, D] = [sz[0] * gk, sz[1] * gk, sz[2]], q = new THREE.Quaternion(...o.q), c = new THREE.Vector3(...o.p);
   SNAP.uid = o.uid; SNAP.id = o.id;
   for (const off of [[0, H, 0], [L, 0, 0], [-L, 0, 0], [0, -H, 0]]) {
     if (Math.hypot(...off) < .1) continue; // zu dünn (z. B. flaches Brett): da würde der Punkt im Teil selbst stecken
@@ -1209,7 +1213,11 @@ function plankAxes(q, id) { const sz = plankSize(id); return [QX.clone().applyQu
 function plankPose(a, id) {
   const hit = a.hit; let n = a.t[0] === 'floor' ? new THREE.Vector3(0, 1, 0) : hitNormal(hit);
   const tg = attachTarget(a); let qb;
-  if (info(id).gear) { // Zahnrad: Scheibe flach an Wand/Motor, auf dem Boden aufrecht zu dir gedreht
+  if (info(id).gear && a.t[0] === 'obj' && a.t[1] && info(a.t[1].id).motor && a.t[1].t !== 'plank') { /* aufs Motorende stecken */
+    const me = ents.get(a.t[1].uid); me.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(me.userData.geo), sz = plankSize(id);
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2); return { p: new THREE.Vector3(me.position.x, bb.max.y - sz[2] * .7, me.position.z), q, n: new THREE.Vector3(0, 1, 0), tg: null, motor: a.t[1] };
+  }
+  if (info(id).disc) { // Zahnrad: Scheibe flach an Wand/Motor, auf dem Boden aufrecht zu dir gedreht
     let nn = Math.abs(n.y) > .7 ? new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)) : new THREE.Vector3(n.x, 0, n.z).normalize(); const ay = new THREE.Vector3(0, 1, 0), ax = new THREE.Vector3().crossVectors(ay, nn).normalize();
     if (Math.abs(n.y) <= .7) n = nn; qb = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, ay, nn));
   } else if (tg && tg.t === 'plank') qb = new THREE.Quaternion(...tg.q);
@@ -1263,7 +1271,7 @@ function placePlank(a, h) {
   const f = info(h[0]);
   const sp = snapPick(h); let p, q, n, tg;
   if (sp) { p = sp.p.clone(); q = sp.q.clone(); n = sp.n.clone(); tg = sp.src; } else ({ p, q, n, tg } = plankPose(a, h[0]));
-  const o = { uid: newUid(), t: 'plank', id: h[0], p: p.toArray(), q: q.toArray(), nl: [] };
+  const o = { uid: newUid(), t: 'plank', id: h[0], p: p.toArray(), q: q.toArray(), nl: [] }; if (f.gear && sp) o.ph = sp.src.ph ? 0 : Math.PI / 12; /* Zähne greifen ineinander */
   spawnPlank(o);
   const b = o._box;
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
@@ -1279,6 +1287,7 @@ function finishPlank(o, tg, n) {
     if (autoFasten(o, n)) return say('Angebaut und sofort ' + (holz ? 'festgenagelt (2 Nägel)' : 'festgeschraubt (2 Schrauben)'));
     return say('Angebaut - aber lose, du hast keine ' + (holz ? 'Nägel' : 'Schrauben') + ' mehr.');
   }
+  if (!f.mat) return say(`${f.n} hingestellt.`);
   say(`${f.n} hingelegt. Festmachen: ${holz ? 'Hammer' : 'Schrauber'} in die Hand und ${isTouch ? 'aufs Bild tippen' : 'Linksklick'} - der ${holz ? 'Nagel' : 'Schraube'} kommt genau da rein, wo du hinschaust.`);
 }
 
@@ -1473,7 +1482,8 @@ function hullsOf(o) {
   e.updateMatrixWorld(true); const g = e.userData.geo, m0 = g.children[0], tris = m0 && m0.geometry && m0.geometry.userData.tris; h = [];
   if (tris) { const M = m0.matrixWorld, ny = new THREE.Vector3(0, 1, 0).transformDirection(M);
     for (const t of tris) { const top = t.map(([x, z]) => new THREE.Vector3(x, .5, z).applyMatrix4(M)), bot = t.map(([x, z]) => new THREE.Vector3(x, -.5, z).applyMatrix4(M)); const ed = [0, 1, 2].map(i => top[(i + 1) % 3].clone().sub(top[i]).normalize()); h.push(mkHull([...top, ...bot], [ny, ...ed.map(d => new THREE.Vector3().crossVectors(d, ny).normalize())], [...ed, ny])); } }
-  else if (info(o.id).gear) { const M = g.matrixWorld, vs = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; for (const z of [-.5, .5]) vs.push(new THREE.Vector3(Math.cos(a) * .5, Math.sin(a) * .5, z).applyMatrix4(M)); }
+  else if (info(o.id).hullParts) { const M = g.matrixWorld; for (const [, ps, sc] of info(o.id).parts) { const vs = []; for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) vs.push(new THREE.Vector3(ps[0] + x * sc[0], ps[1] + y * sc[1], ps[2] + z * sc[2]).applyMatrix4(M)); const ax = [QX, QY, QZ].map(a => a.clone().transformDirection(M)); h.push(mkHull(vs, ax, ax)); } }
+  else if (info(o.id).disc) { const M = g.matrixWorld, vs = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; for (const z of [-.5, .5]) vs.push(new THREE.Vector3(Math.cos(a) * .5, Math.sin(a) * .5, z).applyMatrix4(M)); }
     const ax = [QZ.clone().transformDirection(M)], ed = [QZ.clone().transformDirection(M)]; for (let i = 0; i < 12; i++) { const a = (i + .5) * Math.PI / 6; ax.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0).transformDirection(M)); ed.push(new THREE.Vector3(-Math.sin(a), Math.cos(a), 0).transformDirection(M)); } h.push(mkHull(vs, ax, ed)); }
   else { const M = g.matrixWorld, vs = []; for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) vs.push(new THREE.Vector3(x, y, z).applyMatrix4(M)); const ax = [QX, QY, QZ].map(a => a.clone().transformDirection(M)); h.push(mkHull(vs, ax, ax)); }
   HULLS.set(o.uid, h); return h;
@@ -1727,6 +1737,7 @@ function simPower(dt) {
   powered = new Set([...pw].filter(n => role(n) === 'load'));
 }
 let spinning = new Set();
+let gearPh = 0;
 function mechanisms(dt) {
   for (const o of objs.values()) {
     const f = info(o.id);
@@ -1739,7 +1750,7 @@ function mechanisms(dt) {
     const srcs = [...spin].map(u => ents.get(u)).filter(Boolean);
     const q = []; for (const g of G) if (srcs.some(e => e.position.distanceTo(gp(g)) < .42)) { spin.add(g.uid); dirn.set(g.uid, 1); q.push(g); }
     while (q.length) { const a = q.pop(); for (const b of G) if (!spin.has(b.uid) && gp(a).distanceTo(gp(b)) < (rad(a) + rad(b)) * 1.12) { spin.add(b.uid); dirn.set(b.uid, -dirn.get(a.uid)); q.push(b); } }
-    for (const g of G) if (spin.has(g.uid)) { const an = ents.get(g.uid).userData.geo.userData.anim; for (const [pv, ax] of an) pv.rotation[ax] += dt * 8 * (dirn.get(g.uid) || 1); } }
+    gearPh += dt * 6; for (const g of G) { const an = ents.get(g.uid).userData.geo.userData.anim; for (const [pv, ax] of an) pv.rotation[ax] = (g.ph || 0) + (spin.has(g.uid) ? (dirn.get(g.uid) || 1) * gearPh : 0); } }
   spinning = spin;
   for (const [u, o] of objs) {
     const e = ents.get(u); if (!e || o.t === 'plank') continue; const f = info(o.id), on = powered.has(u), g = e.userData.geo, nm = g.userData.named;
@@ -2021,6 +2032,8 @@ function use(a) {
   if (f.mdoor) { o.open = !o.open; return say(o.open ? 'Tür auf' : 'Tür zu'); }
   if (o.t === 'holo') return openMenu('holo', o);
   if (o.id === 'teleporter') return openMenu('tele', o);
+  if (o.id === 'sitz') return sitDown(o);
+  if (o.id === 'lenkrad') return say('Lenkrad: Setz dich auf einen Sitz daneben, dann drehst du es mit links und rechts.');
   if (o.id === 'werkbank') return openMenu('bench', o);
   if (o.id === 'lagerkiste') return openMenu('chest', o);
   if (f.mach) return openMenu('mach', o);
@@ -2535,11 +2548,13 @@ function updHint(a) {
   if (hb !== handTxt) { handBtn.innerHTML = hb; handTxt = hb; }
   const p = sawing || digging ? work : 0; progEl.style.display = p > 0 ? 'block' : 'none'; progI.style.width = (p * 100) + '%';
 }
+const GHM = { id: null, m: null };
+function ghostModel(id) { if (GHM.id !== id) { if (GHM.m) scene.remove(GHM.m); const w = new THREE.Group(), m = buildModel(info(id).parts, true); m.scale.set(...plankSize(id)); w.add(m); scene.add(w); GHM.id = id; GHM.m = w; } return GHM.m; }
 function updGhost(a) {
-  const h = held(); ghost.visible = pghost.visible = false; if (!giz) faceHl.visible = false;
+  const h = held(); ghost.visible = pghost.visible = false; if (GHM.m) GHM.m.visible = false; if (!giz) faceHl.visible = false;
   snapTick(h, a); if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
   if (snapPick(h)) return;
-  if (f.place === 'plank') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; showFace(a); return; }
+  if (f.place === 'plank') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); const gm = f.real && f.parts ? ghostModel(h[0]) : null; if (gm) { gm.position.copy(p); gm.quaternion.copy(q); gm.visible = true; } else { pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; } showFace(a); return; }
   if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || (a.t[0] === 'obj' && a.t[1].id === 'werkbank')) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
   if (!placeType(f) || ['body', 'pile'].includes(a.t[0])) return;
   const o = placeCells(a, f); const [w, hh, d] = footOf(o);
@@ -3672,7 +3687,21 @@ window.__sk = { get SKETCH() { return SKETCH; }, rastStrokes, protoScores, strok
 const EYE = 1.5; let runFov = 0;
 function nearScaf() { const m = .25; for (const o of objs.values()) { if (o.id !== 'geruest' || !o.c) continue; const [w, h, d] = footOf(o), x0 = o.c[0] * CELL, y0 = o.c[1] * CELL, z0 = o.c[2] * CELL;
     if (pos.x + PR + m > x0 && pos.x - PR - m < x0 + w * CELL && pos.z + PR + m > z0 && pos.z - PR - m < z0 + d * CELL && pos.y + 1.2 > y0 && pos.y < y0 + h * CELL + .05) return true; } return false; }
+let seatU = null, steer = 0;
+function seatPoint(o) { const e = ents.get(o.uid), sz = plankSize(o.id); e.updateMatrixWorld(true); return { p: new THREE.Vector3(0, -.22 * sz[1], .05 * sz[2]).applyMatrix4(e.matrixWorld), f: new THREE.Vector3(0, 0, 1).applyQuaternion(e.quaternion) }; }
+function sitDown(o) { if (o.t !== 'plank') return; seatU = o.uid; vel.set(0, 0, 0); const { f } = seatPoint(o); yaw = Math.atan2(f.x, f.z); pitch = 0; sprint = false; SFX && SFX('place'); say('Du sitzt. Links/rechts = lenken, Springen = aufstehen.'); }
+function standUp() { const o = objs.get(seatU); seatU = null; if (!o || !ents.has(o.uid)) return; const { p, f } = seatPoint(o); const side = new THREE.Vector3(-f.z, 0, f.x); for (const d of [side, side.clone().negate(), f.clone().negate(), f]) { const t = p.clone().addScaledVector(d, .6); t.y = Math.max(0, p.y - .3); if (!playerHits(t).length) { pos.copy(t); break; } } vel.set(0, 0, 0); }
+function seatTick(dt) {
+  const o = objs.get(seatU); if (!o || !ents.has(o.uid)) { seatU = null; return false; }
+  let fx = 0; if (!menuOpen) { fx = joy.x; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; }
+  steer += (Math.max(-1, Math.min(1, fx)) - steer) * Math.min(1, dt * 5);
+  const { p } = seatPoint(o); pos.set(p.x, p.y + .78 - EYE, p.z); vel.set(0, 0, 0); onGround = true;
+  for (const w of objs.values()) if (w.id === 'lenkrad' && w.t === 'plank') { const e = ents.get(w.uid); if (!e || e.position.distanceTo(p) > 1.6) continue; const gp = e.userData.geo.userData.groups; if (gp && gp.steer) gp.steer.rotation.z = -steer * 2.2; }
+  if (btn.jump && !menuOpen) { btn.jump = false; standUp(); }
+  return true;
+}
 function move(dt) {
+  if (seatU && seatTick(dt)) return;
   let fx = 0, fz = 0, run = false;
   if (!menuOpen) {
     fx = joy.x; fz = -joy.y;
@@ -4136,6 +4165,7 @@ async function netStartGame() {
 }
 
 // ================================================================== Start
+for (const o of S.objs) if (o.t === 'comp' && o.id === 'zahnrad') { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (o.r || 0) * Math.PI / 2); o.t = 'plank'; o.p = [o.c[0] * CELL + CELL / 2, o.c[1] * CELL + .151, o.c[2] * CELL + CELL / 2]; o.q = [q.x, q.y, q.z, q.w]; o.nl = []; delete o.c; delete o.r; }
 for (const o of S.objs) spawnObj(o);
 // Alte Welten: Kabel an den früheren Steckdosen hängen jetzt an einem Solarpanel an derselben Stelle (Strom bleibt an)
 { const rep = {}; for (const cb of S.cables) for (let i = 0; i < 2; i++) { const n = cb[i]; if (typeof n !== 'string' || !n.startsWith('s:')) continue;
