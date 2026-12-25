@@ -137,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.24.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.24.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1139,6 +1139,19 @@ function snapSet(o) {
     SNAP.g.add(m, d); SNAP.list.push({ p, q: q.clone(), n, m, d, r: Math.max(.05, Math.min(.16, Math.min(L, H) * .38)), src: o });
   }
 }
+// Blöcke (Fenster, Ziegelmauer, Glas, Treppen …): Vorschläge auf dem Raster, oben und links/rechts so, wie du gerade schaust
+function snapSetCell(o) {
+  snapClear(); const [w, hh, d] = footOf(o); SNAP.uid = o.uid; SNAP.id = o.id;
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir); const side = Math.abs(dir.z) > Math.abs(dir.x) ? 0 : 2; // quer zur Blickrichtung
+  const offs = [[0, hh, 0]]; { const a = [0, 0, 0], b = [0, 0, 0]; a[side] = side === 0 ? w : d; b[side] = -(side === 0 ? w : d); offs.push(a, b); }
+  for (const off of offs) {
+    const c = [o.c[0] + off[0], o.c[1] + off[1], o.c[2] + off[2]], t = { t: o.t, id: o.id, r: o.r || 0, c }; if (!canPlace(t)) continue;
+    const p = new THREE.Vector3((c[0] + w / 2) * CELL, (c[1] + hh / 2) * CELL, (c[2] + d / 2) * CELL);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w * CELL, hh * CELL, d * CELL), SNAP_GM); m.position.copy(p); m.renderOrder = 3;
+    const dm = new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), SNAP_DM); dm.position.copy(p); dm.renderOrder = 999;
+    SNAP.g.add(m, dm); SNAP.list.push({ p, q: new THREE.Quaternion(), n: new THREE.Vector3(...off).normalize(), m, d: dm, r: .16, src: o, cell: c });
+  }
+}
 // Welcher Vorschlag wird gerade angezielt? (Abstand vom Blickstrahl zum Punkt)
 function snapPick(h) {
   if (!SNAP.list.length || !h || h[0] !== SNAP.id || giz) return null;
@@ -1147,8 +1160,8 @@ function snapPick(h) {
   return best;
 }
 function snapTick(h) {
-  const src = SNAP.uid && objs.get(SNAP.uid);
-  if (SNAP.uid && (!src || new THREE.Vector3(...src.p).distanceTo(pos) > 12)) snapClear();
+  const src = SNAP.uid && objs.get(SNAP.uid), se = SNAP.uid && ents.get(SNAP.uid);
+  if (SNAP.uid && (!src || !se || se.position.distanceTo(pos) > 12)) snapClear();
   const show = !!(h && h[0] === SNAP.id && !menuOpen && !giz); SNAP.g.visible = show; if (!show) return;
   const pk = snapPick(h); for (const s of SNAP.list) { s.m.material = s === pk ? SNAP_GS : SNAP_GM; s.d.material = s === pk ? SNAP_DS : SNAP_DM; }
 }
@@ -1848,8 +1861,8 @@ function canPlace(o) {
 }
 function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm'].includes(info(h[0]).place); }
 function place(a) {
-  const h = held(); if (h && info(h[0]).place === 'plank' && snapPick(h)) return placePlank(a, h);
-  if (!h || !a) return;
+  const h = held(); const spk = h && snapPick(h); if (spk && info(h[0]).place === 'plank') return placePlank(a, h);
+  if (!h || (!a && !spk)) return;
   const f = info(h[0]);
   if (f.place === 'phys') return throwOne();
   if (f.place === 'asm') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
@@ -1858,8 +1871,8 @@ function place(a) {
     if (a.t[0] === 'body' || a.t[0] === 'pile') return;
     return placePlank(a, h);
   }
-  if (a.t[0] === 'body' || a.t[0] === 'pile') return;
-  const o = placeCells(a, f);
+  if (!spk && (a.t[0] === 'body' || a.t[0] === 'pile')) return;
+  const o = spk && spk.cell ? { t: spk.src.t, id: f.id, r: spk.src.r || 0, c: spk.cell.slice() } : placeCells(a, f);
   if (!canPlace(o)) return say('Da ist kein Platz.');
   o.uid = newUid();
   if (o.id === 'werkbank') { o.board = null; o.cut = 30; }
@@ -1867,7 +1880,7 @@ function place(a) {
   if (f.mach && o.t === 'big') o.u = h[2] != null ? h[2] : MACH[f.mach].u;
   if (f.col) o.fill = h[2] != null ? h[2] : 100;
   if (f.cap) o.charge = f.cap;
-  spawnObj(o); remove(h[0], 1); event('place');
+  spawnObj(o); remove(h[0], 1); event('place'); if ((o.t === 'block' || o.t === 'comp') && !o.m) snapSetCell(o);
   if (o.t === 'holo') say('Bauplan hingelegt! Bring das Material und benutz das Hologramm.');
   else if (f.mach) say(`${f.n} steht! Jetzt mit Kabel an ein Solarpanel anschließen.`);
 }
@@ -2511,7 +2524,7 @@ function updHint(a) {
 function updGhost(a) {
   const h = held(); ghost.visible = pghost.visible = false; if (!giz) faceHl.visible = false;
   snapTick(h); if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
-  if (f.place === 'plank' && snapPick(h)) return;
+  if (snapPick(h)) return;
   if (f.place === 'plank') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; showFace(a); return; }
   if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || (a.t[0] === 'obj' && a.t[1].id === 'werkbank')) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
   if (!placeType(f) || ['body', 'pile'].includes(a.t[0])) return;
