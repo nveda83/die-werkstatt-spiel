@@ -49,6 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 body.desk #pad,body.desk #joy,body.desk #topr{display:none}
 #tpbox{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#211c17ee;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:6;text-align:center;max-width:90vw}#tpbox .btn{margin:6px 4px 0;pointer-events:auto}#tptxt{font-weight:700}
 #layed{position:fixed;inset:0;z-index:30;background:#0002;touch-action:none;pointer-events:auto}#layed *{pointer-events:auto}.layon{outline:2px dashed #ffc21acc!important;outline-offset:2px}.laysel{outline:3px solid #ffc21a!important}#laypan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:80vh;overflow:auto;background:#211c17f2;border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px}#laypan .hd{font-weight:800;cursor:move;padding:4px 0;user-select:none}#laypan .row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:3px 8px;min-height:0}#laypan .btn{padding:5px 10px;min-height:0;height:auto;font-size:13px}#laypan.fade{opacity:.25}body.laymode #pause{display:none!important}#laypan .row>span{flex:1}#laypan input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}#laypan input[type=range]{flex:1.4}#laypan .btn{margin:3px 2px}#laypan small{color:#cbbfa9}
+#mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:132px;height:132px;border-radius:12px;overflow:hidden;border:2px solid #fffa;background:#cbbf9f;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px #0008}body.desk #mm{top:calc(84px + env(safe-area-inset-top))}#mmw,#mapholder>#mmw{position:relative;width:100%;height:100%}#mmw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#cbbf9f}#mapside{max-height:34vh;overflow:auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
 #keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
 body.desk #keys{display:block}
@@ -134,7 +136,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.20.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.21.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -169,6 +171,8 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   </div>
   <div id="bar" class="b"></div>
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
+  <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
+  <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
   <div id="layed" style="display:none"><div id="laypan"></div></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
   <button class="pill b" id="gmdesk" data-k="gmenu">☰ Menü</button>
@@ -1036,7 +1040,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { S = null; }
 if (GUEST) { const g = S; S = fresh(); S.objs = []; S.cables = []; S.seed = GUEST.seed; S.tutOff = true; S.giftKK = 1; if (g && Array.isArray(g.inv)) { S.inv = g.inv; S.money = g.money; S.p = g.p || S.p; S.opt = g.opt; } } // Gast: Welt kommt vom Besitzer
 if (!S || S.v !== 1) S = fresh();
-S.opt = Object.assign({ look: 1, lookY: 1, invY: false, turnS: 1, fov: 75, hands: true, gizmo: 'anbauen', quick: [], hideKeys: false, vvol: 1 }, S.opt || {});
+S.opt = Object.assign({ look: 1, lookY: 1, invY: false, turnS: 1, fov: 75, hands: true, gizmo: 'anbauen', quick: [], hideKeys: false, vvol: 1, svol: .7 }, S.opt || {});
 S.shapes = S.shapes || {}; Object.assign(SHAPES, S.shapes);
 S.order = S.order || { m: 'holz', L: 100, B: 10, T: 30 };
 S.cust = S.cust || {}; // eigene Maße pro Holz/Metall im Shop
@@ -1047,7 +1051,7 @@ const ACTIONS = [
   ['vor', 'Vorwärts', 'w', 'Laufen'], ['zurueck', 'Rückwärts', 's', 'Laufen'], ['links', 'Links', 'a', 'Laufen'], ['rechts', 'Rechts', 'd', 'Laufen'], ['jump', 'Springen', ' ', 'Laufen'], ['run', 'Rennen', 'shift', 'Laufen'],
   ['hand', 'Hinstellen / Sägen / Nageln (halten)', 'mouse0', 'Arbeiten'], ['brk', 'Abbauen (halten)', 'mouse2', 'Arbeiten'], ['use', 'Benutzen / Werkbank-Menü', 'f', 'Arbeiten'], ['rot', 'Drehen (halten + Maus = kippen)', 'r', 'Arbeiten'], ['throw', 'Werfen', 'q', 'Arbeiten'], ['ok', 'Festnageln beim Ausrichten', 'enter', 'Arbeiten'], ['fine', 'Feine Schritte (mit Mausrad an der Werkbank)', 'control', 'Arbeiten'],
   ['next', 'Nächstes Feld', 'wheeldown', 'Leiste'], ['prev', 'Voriges Feld', 'wheelup', 'Leiste'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['slot' + i, 'Feld ' + i, String(i), 'Leiste']), ['handslot', 'Leere Hand (nochmal = zurück)', 'tab', 'Leiste'],
-  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'm', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
+  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'm', 'Menüs'], ['karte', 'Karte und Wegpunkte', 'n', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
 S.opt.keys = Object.assign(Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), S.opt.keys || {});
 const key = a => S.opt.keys[a];
 const keyName = k => !k ? '—' : ({ mouse0: 'Linksklick', mouse1: 'Mausrad-Klick', mouse2: 'Rechtsklick', mouse3: 'Maustaste 4', mouse4: 'Maustaste 5', wheelup: 'Mausrad hoch', wheeldown: 'Mausrad runter', backspace: 'Rücktaste', escape: 'Esc', capslock: 'Feststell', ' ': 'Leertaste', shift: 'Shift', control: 'Strg', alt: 'Alt', tab: 'Tab', enter: 'Enter', arrowup: 'Pfeil hoch', arrowdown: 'Pfeil runter', arrowleft: 'Pfeil links', arrowright: 'Pfeil rechts' }[k] || k.toUpperCase());
@@ -1723,7 +1727,7 @@ const TUT = [
   ['sell', 'Verkauf dein Vogelhaus im Handy (Verkaufen).'],
 ];
 const TUT_T = TUT.map(x => x[1]), TUT_D = TUT_T.slice(); { const TUT = TUT_D.map(x => [0, x]);  TUT[0][1] = 'Lauf mit W A S D. Klick ins Bild, dann schaust du mit der Maus.'; TUT[1][1] = 'Spring mit der Leertaste.'; TUT[3][1] = 'Geh zur Werkbank, schau sie an und leg das Holz mit Linksklick drauf.'; TUT[4][1] = 'Nimm die Säge (Taste 1), schau aufs Brett und halt die linke Maustaste. Länge: F an der Werkbank.'; TUT[6][1] = 'Schau auf den Schalter links von der Werkbank und drück F.'; TUT[7][1] = 'Nimm den Holzblock (Taste 6) und stell ihn mit Linksklick hin.'; TUT[8][1] = 'Öffne den Rucksack mit E.'; TUT[9][1] = 'Hol dein Handy raus mit G.'; TUT[12][1] = 'Durchsuch einen Holzstapel oder eine Kiste in der Halle mit F.';  TUT.forEach((x, k) => TUT_D[k] = x[1]); }
-function event(k) { if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) { S.tut++; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); } }
+function event(k) { const sn = { place: 'place', saw: 'cut', cable: 'cable', switch: 'switch', jump: 'jump', buy: 'coin' }[k]; if (sn && typeof SFX === 'function') SFX(sn); if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) { S.tut++; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); } }
 function updKeys() { const K = a => keyName(key(a)); $('#keys').style.visibility = S.opt.hideKeys ? 'hidden' : ''; $('#keys').innerHTML = `${K('vor')} ${K('links')} ${K('zurueck')} ${K('rechts')} laufen · ${K('run')} halten oder ${K('vor')} zweimal = rennen · ${K('jump')} springen<br>${K('use')} benutzen · ${K('bag')} Rucksack · ${K('phone')} Handy · ${K('throw')} werfen · ${K('tut')} Tutorial<br>${K('hand')} hinstellen / halten = sägen · ${K('brk')} halten abbauen · ${K('rot')} halten + Maus = drehen` + (S.opt.quick.length ? '<br>Kurztasten: ' + S.opt.quick.map(([k, id]) => keyName(k) + ' ' + esc(quickName(id).replace(' (der beste, den du hast)', ''))).join(' · ') : '') + ` · ${K('keyhelp')} ausblenden`; }
 function updTut() { $('#tut').textContent = !S.tutOff && S.tut < TUT.length ? `Aufgabe ${S.tut + 1}/${TUT.length}: ${(isTouch ? TUT_T : TUT_D)[S.tut]}` : ''; }
 
@@ -1896,7 +1900,7 @@ function fasten(o, a) {
   const ti = tool(tcat); if (ti == null || info(inv[S.sel][0]).tool !== tcat) return false;
   if (!count(fix)) { say(`Du hast keine ${holz ? 'Nägel' : 'Schrauben'} mehr.`); return true; }
   const e = ents.get(o.uid); const local = e.worldToLocal(a.hit.point.clone());
-  o.nl = o.nl || []; o.nl.push(local.toArray().map(v => Math.round(v * 1000) / 1000)); remove(fix, 1); drawNails(o); linkAtNail(o, a.hit.point);
+  SFX('nail'); o.nl = o.nl || []; o.nl.push(local.toArray().map(v => Math.round(v * 1000) / 1000)); remove(fix, 1); drawNails(o); linkAtNail(o, a.hit.point);
   if (o.nl.length % 3 === 1) wearTool(S.sel);
   say(`${holz ? 'Nagel' : 'Schraube'} rein (${o.nl.length})${o.nl.length === 1 ? ' - jetzt ist es fest!' : ''}`); return true;
 }
@@ -1948,7 +1952,7 @@ function use(a) {
   if (o.t === 'plank') return say(`${f.n} (${(o.nl || []).length} ${f.mat === 'holz' ? 'Nägel' : 'Schrauben'}). Abbauen gedrückt halten zum Aufheben.`);
   say(f.n);
 }
-function pickup(m) {
+function pickup(m) { SFX('pop');
   const g = m.userData.body; const left = addItem(g.id, g.n, g.dur);
   if (left === g.n) return say('Dein Rucksack ist voll.');
   if (left) { g.n = left; updBar(); return; }
@@ -1989,7 +1993,7 @@ function workTick(dt, a, handHeld, brkHeld) {
   if (work >= 1) { work = 0; dismantle(t); }
 }
 let handHeldUsed = false;
-function dismantle(o) {
+function dismantle(o) { SFX('brk');
   if (o.t === 'plank') { const g = groupOf(o); if (g.length > 1) { const id = packGroup(g); g.forEach(removeObj); give(id); return say(`Abgebaut: ${info(id).n} - als ein Ding im Rucksack.`); } }
   const f = info(o.id), e = ents.get(o.uid);
   if (o.id === 'werkbank' && o.board) give(o.board);
@@ -2327,6 +2331,7 @@ function rotTap() {
 function act(k, down) {
   if (giz && k !== 'jump') { if (down && k === 'rot') gizTurn90(); return; }
   if (k === 'hand') return down ? onHandDown() : onHandUp();
+  if (k === 'karte') { if (down && !menuOpen) mapOpen(); return; }
   if (k === 'brk') { btn.brk = down; return; }
   if (k === 'jump') { btn.jump = down; return; }
   if (!down) return;
@@ -2846,6 +2851,7 @@ function einstHTML() {
       h += `<div class="row"><div class="t">Hoch/runter umdrehen<small>Maus hoch = nach unten schauen (wie im Flugzeug)</small></div><button class="btn on" data-opt="invY|0">${S.opt.invY ? 'An' : 'Aus'}</button></div>`;
       if (!isTouch) h += rng('turnS', 'Bretter drehen mit der Maus', .2, 3, .05, 'Wie schnell sich ein Brett dreht, wenn du ' + esc(keyName(key('rot'))) + ' hältst');
       h += rng('fov', 'Sichtfeld', 55, 110, 1);
+      h += `<h3>Ton</h3>` + rng('svol', 'Geräusche', 0, 1, .05, 'Schritte, Sägen, Hämmern, Bauen … 0 % = aus');
       h += `<h3>Sonstiges</h3>`;
       h += `<div class="row"><div class="t">Hände zeigen</div><button class="btn on" data-opt="hands|0">${S.opt.hands ? 'An' : 'Aus'}</button></div>`;
       h += `<div class="row"><div class="t">Ausrichten mit Pfeilen<small>Pfeile und Drehringe zum genauen Anbauen, danach festnageln</small></div><button class="btn on" data-a="gizmo">${{ anbauen: 'Beim Anbauen', immer: 'Immer', aus: 'Aus' }[S.opt.gizmo]}</button></div>`;
@@ -2900,14 +2906,14 @@ function voiceHTML() {
   return h;
 }
 // --- Knöpfe anpassen: verschieben, Größe, Farben (Tablet alles, PC Leiste + Farben). Gespeichert im Browser, für alle Welten.
-const LAY_EL = [['bar', 'Leiste', 0], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
+const LAY_EL = [['bar', 'Leiste', 0], ['mm', 'Minimap', 0], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
 let LAY = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_lay') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } })();
 LAY.t = LAY.t || {}; LAY.d = LAY.d || {};
 const laySave = () => { try { localStorage.setItem('werkstatt_lay', JSON.stringify(LAY)); } catch (_) { } };
 const layCur = () => LAY[isTouch ? 't' : 'd'];
 const layEl = id => id.startsWith('p:') ? document.querySelector(`#topr [data-k="${id.slice(2)}"]`) : document.getElementById(id);
 const layList = () => LAY_EL.filter(([id, , m]) => m === 0 || (m === 1) === isTouch).filter(([id]) => { const el = layEl(id); return el && getComputedStyle(el).display !== 'none'; });
-const layCanMove = id => isTouch || id === 'bar';
+const layCanMove = id => isTouch || id === 'bar' || id === 'mm';
 const HEX = /^#[0-9a-f]{6}$/i, LSHAPE = { rund: ['Rund', '50%'], abg: ['Abgerundet', '14px'], eckig: ['Eckig', '3px'] };
 function layApplyOne(id) {
   const el = layEl(id); if (!el) return; const o = layCur()[id] || {}, st = el.style;
@@ -2991,12 +2997,108 @@ function layPanel() {
   addEventListener('keydown', e => { if (!LE.on) return; if (e.key === 'Escape') { e.preventDefault(); layClose(); } if (!(e.target && e.target.tagName === 'INPUT')) e.stopImmediatePropagation(); }, true);
   layApply();
 }
+// --- Geräusche: alles im Browser erzeugt (keine Dateien, kein Internet)
+let sCtx = null, sOut = null, sNoise = null;
+function sInit() { if (sCtx) return sCtx; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { sCtx = new AC(); sOut = sCtx.createGain(); sOut.connect(sCtx.destination); const n = sCtx.sampleRate, b = sCtx.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; sNoise = b; } catch (_) { sCtx = null; } return sCtx; }
+addEventListener('pointerdown', () => { const c = sInit(); if (c && c.state === 'suspended') c.resume().catch(() => { }); }, true);
+addEventListener('keydown', () => { const c = sInit(); if (c && c.state === 'suspended') c.resume().catch(() => { }); }, true);
+function sEnv(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+function sNoiseHit(t, type, f, q, peak, dec, f2) { const src = sCtx.createBufferSource(); src.buffer = sNoise; src.playbackRate.value = .8 + Math.random() * .4; const fl = sCtx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dec); fl.Q.value = q; const g = sCtx.createGain(); sEnv(g, t, .004, peak, dec); src.connect(fl); fl.connect(g); g.connect(sOut); src.start(t, Math.random() * .5); src.stop(t + dec + .05); }
+function sTone(t, type, f, peak, dec, f2, a) { const o = sCtx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dec); const g = sCtx.createGain(); sEnv(g, t, a || .003, peak, dec); o.connect(g); g.connect(sOut); o.start(t); o.stop(t + (a || .003) + dec + .05); }
+function SFX(k) {
+  const v = S.opt.svol ?? .7; if (!(v > 0) || !sInit() || sCtx.state !== 'running') return; sOut.gain.value = v; const t = sCtx.currentTime, r = .9 + Math.random() * .2;
+  if (k === 'step') sNoiseHit(t, 'lowpass', 700 * r, .7, .18, .07);
+  else if (k === 'land') { sNoiseHit(t, 'lowpass', 400, .7, .35, .14); sTone(t, 'sine', 120, .25, .12, 60); }
+  else if (k === 'jump') { sNoiseHit(t, 'lowpass', 900, .7, .12, .06); sTone(t, 'sine', 300, .06, .12, 520); }
+  else if (k === 'place') { sTone(t, 'sine', 210 * r, .4, .09, 110); sNoiseHit(t, 'bandpass', 1800, 1.5, .18, .04); }
+  else if (k === 'brk') { sNoiseHit(t, 'bandpass', 1300 * r, .9, .45, .22); sTone(t, 'sine', 140, .3, .15, 70); }
+  else if (k === 'knock') { sTone(t, 'sine', 330 * r, .22, .06, 200); sNoiseHit(t, 'bandpass', 2200, 2, .1, .03); }
+  else if (k === 'saw') { sNoiseHit(t, 'bandpass', 2600 * r, 2.5, .22, .16, 3400 * r); }
+  else if (k === 'cut') { sTone(t, 'sine', 160, .35, .14, 80); sNoiseHit(t + .02, 'lowpass', 600, .7, .25, .12); }
+  else if (k === 'nail') { sTone(t, 'triangle', 1750 * r, .22, .18); sTone(t, 'sine', 2650 * r, .12, .12); sNoiseHit(t, 'highpass', 3000, .7, .25, .03); }
+  else if (k === 'switch') { sTone(t, 'square', 1900, .1, .015); sTone(t + .035, 'square', 1400, .08, .015); }
+  else if (k === 'coin') { sTone(t, 'square', 988, .1, .08); sTone(t + .08, 'square', 1319, .1, .22); }
+  else if (k === 'cable') { sNoiseHit(t, 'highpass', 2500, .7, .2, .04); sTone(t, 'sine', 700, .1, .05, 900); }
+  else if (k === 'pop') sTone(t, 'sine', 600, .2, .08, 1250);
+  else if (k === 'tp') { sNoiseHit(t, 'bandpass', 300, 1.2, .35, .6, 3500); sTone(t, 'sine', 400, .12, .6, 1600, .05); }
+  else if (k === 'wp') { sTone(t, 'sine', 660, .15, .12); sTone(t + .1, 'sine', 880, .15, .12); sTone(t + .2, 'sine', 1320, .15, .25); }
+}
+// --- Minimap und große Karte (Blick von oben auf die echte Welt) mit Wegpunkten
+S.wp = Array.isArray(S.wp) ? S.wp : [];
+const MM = { r: null, cam: null, big: false, half: 16, bigHalf: 60, cx: 0, cz: 0, t: 0, follow: true, err: false };
+const wpG = new THREE.Group(); scene.add(wpG);
+const WP_COL = ['#e8443a', '#3a8de8', '#3fbf5a', '#e8a33a', '#a64ee8', '#e83ab8'];
+function wpDraw() { while (wpG.children.length) wpG.remove(wpG.children[0]); for (const w of S.wp) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 30, 6), new THREE.MeshBasicMaterial({ color: w.c, transparent: true, opacity: .35, depthWrite: false })); m.position.set(w.p[0], w.p[1] + 15, w.p[2]); wpG.add(m); const d = new THREE.Mesh(new THREE.OctahedronGeometry(.25), new THREE.MeshBasicMaterial({ color: w.c })); d.position.set(w.p[0], w.p[1] + 2.4, w.p[2]); wpG.add(d); } }
+function mmInit() {
+  if (MM.r || MM.err) return !!MM.r;
+  try { MM.r = new THREE.WebGLRenderer({ canvas: $('#mmc'), antialias: false }); MM.r.setPixelRatio(1); MM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200); MM.cam.up.set(0, 0, 1); } catch (e) { MM.err = true; MM.r = null; $('#mm').style.display = 'none'; }
+  return !!MM.r;
+}
+// Welt -> Bildpunkt (oben = +z, rechts = -x wie im Spiel)
+const mmXY = (x, z, W, H, half, cx, cz) => { const k = Math.min(W, H) / 2 / half; return [W / 2 - (x - cx) * k, H / 2 - (z - cz) * k]; };
+function mmRender() {
+  if (!mmInit()) return; const hold = MM.big ? $('#mapholder') : $('#mm'), W = Math.max(40, hold.clientWidth), H = Math.max(40, hold.clientHeight);
+  const half = MM.big ? MM.bigHalf : MM.half; if (!MM.big || MM.follow) { MM.cx = pos.x; MM.cz = pos.z; }
+  const c = $('#mmc'); if (c.width !== W || c.height !== H) MM.r.setSize(W, H, false);
+  const k = half / (Math.min(W, H) / 2), cam = MM.cam; cam.left = -W / 2 * k; cam.right = W / 2 * k; cam.top = H / 2 * k; cam.bottom = -H / 2 * k; cam.updateProjectionMatrix();
+  cam.position.set(MM.cx, 600, MM.cz); cam.lookAt(MM.cx, 0, MM.cz);
+  const fog = scene.fog, bg = scene.background, hv = handG.visible; scene.fog = null; scene.background = MAP_BG; handG.visible = false;
+  try { MM.r.render(scene, cam); } finally { scene.fog = fog; scene.background = bg; handG.visible = hv; }
+  const o = $('#mmo'); if (o.width !== W || o.height !== H) { o.width = W; o.height = H; } const g = o.getContext('2d'); g.clearRect(0, 0, W, H);
+  const P = (x, z) => mmXY(x, z, W, H, half, MM.cx, MM.cz);
+  g.font = 'bold ' + (MM.big ? 13 : 10) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
+  for (const w of S.wp) { const [x, y] = P(w.p[0], w.p[2]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = w.c; g.strokeStyle = '#000a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y - 12); g.arc(x, y - 13, 6, Math.PI, 0); g.lineTo(x, y); g.fill(); g.stroke(); if (MM.big) { g.strokeText(w.n, x, y - 22); g.fillStyle = '#fff'; g.fillText(w.n, x, y - 22); } }
+  if (NET) for (const { pr } of NET.t.peers()) { if (!pr || !Array.isArray(pr.p) || pr.p.length !== 3) continue; const [x, y] = P(+pr.p[0] || 0, +pr.p[2] || 0); g.fillStyle = '#4fb3e8'; g.strokeStyle = '#000'; g.beginPath(); g.arc(x, y, MM.big ? 6 : 4, 0, 7); g.fill(); g.stroke(); if (MM.big) { const n = cleanName(pr.n); g.strokeText(n, x, y - 10); g.fillStyle = '#fff'; g.fillText(n, x, y - 10); } }
+  { const [x, y] = P(pos.x, pos.z), a = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)), s = MM.big ? 11 : 8; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#ffc21a'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .7, s * .65); g.lineTo(-s * .35, 0); g.lineTo(-s * .7, -s * .65); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+}
+const MAP_BG = new THREE.Color('#cbbf9f');
+function mmTick(dt) { MM.t -= dt; if (MM.t > 0) return; MM.t = MM.big ? .4 : .25; if (MM.big || $('#mm').offsetParent) mmRender(); }
+function mapSide() {
+  let h = `<div class="row"><span><b>Wegpunkte</b> <small style="color:#cbbfa9">${CREATIVE ? 'kostenlos (Kreativ)' : '10 € pro Stück · du hast ' + moneyTxt()}</small></span></div>`;
+  h += `<div class="row"><input id="wpname" class="txt" maxlength="24" placeholder="Name, z. B. Haus" value="${esc('Punkt ' + (S.wp.length + 1))}"><button class="btn y" data-mp="buy">Hier setzen (10 €)</button></div>`;
+  if (!S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Wegpunkte. Stell dich an eine Stelle und tipp auf „Hier setzen“. Danach kannst du dich jederzeit dorthin teleportieren.</p>`;
+  for (const w of S.wp) h += `<div class="row"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn y" data-wtp="${esc(w.id)}">Teleportieren</button><button class="btn" data-wdl="${esc(w.id)}">Löschen</button></div>`;
+  $('#mapside').innerHTML = h;
+}
+function mapOpen() { if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
+function mapClose() { MM.big = false; $('#mm').appendChild($('#mmw')); $('#mapbig').style.display = 'none'; closeMenu(); MM.t = 0; }
+function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w.p[0], w.p[1] + 1, w.p[2]), new THREE.Vector3(w.p[0] + 1, w.p[1], w.p[2]), new THREE.Vector3(w.p[0], w.p[1] + 2.5, w.p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[0]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + w.n + '“.'); }
+{
+  $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
+  $('#mapbig').addEventListener('pointerdown', e => e.stopPropagation());
+  $('#mapbig').addEventListener('click', e => {
+    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl]'); if (!b) return; const d = b.dataset;
+    if (d.mp === 'x') return mapClose();
+    if (d.mp === 'in') { MM.bigHalf = Math.max(8, MM.bigHalf / 1.5); MM.t = 0; }
+    if (d.mp === 'out') { MM.bigHalf = Math.min(600, MM.bigHalf * 1.5); MM.t = 0; }
+    if (d.mp === 'me') { MM.follow = true; MM.t = 0; }
+    if (d.mp === 'buy') { if (!CREATIVE && S.money + 1e-9 < 10) return say(`Ein Wegpunkt kostet 10 €. Du hast ${moneyTxt()}.`); const n = ($('#wpname').value || '').trim().slice(0, 24) || 'Punkt ' + (S.wp.length + 1); if (!CREATIVE) S.money -= 10; S.wp.push({ id: 'w' + Date.now().toString(36), n, p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), c: WP_COL[S.wp.length % WP_COL.length] }); wpDraw(); save(); $('#money').textContent = moneyTxt(); SFX('wp'); say(`Wegpunkt „${n}“ gesetzt${CREATIVE ? '' : ' (10 €)'}.`); mapSide(); MM.t = 0; }
+    if (d.wtp) { const w = S.wp.find(x => x.id === d.wtp); if (w) { wpGo(w); mapClose(); } }
+    if (d.wdl) { S.wp = S.wp.filter(x => x.id !== d.wdl); wpDraw(); save(); mapSide(); MM.t = 0; }
+  });
+  // Karte verschieben (ziehen), zoomen (Mausrad, zwei Finger), Wegpunkt antippen = hinteleportieren
+  const ptr = new Map(); let pinch = 0, moved = false;
+  const hold = $('#mapholder');
+  hold.addEventListener('pointerdown', e => { hold.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+  hold.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; const W = hold.clientWidth, H = hold.clientHeight, k = MM.bigHalf / (Math.min(W, H) / 2);
+    if (ptr.size === 1) { const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true; if (moved) { MM.follow = false; MM.cx += dx * k; MM.cz += dy * k; MM.t = Math.min(MM.t, .03); } }
+    p.x = e.clientX; p.y = e.clientY;
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (pinch > 0) { MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * pinch / dd)); MM.t = Math.min(MM.t, .03); } pinch = dd; moved = true; } });
+  const up = e => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (!p || moved || e.type !== 'pointerup') return;
+    const r = hold.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 24;
+    for (const w of S.wp) { const [wx, wy] = mmXY(w.p[0], w.p[2], r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(wx - x, wy - 8 - y); if (dd < bd) { bd = dd; best = w; } }
+    if (best) { wpGo(best); mapClose(); } };
+  hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up);
+  hold.addEventListener('wheel', e => { e.preventDefault(); MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * (e.deltaY > 0 ? 1.2 : 1 / 1.2))); MM.t = 0; }, { passive: false });
+  addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
+  wpDraw();
+}
 // --- Teleportieren: Anfrage an einen Mitspieler, er nimmt an, dann landet man vor ihm
 const TP = { wait: null, req: null, t: 0 };
 function tpAsk(id) { if (!NET) return; if (TP.wait && performance.now() - TP.t < 30000) return say('Warte noch auf die Antwort auf deine letzte Anfrage.'); TP.wait = id; TP.t = performance.now(); netSend({ t: 'tpq', to: id, id: NET_ID, n: myName() }); const pe = NET.t.peers().find(x => x.pr && x.pr.id === id); say('Anfrage an ' + (pe ? cleanName(pe.pr.n) : 'Mitspieler') + ' geschickt. Warte auf Antwort …'); setTimeout(() => { if (TP.wait === id && performance.now() - TP.t >= 29000) { TP.wait = null; say('Keine Antwort auf die Teleport-Anfrage.'); } }, 30000); }
 function tpShow(id, n) { TP.req = { id, n, t: performance.now() }; $('#tptxt').textContent = `${n} möchte sich zu dir teleportieren.`; $('#tpyes').textContent = isTouch ? 'Annehmen' : 'Annehmen (J)'; $('#tpno').textContent = isTouch ? 'Ablehnen' : 'Ablehnen (N)'; $('#tpbox').style.display = 'block'; setTimeout(() => { if (TP.req && TP.req.id === id && performance.now() - TP.req.t >= 29000) tpAnswer(false); }, 30000); }
 function tpAnswer(yes) { const r = TP.req; if (!r) return; TP.req = null; $('#tpbox').style.display = 'none'; if (!NET) return; if (yes) { netSend({ t: 'tpa', to: r.id, id: NET_ID, p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), y: Math.round(yaw * 100) / 100 }); say(r.n + ' kommt zu dir.'); } else netSend({ t: 'tpd', to: r.id, id: NET_ID, n: myName() }); }
-function tpGo(p, y) { const t = new THREE.Vector3(p[0] + Math.sin(y) * 1.2, p[1], p[2] + Math.cos(y) * 1.2); const tries = [t, new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(p[0], p[1] + 1, p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[1]; pos.copy(ok); vel.set(0, 0, 0); yaw = y + Math.PI; pitch = 0; say('Teleportiert!'); }
+function tpGo(p, y) { const t = new THREE.Vector3(p[0] + Math.sin(y) * 1.2, p[1], p[2] + Math.cos(y) * 1.2); const tries = [t, new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(p[0], p[1] + 1, p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[1]; pos.copy(ok); vel.set(0, 0, 0); yaw = y + Math.PI; pitch = 0; SFX('tp'); say('Teleportiert!'); }
 for (const [id, yes] of [['tpyes', true], ['tpno', false]]) { const b = document.getElementById(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); tpAnswer(yes); }); }
 addEventListener('keydown', e => { if (!TP.req || (e.target && e.target.tagName === 'INPUT')) return; const k = e.key.toLowerCase(); if (k === 'j' || k === 'n') { e.stopImmediatePropagation(); e.preventDefault(); tpAnswer(k === 'j'); } }, true);
 // --- Sprachchat: Mikrofon → 8 kHz, μ-law, Pakete von 0,2 s über dieselbe Verbindung wie das Spiel
@@ -3086,7 +3188,7 @@ function keyDown(k) {
   if (glue && k === 'escape') return glueCancel();
   if (glue && glue.sel && is('ok')) return glueApply();
   if (k === 'escape' && menuOpen) return closeMenu();
-  if (is('bag')) act('bag', true); if (is('phone')) act('phone', true); if (is('gmenu')) act('gmenu', true);
+  if (is('bag')) act('bag', true); if (is('phone')) act('phone', true); if (is('gmenu')) act('gmenu', true); if (is('karte')) act('karte', true);
   if (menuOpen) return;
   if (is('hand')) act('hand', true); if (is('brk')) act('brk', true);
   if (is('use')) act('use', true); if (is('throw')) act('throw', true);
@@ -3244,7 +3346,7 @@ mbody.addEventListener('pointerdown', e => { if (e.target.id !== 'skc') return; 
 mbody.addEventListener('pointermove', e => { if (!skDraw || e.target.id !== 'skc') return; const s = mstate.sk[mstate.sk.length - 1], p = skPt(e), l = s[s.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2) { s.push(p); drawSketch(); } });
 const skEnd = () => { if (!skDraw) return; skDraw = false; const sc = mbody.scrollTop; renderMenu(); mbody.scrollTop = sc; };
 mbody.addEventListener('pointerup', skEnd); mbody.addEventListener('pointercancel', skEnd);
-function fmtOpt(k) { const v = S.opt[k]; return k === 'fov' ? v + '°' : k === 'lookY' || k === 'vvol' ? Math.round(v * 100) + ' %' : v.toFixed(2); }
+function fmtOpt(k) { const v = S.opt[k]; return k === 'fov' ? v + '°' : k === 'lookY' || k === 'vvol' || k === 'svol' ? Math.round(v * 100) + ' %' : v.toFixed(2); }
 function quickListHTML() {
   const seen = new Set(), L = [];
   for (const t of Object.keys(TOOLS)) L.push({ id: 'tool:' + t, words: norm(TOOLS[t][0] + ' ' + TOOLS[t][1] + ' werkzeug').split(' ') });
@@ -3396,7 +3498,7 @@ function move(dt) {
   }
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
-  const sp = run ? 9 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
+  const sp = run ? 12 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
   const sx = Math.sin(yaw), cz = Math.cos(yaw);
   // vorwärts = (sin yaw, cos yaw); rechts = (-cos yaw, sin yaw) (gespiegelte Welt)
   const wx = (fz * sx - fx * cz) * sp, wz = (fz * cz + fx * sx) * sp;
@@ -3404,7 +3506,8 @@ function move(dt) {
   if (btn.jump && onGround && !menuOpen) { vel.y = 6.6; onGround = false; event('jump'); }
   vel.y -= 20 * dt; if (vel.y < -30) vel.y = -30;
   const d = new THREE.Vector3((vel.x + belt.x) * dt, vel.y * dt, (vel.z + belt.z) * dt); belt.set(0, 0, 0);
-  for (const ax of ['x', 'z']) {
+  const nSub = Math.max(1, Math.ceil(Math.max(Math.abs(d.x), Math.abs(d.z)) / .15)); d.x /= nSub; d.z /= nSub;
+  for (let si = 0; si < nSub; si++) for (const ax of ['x', 'z']) {
     pos[ax] += d[ax];
     if (playerHits(pos).length) {
       const up = pos.clone(); up.y += .52;
@@ -3424,6 +3527,7 @@ function move(dt) {
 }
 
 // ================================================================== Hauptschleife
+let wasGround = true, landV = 0, sfxT = 0;
 let last = performance.now(), saveT = 0, simT = 0, bob = 0, lastAim = null, pauseShown = false; const pauseEl = $('#pause');
 function frame(now) {
   requestAnimationFrame(frame);
@@ -3442,7 +3546,10 @@ function frame(now) {
   document.body.classList.toggle('gizon', !!giz);
   const pz = !isTouch && !menuOpen && !giz && document.pointerLockElement !== canvas; if (pz !== pauseShown) { pauseEl.style.display = pz ? 'block' : 'none'; pauseShown = pz; }
   handG.visible = S.opt.hands;
-  bob += dt * (l > .1 && onGround ? 9 : 0);
+  { const ob = bob; bob += dt * (l > .1 && onGround ? 5 + Math.hypot(vel.x, vel.z) * 1.1 : 0); if (Math.floor(ob / Math.PI) !== Math.floor(bob / Math.PI)) SFX('step'); }
+  if (onGround && !wasGround && landV < -7) SFX('land'); landV = onGround ? 0 : Math.min(landV, vel.y); wasGround = onGround;
+  sfxT -= dt; if (sfxT <= 0 && (sawing || digging)) { SFX(sawing ? 'saw' : 'knock'); sfxT = sawing ? .2 : .28; }
+  mmTick(dt);
   handG.position.set(.3 + Math.sin(bob) * .012, -.3 + Math.abs(Math.cos(bob)) * .012, -.6);
   handG.rotation.set(0, 0, 0);
   if (sawing) { handG.position.z += Math.sin(T * 18) * .06; handG.rotation.x = -.3; }
