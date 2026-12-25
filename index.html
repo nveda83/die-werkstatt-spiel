@@ -49,8 +49,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 body.desk #pad,body.desk #joy,body.desk #topr{display:none}
 #tpbox{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#211c17ee;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:6;text-align:center;max-width:90vw}#tpbox .btn{margin:6px 4px 0;pointer-events:auto}#tptxt{font-weight:700}
 #layed{position:fixed;inset:0;z-index:30;background:#0002;touch-action:none;pointer-events:auto}#layed *{pointer-events:auto}.layon{outline:2px dashed #ffc21acc!important;outline-offset:2px}.laysel{outline:3px solid #ffc21a!important}#laypan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:80vh;overflow:auto;background:#211c17f2;border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px}#laypan .hd{font-weight:800;cursor:move;padding:4px 0;user-select:none}#laypan .row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:3px 8px;min-height:0}#laypan .btn{padding:5px 10px;min-height:0;height:auto;font-size:13px}#laypan.fade{opacity:.25}body.laymode #pause{display:none!important}#laypan .row>span{flex:1}#laypan input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}#laypan input[type=range]{flex:1.4}#laypan .btn{margin:3px 2px}#laypan small{color:#cbbfa9}
-#mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:132px;height:132px;border-radius:12px;overflow:hidden;border:2px solid #fffa;background:#cbbf9f;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px #0008}body.desk #mm{top:calc(84px + env(safe-area-inset-top))}#mmw,#mapholder>#mmw{position:relative;width:100%;height:100%}#mmw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#cbbf9f}#mapside{max-height:34vh;overflow:auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
+#mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:132px;height:132px;border-radius:12px;overflow:hidden;border:2px solid #fffa;background:#c6bda8;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px #0008}body.desk #mm{top:calc(84px + env(safe-area-inset-top))}#mmw,#mapholder>#mmw{position:relative;width:100%;height:100%}#mmw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#c6bda8}#mapside{max-height:34vh;overflow:auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
 #keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
 body.desk #keys{display:block}
@@ -136,7 +136,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.21.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.22.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -463,6 +463,7 @@ item('kabel', 'Kabel (Meter)', 'elek', 1.6, [P('cyl', [0, 0, 0], [1, .5, 1], '#e
 item('batterie', 'Batterie', 'elek', 5, [P('cyl', [0, -.1, 0], [.45, .8, .45], '#222222'), P('cyl', [0, .12, 0], [.455, .34, .455], '#c87533'), P('cyl', [0, -.2, 0], [.46, .12, .46], '#3fae6a'), P('cyl', [0, .31, 0], [.38, .02, .38], '#b9c0c4'), P('cyl', [0, .35, 0], [.14, .07, .14], '#d6dde0'), P('cyl', [0, -.505, 0], [.4, .01, .4], '#b9c0c4')], { place: 'comp', role: 'src', cap: 120, hgt: .8, sz: [.12, .2, .12], ab: 'Bt' });
 item('autobatterie', 'Autobatterie', 'elek', 30, [P('cube', [0, -.2, 0], [.9, .6, .6], '#222222'), P('cube', [-.25, .15, 0], [.12, .1, .12], '#d9342b'), P('cube', [.25, .15, 0], [.12, .1, .12], DARK), P('cube', [0, -.2, .301], [.6, .2, .01], '#ffc21a'), P('cube', [0, .12, 0], [.5, .04, .08], DARK), P('cube', [0, .1, -.31], [.9, .04, .01], '#444444'), P('cube', [-.25, .22, 0], [.08, .05, .08], '#c8d0d5'), P('cube', [.25, .22, 0], [.08, .05, .08], '#c8d0d5')], { place: 'comp', role: 'src', cap: 800, hgt: .6, sz: [.3, .2, .2], ab: 'AB' });
 item('solarpanel', 'Solarpanel', 'elek', 45, [P('cube', [0, -.35, 0], [.12, .3, .12], '#555555'), P('cube', [0, -.15, 0], [1, .06, 1], '#1d3a6b', { rot: [25, 0, 0] }), P('cube', [0, -.12, 0], [.95, .065, .02], '#8fb3e0', { rot: [25, 0, 0] })], { place: 'comp', role: 'src', cap: 0, hgt: .6, sz: [.4, .1, .4], ab: 'So' });
+item('teleporter', 'Teleporter', 'elek', 10, [P('cyl', [0, -.3, 0], [.95, .4, .95], '#2b2f36'), P('cyl', [0, -.09, 0], [.8, .04, .8], '#36d1e8'), P('cyl', [0, -.07, 0], [.52, .05, .52], '#1c2026'), P('cube', [0, -.04, 0], [.22, .04, .22], '#9ff3ff')], { place: 'comp', sz: [.45, .2, .45], ab: 'Tp' });
 item('schalter', 'Schalter', 'elek', 4, [P('cube', [0, -.44, 0], [.8, .12, .8], '#e8e6df'), P('cube', [0, -.37, 0], [.6, .04, .6], '#f4f2ec'), P('cube', [0, -.36, -.36], [.08, .01, .02], '#9a9a9a'), P('cube', [0, -.36, .36], [.08, .01, .02], '#9a9a9a'), P('cube', [0, -.3, 0], [.4, .12, .5], '#fbfaf6', { name: 'lever' })], { place: 'comp', role: 'sw', mode: 'toggle', sz: [.1, .06, .1], ab: 'Sc' });
 item('hebel', 'Hebel', 'elek', 4, [P('cube', [0, -.42, 0], [.7, .16, .4], '#6b6a66'), P('cube', [0, -.1, 0], [.08, .6, .08], '#8b5a2b', { name: 'lever', rot: [0, 0, 35] })], { place: 'comp', role: 'sw', mode: 'toggle', sz: [.14, .14, .08], ab: 'He' });
 item('knopf', 'Knopf', 'elek', 3, [P('cube', [0, -.4, 0], [.5, .2, .5], '#dddddd'), P('cyl', [0, -.25, 0], [.3, .15, .3], '#d9342b', { name: 'lever' })], { place: 'comp', role: 'sw', mode: 'button', sz: [.08, .05, .08], ab: 'Kn' });
@@ -1945,6 +1946,7 @@ function use(a) {
   }
   if (f.mdoor) { o.open = !o.open; return say(o.open ? 'Tür auf' : 'Tür zu'); }
   if (o.t === 'holo') return openMenu('holo', o);
+  if (o.id === 'teleporter') return openMenu('tele', o);
   if (o.id === 'werkbank') return openMenu('bench', o);
   if (o.id === 'lagerkiste') return openMenu('chest', o);
   if (f.mach) return openMenu('mach', o);
@@ -2551,6 +2553,13 @@ function renderMenu() {
       const nm = (o.marks || []).length;
       h += `<div class="row"><div class="t ok">${nm} Linie${nm === 1 ? '' : 'n'} · Sägen: Menü zu, Säge in die Hand, ${isTouch ? 'Tippen' : 'Linksklick'} an der Werkbank halten</div>${nm ? '<button class="btn" data-a="popmark">Letzte weg</button><button class="btn" data-a="clrmark">Alle weg</button>' : ''}</div>`;
     }
+  } else if (m === 'tele') {
+    const o = mobj; mtitle.textContent = 'Teleporter';
+    h += `<div class="row"><div class="t">Name</div><input id="tlname" class="txt" maxlength="24" value="${esc(o.n || 'Teleporter')}" style="flex:1"></div>`;
+    h += `<h3>Farbe vom Strahl</h3><div class="pal">${TL_COL.map(c => `<button class="btn ${(o.col || TL_COL[0]) === c ? 'y' : ''}" data-a="tlc" data-c="${c}" style="width:40px;height:40px;background:${c};border:3px solid ${(o.col || TL_COL[0]) === c ? '#fff' : '#0000'}"></button>`).join('')}</div>`;
+    h += `<div class="row"><div class="t">Strahl<small>Auch wenn er aus ist, siehst du den Teleporter auf der Karte und kannst hin.</small></div><button class="btn on" data-a="tlbeam">${o.beam === false ? 'Aus' : 'An'}</button></div>`;
+    h += `<div class="row"><div class="t">Namen anzeigen<small>Schild über dem Teleporter</small></div><button class="btn on" data-a="tllab">${o.lab === false ? 'Aus' : 'An'}</button></div>`;
+    h += `<div class="row"><div class="t">Zu einem anderen Teleporter</div><button class="btn y" data-a="tlmap">Karte öffnen</button></div>`;
   } else if (m === 'holo') {
     const o = mobj, f = info(o.id), mm = MACH[f.mach], r = Object.assign({}, MNEEDS[f.mach], { tools: ['schrauber'] }), nd = needs(r, pos);
     mtitle.textContent = 'Bauplan: ' + mm.n;
@@ -2755,6 +2764,7 @@ mbody.addEventListener('pointerup', endDraw); mbody.addEventListener('pointercan
 
 mtabs.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-btab],[data-gtab]'); if (!b) return; if (b.dataset.gtab) { mstate.gtab = b.dataset.gtab; mstate.reset = false; rebind = null; mstate.qpick = false; } else if (b.dataset.btab) { mstate.btab = b.dataset.btab; mstate.stroke = null; mstate.strokeDone = false; } else { mstate.ptab = b.dataset.tab; mstate.reset = false; rebind = null; mstate.qpick = false; } renderMenu(); mbody.scrollTop = 0; });
 mbody.addEventListener('input', e => {
+  if (e.target.id === 'tlname' && mobj) { mobj.n = e.target.value.trim().slice(0, 24) || 'Teleporter'; tlSig = ''; return; }
   const t = e.target;
   if (t.id === 'qty') { mstate.qty = t.value.replace(/[^0-9]/g, '').slice(0, 3); updBuy(); }
   if (t.id === 'shopq') { const had = !!(mstate.q || (mstate.sk || []).length); mstate.q = t.value; const has = !!(mstate.q || (mstate.sk || []).length); if (had !== has) { mstate.qfocus = true; renderMenu(); } else refreshShop(); }
@@ -2763,7 +2773,7 @@ mbody.addEventListener('input', e => {
   if (t.dataset.dimin && mstate.dimOpen) { const v = parseFloat(t.value); if (!isNaN(v)) { setDim(mstate.dimOpen, t.dataset.dimin, v, true); updDimRow(mstate.dimOpen); } }
   if (t.dataset.ordin) { const v = parseFloat(t.value); if (!isNaN(v)) { setOrder(t.dataset.ordin, v, true); updBuy(true); } }
 });
-mbody.addEventListener('change', e => { if (e.target.dataset.ordin) renderMenu(); if (e.target.dataset.dimin) { const sc = mbody.scrollTop; refreshShop(); mbody.scrollTop = sc; } });
+mbody.addEventListener('change', e => { if (e.target.id === 'tlname' && mobj) { mobj.n = e.target.value.trim().slice(0, 24) || 'Teleporter'; tlSig = ''; } if (e.target.dataset.ordin) renderMenu(); if (e.target.dataset.dimin) { const sc = mbody.scrollTop; refreshShop(); mbody.scrollTop = sc; } });
 let quietMenu = false;
 const qty = () => Math.max(1, parseInt(mstate.qty) || 1);
 function orderId() { const od = S.order; return pieceId(od.m, od.T, [[0, 0], [od.L, 0], [od.L, od.B], [0, od.B]]); }
@@ -2815,6 +2825,10 @@ mbody.addEventListener('click', e => {
   if (a === 'take') { give(mobj.board); mobj.board = null; mobj.marks = []; mstate.stroke = null; mstate.ed = null; drawBoard(mobj); renderMenu(); }
   if (a === 'popmark') { mobj.marks.pop(); drawBoard(mobj); renderMenu(); }
   if (a === 'clrmark') { mobj.marks = []; drawBoard(mobj); renderMenu(); }
+  if (a === 'tlc' && mobj) { mobj.col = b.dataset.c; tlSig = ''; renderMenu(); return; }
+  if (a === 'tlbeam' && mobj) { mobj.beam = mobj.beam === false; tlSig = ''; renderMenu(); return; }
+  if (a === 'tllab' && mobj) { mobj.lab = mobj.lab === false; tlSig = ''; renderMenu(); return; }
+  if (a === 'tlmap') { closeMenu(); mapOpen(); return; }
   if (a === 'buildholo') { const o = mobj, f = info(o.id), mm = MACH[f.mach], r = Object.assign({}, MNEEDS[f.mach], { tools: ['schrauber'] }); if (!needs(r, pos).every(x => x[1])) return say('Dir fehlt noch Material (rot).'); for (const mt of ['holz', 'metall']) for (const [l, k] of Object.entries(r[mt] || {})) remove(`${mt}:${l}`, +k); for (const [pp, k] of Object.entries(r.parts || {})) remove(pp, k); wearTool(tool('schrauber')); const c = o.c, rr = o.r; removeObj(o); spawnObj({ uid: newUid(), t: 'big', id: 'm:' + f.mach, c, r: rr, u: mm.u }); closeMenu(); say(`${mm.n} ist fertig gebaut! Jetzt mit Kabel an eine Steckdose anschließen.`); return; }
   if (a === 'dropholo') { const o = mobj; removeObj(o); give(o.id, 1); closeMenu(); return; }
   if (a === 'gizmo') { S.opt.gizmo = { anbauen: 'immer', immer: 'aus', aus: 'anbauen' }[S.opt.gizmo]; renderMenu(); }
@@ -3046,28 +3060,39 @@ function mmRender() {
   try { MM.r.render(scene, cam); } finally { scene.fog = fog; scene.background = bg; handG.visible = hv; }
   const o = $('#mmo'); if (o.width !== W || o.height !== H) { o.width = W; o.height = H; } const g = o.getContext('2d'); g.clearRect(0, 0, W, H);
   const P = (x, z) => mmXY(x, z, W, H, half, MM.cx, MM.cz);
+  { const st = half > 150 ? 64 : 16, kk = Math.min(W, H) / 2 / half; g.strokeStyle = '#00000018'; g.lineWidth = 1; g.beginPath(); const x0 = Math.floor((MM.cx - W / 2 / kk) / st) * st, x1 = MM.cx + W / 2 / kk, z0 = Math.floor((MM.cz - H / 2 / kk) / st) * st, z1 = MM.cz + H / 2 / kk; for (let x = x0; x <= x1; x += st) { const [sx] = P(x, 0); g.moveTo(sx, 0); g.lineTo(sx, H); } for (let z = z0; z <= z1; z += st) { const [, sy] = P(0, z); g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
   g.font = 'bold ' + (MM.big ? 13 : 10) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
+  for (const t of tlList()) { const [x, y] = P(t.p.x, t.p.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = t.c; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, MM.big ? 8 : 5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, MM.big ? 3 : 2, 0, 7); g.fill(); g.lineWidth = 3; if (MM.big) { g.strokeStyle = '#000a'; g.strokeText(t.n, x, y - 13); g.fillStyle = '#fff'; g.fillText(t.n, x, y - 13); } }
   for (const w of S.wp) { const [x, y] = P(w.p[0], w.p[2]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = w.c; g.strokeStyle = '#000a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y - 12); g.arc(x, y - 13, 6, Math.PI, 0); g.lineTo(x, y); g.fill(); g.stroke(); if (MM.big) { g.strokeText(w.n, x, y - 22); g.fillStyle = '#fff'; g.fillText(w.n, x, y - 22); } }
   if (NET) for (const { pr } of NET.t.peers()) { if (!pr || !Array.isArray(pr.p) || pr.p.length !== 3) continue; const [x, y] = P(+pr.p[0] || 0, +pr.p[2] || 0); g.fillStyle = '#4fb3e8'; g.strokeStyle = '#000'; g.beginPath(); g.arc(x, y, MM.big ? 6 : 4, 0, 7); g.fill(); g.stroke(); if (MM.big) { const n = cleanName(pr.n); g.strokeText(n, x, y - 10); g.fillStyle = '#fff'; g.fillText(n, x, y - 10); } }
   { const [x, y] = P(pos.x, pos.z), a = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)), s = MM.big ? 11 : 8; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#ffc21a'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .7, s * .65); g.lineTo(-s * .35, 0); g.lineTo(-s * .7, -s * .65); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 }
-const MAP_BG = new THREE.Color('#cbbf9f');
+const MAP_BG = new THREE.Color('#c6bda8');
 function mmTick(dt) { MM.t -= dt; if (MM.t > 0) return; MM.t = MM.big ? .4 : .25; if (MM.big || $('#mm').offsetParent) mmRender(); }
 function mapSide() {
-  let h = `<div class="row"><span><b>Wegpunkte</b> <small style="color:#cbbfa9">${CREATIVE ? 'kostenlos (Kreativ)' : '10 € pro Stück · du hast ' + moneyTxt()}</small></span></div>`;
-  h += `<div class="row"><input id="wpname" class="txt" maxlength="24" placeholder="Name, z. B. Haus" value="${esc('Punkt ' + (S.wp.length + 1))}"><button class="btn y" data-mp="buy">Hier setzen (10 €)</button></div>`;
-  if (!S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Wegpunkte. Stell dich an eine Stelle und tipp auf „Hier setzen“. Danach kannst du dich jederzeit dorthin teleportieren.</p>`;
+  const TL = tlList(); let h = `<div class="row"><span><b>Teleporter</b> <small style="color:#cbbfa9">auf der Karte antippen oder hier „Hin“</small></span></div>`;
+  if (!TL.length && !S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
+  for (const t of TL) h += `<div class="row"><span><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(t.p.x - pos.x, t.p.z - pos.z))} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
   for (const w of S.wp) h += `<div class="row"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn y" data-wtp="${esc(w.id)}">Teleportieren</button><button class="btn" data-wdl="${esc(w.id)}">Löschen</button></div>`;
   $('#mapside').innerHTML = h;
 }
 function mapOpen() { if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
 function mapClose() { MM.big = false; $('#mm').appendChild($('#mmw')); $('#mapbig').style.display = 'none'; closeMenu(); MM.t = 0; }
+const TL_COL = ['#36d1e8', '#e8443a', '#3fbf5a', '#f2c230', '#a64ee8', '#e83ab8', '#ffffff', '#f08a24'];
+const tlG = new THREE.Group(); scene.add(tlG); let tlSig = '', tlT = 0;
+function tlList() { const L = []; for (const o of objs.values()) if (o.id === 'teleporter') { const e = ents.get(o.uid); if (!e) continue; L.push({ uid: o.uid, o, n: o.n || 'Teleporter', c: o.col || TL_COL[0], beam: o.beam !== false, lab: o.lab !== false, p: e.position.clone() }); } return L; }
+function tlTick(dt) { tlT -= dt; if (tlT > 0) return; tlT = .5; const L = tlList(), sig = JSON.stringify(L.map(t => [t.uid, t.n, t.c, t.beam, t.lab, t.p.x.toFixed(2), t.p.y.toFixed(2), t.p.z.toFixed(2)])); if (sig === tlSig) return; tlSig = sig;
+  while (tlG.children.length) { const c = tlG.children[0]; tlG.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } if (c.geometry) c.geometry.dispose(); }
+  for (const t of L) { if (t.beam) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: t.c, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide })); m.position.set(t.p.x, t.p.y + 20, t.p.z); tlG.add(m); }
+    if (t.lab) { const l = nameSprite(t.n); l.position.set(t.p.x, t.p.y + 1.3, t.p.z); l.scale.set(1.25, .31, 1); tlG.add(l); } } }
+function tlGo(t) { const b = t.p, tries = [new THREE.Vector3(b.x, b.y + .12, b.z + .7), new THREE.Vector3(b.x + .7, b.y + .12, b.z), new THREE.Vector3(b.x - .7, b.y + .12, b.z), new THREE.Vector3(b.x, b.y + .12, b.z - .7), new THREE.Vector3(b.x, b.y + 1.2, b.z)]; const ok = tries.find(v => !playerHits(v).length) || tries[4]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + t.n + '“.'); }
 function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w.p[0], w.p[1] + 1, w.p[2]), new THREE.Vector3(w.p[0] + 1, w.p[1], w.p[2]), new THREE.Vector3(w.p[0], w.p[1] + 2.5, w.p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[0]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + w.n + '“.'); }
 {
   $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
   $('#mapbig').addEventListener('pointerdown', e => e.stopPropagation());
   $('#mapbig').addEventListener('click', e => {
-    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl]'); if (!b) return; const d = b.dataset;
+    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp]'); if (!b) return; const d = b.dataset;
+    if (d.ttp) { const t = tlList().find(x => x.uid === d.ttp); if (t) { tlGo(t); mapClose(); } return; }
     if (d.mp === 'x') return mapClose();
     if (d.mp === 'in') { MM.bigHalf = Math.max(8, MM.bigHalf / 1.5); MM.t = 0; }
     if (d.mp === 'out') { MM.bigHalf = Math.min(600, MM.bigHalf * 1.5); MM.t = 0; }
@@ -3087,7 +3112,8 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
   const up = e => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (!p || moved || e.type !== 'pointerup') return;
     const r = hold.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 24;
     for (const w of S.wp) { const [wx, wy] = mmXY(w.p[0], w.p[2], r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(wx - x, wy - 8 - y); if (dd < bd) { bd = dd; best = w; } }
-    if (best) { wpGo(best); mapClose(); } };
+    for (const t of tlList()) { const [tx, ty] = mmXY(t.p.x, t.p.z, r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(tx - x, ty - y); if (dd < bd) { bd = dd; best = t; } }
+    if (best) { if (best.uid) tlGo(best); else wpGo(best); mapClose(); } };
   hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up);
   hold.addEventListener('wheel', e => { e.preventDefault(); MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * (e.deltaY > 0 ? 1.2 : 1 / 1.2))); MM.t = 0; }, { passive: false });
   addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
@@ -3492,13 +3518,13 @@ const EYE = 1.5; let runFov = 0;
 function move(dt) {
   let fx = 0, fz = 0, run = false;
   if (!menuOpen) {
-    fx = joy.x; fz = -joy.y; run = Math.hypot(joy.x, joy.y) > .95;
+    fx = joy.x; fz = -joy.y;
     if (keys[key('vor')]) fz += 1; if (keys[key('zurueck')]) fz -= 1; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; if (keys[key('run')]) run = true;
     if (sprint && !keys[key('vor')]) sprint = false; if (sprint || touchRun) run = true;
   }
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   if (l > .1) event('move');
-  const sp = run ? 12 : 4; runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
+  const sp = run ? 12 : 6; // Rennen = genau doppelt so schnell runFov += ((run && l > .1 ? 1 : 0) - runFov) * Math.min(1, dt * 8); const fw = S.opt.fov + runFov * 12; if (Math.abs(camera.fov - fw) > .05) { camera.fov = fw; camera.updateProjectionMatrix(); }
   const sx = Math.sin(yaw), cz = Math.cos(yaw);
   // vorwärts = (sin yaw, cos yaw); rechts = (-cos yaw, sin yaw) (gespiegelte Welt)
   const wx = (fz * sx - fx * cz) * sp, wz = (fz * cz + fx * sx) * sp;
@@ -3549,7 +3575,7 @@ function frame(now) {
   { const ob = bob; bob += dt * (l > .1 && onGround ? 5 + Math.hypot(vel.x, vel.z) * 1.1 : 0); if (Math.floor(ob / Math.PI) !== Math.floor(bob / Math.PI)) SFX('step'); }
   if (onGround && !wasGround && landV < -7) SFX('land'); landV = onGround ? 0 : Math.min(landV, vel.y); wasGround = onGround;
   sfxT -= dt; if (sfxT <= 0 && (sawing || digging)) { SFX(sawing ? 'saw' : 'knock'); sfxT = sawing ? .2 : .28; }
-  mmTick(dt);
+  mmTick(dt); tlTick(dt);
   handG.position.set(.3 + Math.sin(bob) * .012, -.3 + Math.abs(Math.cos(bob)) * .012, -.6);
   handG.rotation.set(0, 0, 0);
   if (sawing) { handG.position.z += Math.sin(T * 18) * .06; handG.rotation.x = -.3; }
