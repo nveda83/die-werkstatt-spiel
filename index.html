@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.31.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.32.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -506,6 +506,10 @@ for (const x of [-.48, .48]) for (const z of [-.48, .48]) CHEST.push(P('cube', [
 for (const x of [-.5, .5]) for (const z of [-.5, .5]) CHEST.push(P('cube', [x, .43, z], [.1, .16, .1], '#6b6f72'));
 for (const x of [-.3, .3]) CHEST.push(P('cube', [x, .2, -.515], [.1, .1, .02], '#6b6f72'));
 item('lagerkiste', 'Lagerkiste', 'moebel', 25, CHEST, { place: 'big', foot: [2, 2, 2], sz: [.3, .3, .3], ab: 'LK' });
+item('holzkiste', 'Holzkiste (zum Reinlegen)', 'moebel', 8, CRATE, { place: 'plank', real: true, sz: [.5, .35, .35], store: 12, stack: 10, ab: 'HK' });
+item('zollstock', 'Zollstock', 'tool', 4, [P('cube', [0, 0, 0], [1, .1, .14], '#f2d64b'), ...[-.3, -.1, .1, .3].map(x => P('cube', [x, 0, 0], [.015, .11, .15], '#222222'))], { measure: true, stack: 1, max: 1, sz: [.22, .22, .22], ab: 'ZS' });
+item('stichsaege', 'Lochsäge (Stichsäge)', 'tool', 35, [P('cube', [0, .12, 0], [.6, .32, .26], '#2a7fd4'), P('cube', [-.1, .3, 0], [.3, .1, .2], DARK), P('cube', [.15, -.15, 0], [.04, .36, .1], '#c8d0d5')], { jig: true, stack: 1, max: 1, sz: [.25, .25, .25], ab: 'LS' });
+item('lenkgelenk', 'Lenkgelenk', 'mech', 6, [P('cyl', [0, 0, 0], [.55, 1, .55], '#8f989d'), P('cube', [0, 0, .32], [.35, .3, .55], '#555555'), P('cyl', [0, .45, 0], [.7, .1, .7], DARK)], { place: 'plank', real: true, sz: [.08, .12, .08], stack: 20, ab: 'LG' });
 const BENCH = [];
 for (const x of [-.45, .45]) for (const z of [-.4, .4]) BENCH.push(P('cube', [x, -.1, z], [.07, .8, .14], '#8b5a2b'));
 BENCH.push(P('cube', [0, -.3, 0], [.95, .04, .85], '#8b5a2b'), P('cube', [0, .38, 0], [1, .12, 1], WOOD), P('cube', [-.52, .44, .2], [.06, .1, .3], '#5d6b73'));
@@ -910,7 +914,7 @@ const SHOP = [
   ['Mechanik', Object.values(I).filter(v => v.cat === 'mech').map(v => [v.id, 1])],
   ['Werkzeug', Object.values(I).filter(v => v.cat === 'tool').map(v => [v.id, 1])],
   ['Malen', Object.values(I).filter(v => v.cat === 'malen').map(v => [v.id, 1])],
-  ['Maschinen & Möbel', Object.values(I).filter(v => v.cat === 'maschine').map(v => [v.id, 1]).concat([['lagerkiste', 1], ['werkbank', 1]])],
+  ['Maschinen & Möbel', Object.values(I).filter(v => v.cat === 'maschine').map(v => [v.id, 1]).concat([['lagerkiste', 1], ['holzkiste', 1], ['werkbank', 1]])],
   ['Baupläne', Object.values(I).filter(v => v.cat === 'plan').map(v => [v.id, 1])],
 ];
 const fdir = r => [[0, 1], [1, 0], [0, -1], [-1, 0]][((r % 4) + 4) % 4];
@@ -1043,7 +1047,7 @@ const SKEY = GUEST ? 'werkstatt_gast_' + GUEST.code : WORLD.legacy ? 'werkstatt_
 let noSave = false;
 const bestTool = k => { const L = TOOLS[k][2]; return ['t:' + k + ':' + (L.length - 1), 1, L[L.length - 1][2]]; };
 const CREATIVE_INV = () => [bestTool('saege'), bestTool('hammer'), bestTool('schrauber'), bestTool('metallsaege'), bestTool('zange'), bestTool('loet'), ['kabel', 100, null], ['holz:100', 20, null], ['mauerziegel', 60, null],
-  ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
+  ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null], ['zollstock', 1, 1], ['stichsaege', 1, 1], ['lenkgelenk', 4, null], ['holzkiste', 4, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
 function fresh() {
   if (CREATIVE && !GUEST) { const inv = Array(40).fill(null); CREATIVE_INV().forEach((x, i) => inv[i] = x); return { v: 1, money: 1e9, earned: 0, built: 0, p: [2, 0, -3], yaw: 0, pitch: 0, inv, sel: 0, objs: [{ uid: 'o1', t: 'big', id: 'werkbank', c: [2, 0, 4], r: 0, board: null, cut: 30 }], cables: [], ground: [], taken: {}, seed: Math.floor(Math.random() * 1e6), uid: 5, tut: 0, tutOff: false, giftCreative: 1, opt: { look: 1, fov: 75, hands: true } }; }
   const inv = Array(40).fill(null);
@@ -1196,11 +1200,13 @@ function glassTick(dt) {
       if (Math.abs(d.z) > .02) continue; if (Math.abs(d.x) < .02) { if (Math.abs(d.y - H) < .02) vis[0] = false; if (Math.abs(d.y + H) < .02) vis[1] = false; } if (Math.abs(d.y) < .02) { if (Math.abs(d.x - L) < .02) vis[2] = false; if (Math.abs(d.x + L) < .02) vis[3] = false; } }
     ['eT', 'eB', 'eR', 'eL'].forEach((k, i) => { nm[k].visible = vis[i]; }); }
 }
+let ZO_N = 0; /* überlappende Teile: jedes bekommt einen eigenen Tiefen-Versatz, dann flackert nichts, es sieht aus wie ein Stück */
+function zOrder(m) { const k = (ZO_N = (ZO_N + 1) % 8); m.traverse(c => { if (c.isMesh && c.material && !Array.isArray(c.material)) { c.material = c.material.clone(); c.material.polygonOffset = true; c.material.polygonOffsetFactor = k * .12; c.material.polygonOffsetUnits = k * 2; } }); }
 function spawnPlank(o) {
   objs.set(o.uid, o);
   const f = info(o.id), sz = plankSize(o.id);
   const e = new THREE.Group(); e.position.set(...o.p); e.quaternion.set(...o.q);
-  const m = buildModel(f.parts); m.scale.set(...sz); e.add(m);
+  const m = buildModel(f.parts); m.scale.set(...sz); e.add(m); zOrder(m);
   e.userData = { uid: o.uid, geo: m };
   scene.add(e); ents.set(o.uid, e); pickables.add(e);
   drawNails(o); drawPaint(o); e.updateMatrixWorld(true);
@@ -2062,14 +2068,16 @@ function canPlace(o) {
   return true;
 }
 function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm'].includes(info(h[0]).place); }
+function onBenchTop(a) { return !!(a && a.t[0] === 'obj' && a.t[1].id === 'werkbank' && !(a.hit && a.hit.point.y < new THREE.Box3().setFromObject(ents.get(a.t[1].uid)).max.y - .25)); } /* unten auf die Ablage zielen = dort hinlegen */
 function place(a) {
   const h = held(); const spk = h && snapPick(h); if (spk && info(h[0]).place === 'plank') return placePlank(a, h);
   if (!h || (!a && !spk)) return;
   const f = info(h[0]);
   if (f.place === 'phys') return throwOne();
-  if (f.place === 'asm') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
+  const onBench = onBenchTop(a);
+  if (f.place === 'asm') { if (onBench) return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
   if (f.place === 'plank') {
-    if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return putOnBench(a.t[1], h);
+    if (onBench) return putOnBench(a.t[1], h);
     if (a.t[0] === 'body' || a.t[0] === 'pile') return;
     return placePlank(a, h);
   }
@@ -2272,6 +2280,7 @@ function use(a) {
   if (o.id === 'lenkrad') return say('Lenkrad: Setz dich auf einen Sitz daneben, dann drehst du es mit links und rechts.');
   if (o.id === 'werkbank') return openMenu('bench', o);
   if (o.id === 'lagerkiste') return openMenu('chest', o);
+  if (f.store) { if (!o.items) o.items = Array(f.store).fill(null); return openMenu('chest', o); }
   if (f.mach) return openMenu('mach', o);
   if (f.cap != null && f.cap > 0) { const pc = Math.round((o.charge ?? f.cap) / f.cap * 100); if (pc >= 100) return say(`${f.n}: 100 % geladen`);
     const cost = CREATIVE ? 0 : Math.floor(f.price / 2); if (S.money < cost) return say(`${f.n}: ${pc} % geladen. Aufladen kostet ${cost} €, du hast zu wenig Geld.`);
@@ -2287,11 +2296,12 @@ function pickup(m) { SFX('pop');
 }
 
 // --- Halten: sägen & abbauen
-let work = 0, workTarget = null, sawMach = null, sawing = false, digging = false, sawWait = false;
+let work = 0, workTarget = null, sawMach = null, sawing = false, digging = false, sawWait = false, brkWait = false;
 function workTick(dt, a, handHeld, brkHeld) {
   sawing = digging = false; sawMach = null;
   const t = a && a.t[0] === 'obj' ? a.t[1] : null; const h = held();
   if (brkHeld && !menuOpen && a && a.t[0] === 'duct') { if (workTarget !== 'duct') { work = 0; workTarget = 'duct'; } work += dt / .6; digging = true; if (work >= 1) { work = 0; removeDuct(a.t[1]); } return; }
+  if (!brkHeld) brkWait = false;
   if (!(handHeld || brkHeld) || menuOpen || !t) { work = 0; workTarget = null; return; }
   if (workTarget !== t.uid) { work = 0; workTarget = t.uid; }
   if (!handHeld) sawWait = false;
@@ -2303,7 +2313,7 @@ function workTick(dt, a, handHeld, brkHeld) {
     if (sawWait) { work = 0; return; }
     let line, quick;
     if (t.marks && t.marks.length) { line = t.marks[0]; quick = false; } else { const c = t.cut || 30; if (!(c > 0 && c < f.L)) return; line = quickLine(t); quick = true; }
-    sawing = true; work += dt / sawTime(t, line, cutter[2]); if (cutter[0] === 'm') sawMach = cutter[1].uid;
+    sawing = true; work += CREATIVE ? 1 : dt / sawTime(t, line, cutter[2]); /* Kreativ: sofort */ if (cutter[0] === 'm') sawMach = cutter[1].uid;
     if (work >= 1) {
       work = 0; sawWait = true;
       if (cutter[0] === 'm') cutter[1].u--; else wearTool(cutter[1]);
@@ -2312,7 +2322,8 @@ function workTick(dt, a, handHeld, brkHeld) {
     }
     return;
   }
-  if (!brkHeld) { work = 0; return; }
+  if (!brkHeld || brkWait) { work = 0; return; }
+  if (CREATIVE) { work = 0; brkWait = true; return dismantle(t); } /* Kreativ: sofort abbauen, einmal pro Drücken */
   const hammer = h && info(h[0]).tool === 'hammer';
   let need = ({ block: .45, comp: .5, big: 2, plank: .3 }[t.t] || .5) * (hammer ? .5 : 1.2);
   if (t.t === 'plank' && (t.nl || []).length) need *= 2.5;
@@ -2320,6 +2331,64 @@ function workTick(dt, a, handHeld, brkHeld) {
   if (work >= 1) { work = 0; dismantle(t); }
 }
 let handHeldUsed = false;
+// ================================================================== Zollstock und Lochsäge
+const MEAS = { a: null, b: null, g: new THREE.Group() }, JIG = { uid: null, side: 1, pts: [], g: new THREE.Group() }; scene.add(MEAS.g); scene.add(JIG.g);
+const MEAS_M = new THREE.MeshBasicMaterial({ color: '#ffc21a', depthTest: false }), JIG_M = new THREE.MeshBasicMaterial({ color: '#e8452c', depthTest: false });
+const cmTxt = m => (m * 100 < 100 ? (m * 100).toFixed(1).replace('.', ',') + ' cm' : m.toFixed(2).replace('.', ',') + ' m');
+function clearG(g) { while (g.children.length) { const c = g.children[0]; g.remove(c); if (c.geometry && c.geometry !== BASE.sphere) c.geometry.dispose(); if (c.material && c.material.map) c.material.map.dispose(); } }
+function dotAt(g, p, mat, r = .012) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat); m.position.copy(p); m.renderOrder = 9; g.add(m); }
+function lineIn(g, pts, col) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, depthTest: false })); l.renderOrder = 9; g.add(l); }
+function labelAt(g, p, txt) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.7)'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#ffc21a'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 128, 33);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(.32, .08, 1); sp.position.copy(p).add(new THREE.Vector3(0, .06, 0)); sp.renderOrder = 10; g.add(sp); }
+function measureDraw(b) { clearG(MEAS.g); if (!MEAS.a) return; dotAt(MEAS.g, MEAS.a, MEAS_M); if (!b) return; dotAt(MEAS.g, b, MEAS_M); lineIn(MEAS.g, [MEAS.a, b], '#ffc21a'); labelAt(MEAS.g, MEAS.a.clone().lerp(b, .5), cmTxt(MEAS.a.distanceTo(b))); }
+function measureClick(a) {
+  if (!a || !a.hit) return say('Zeig mit dem Zollstock auf eine Stelle (Boden, Wand oder ein Teil).');
+  const p = a.hit.point.clone();
+  if (!MEAS.a || MEAS.b) { MEAS.a = p; MEAS.b = null; measureDraw(null); event('measure'); return say('Zollstock: erster Punkt. Jetzt den zweiten Punkt anklicken.'); }
+  MEAS.b = p; measureDraw(p); const d = MEAS.a.distanceTo(p), dy = Math.abs(p.y - MEAS.a.y), dh = Math.hypot(p.x - MEAS.a.x, p.z - MEAS.a.z); TF.add('measured');
+  say(`Abstand: ${cmTxt(d)}` + (dy > .005 && dh > .005 ? ` (waagerecht ${cmTxt(dh)}, Höhe ${cmTxt(dy)})` : '') + '. Nochmal klicken = neu messen.');
+}
+function jigReset() { JIG.uid = null; JIG.pts = []; clearG(JIG.g); }
+function jigDraw() { clearG(JIG.g); const o = objs.get(JIG.uid); if (!o || !ents.has(o.uid)) return; const e = ents.get(o.uid), sz = plankSize(o.id); e.updateMatrixWorld(true);
+  const W = JIG.pts.map(([x, z]) => new THREE.Vector3(x, JIG.side * (sz[1] / 2 + .001), z).applyMatrix4(e.matrixWorld)); W.forEach(p => dotAt(JIG.g, p, JIG_M, .008)); if (W.length > 1) lineIn(JIG.g, W.length > 2 ? [...W, W[0]] : W, '#e8452c'); }
+function jigClick(a) {
+  if (!a || a.t[0] !== 'obj' || a.t[1].t !== 'plank' || !a.hit) return say('Zeig mit der Lochsäge auf ein Holzbrett.');
+  const o = a.t[1], f = info(o.id), mat = o.id.startsWith('stk:') ? (SHAPES[o.id.slice(4)] || {}).m : f.mat; if (mat !== 'holz' || !/^(holz|stk):/.test(o.id)) return say('Die Lochsäge sägt nur in Holzbretter.');
+  const e = ents.get(o.uid); e.updateMatrixWorld(true); const ln = hitNormal(a.hit).applyQuaternion(e.quaternion.clone().invert());
+  if (Math.abs(ln.y) < .7) return say('Markier die Punkte auf der großen Fläche vom Brett, nicht an der Kante.');
+  const side = Math.sign(ln.y), lp = e.worldToLocal(a.hit.point.clone());
+  if (JIG.uid !== o.uid || JIG.side !== side) { jigReset(); JIG.uid = o.uid; JIG.side = side; }
+  JIG.pts.push([lp.x, lp.z]); jigDraw(); SFX('place'); event('jigmark');
+  const n = JIG.pts.length; say(n < 3 ? `Punkt ${n} markiert. Mindestens 3 Punkte, dann ${isTouch ? 'Benutzen' : 'Enter'}.` : `Punkt ${n} markiert. ${isTouch ? 'Benutzen' : 'Enter'} = fertig, dann sagst du, wie tief.`);
+}
+function jigDone() { const o = objs.get(JIG.uid); if (!o) { jigReset(); return; } if (JIG.pts.length < 3) return say('Markier mindestens 3 Punkte.'); mstate.jigD = null; openMenu('jig', o); }
+function jigCut(o, dmm) {
+  const [mat, T, P, H] = pieceGeo(o.id), sz = plankSize(o.id), [x0, y0, x1, y1] = polyBbox(P), w = x1 - x0, hh = y1 - y0;
+  const Q = JIG.pts.map(([x, z]) => [(x / sz[0] + .5) * w + x0, (z / sz[2] + .5) * hh + y0]);
+  if (!Q.every(p => pointInPoly(p, P)) || Q.some(p => H.some(q => pointInPoly(p, q)))) return say('Alle Punkte müssen auf dem Holz liegen, nicht über den Rand oder in einem Loch.');
+  if (Math.abs(polyArea(Q)) < .5) return say('Das Loch wäre zu klein.');
+  dmm = Math.max(1, Math.min(T, Math.round(dmm)));
+  const nid = pieceId(mat, T, P, [...H, Q]); if (!nid.startsWith('stk:')) return say('Da geht kein Loch.');
+  const e = ents.get(o.uid); e.remove(e.userData.geo); o.id = nid; const m = buildModel(info(nid).parts); m.scale.set(...plankSize(nid)); e.add(m); zOrder(m); e.userData.geo = m; HULLS.delete(o.uid); plankBox(o);
+  if (dmm < T) { /* nicht ganz durch: unten bleibt ein Boden stehen */
+    const fid = pieceId(mat, T - dmm, Q, []), [a0, b0, a1, b1] = polyBbox(Q), fs = plankSize(fid);
+    const lp = new THREE.Vector3(((a0 + a1) / 2 - x0) / w * sz[0] - sz[0] / 2, -JIG.side * (sz[1] / 2 - fs[1] / 2), ((b0 + b1) / 2 - y0) / hh * sz[2] - sz[2] / 2); e.updateMatrixWorld(true);
+    const fo = { uid: newUid(), t: 'plank', id: fid, p: lp.applyMatrix4(e.matrixWorld).toArray(), q: o.q.slice(), nl: [] }; spawnPlank(fo); link(o, fo);
+  }
+  const d = dmm >= T; jigReset(); SFX('saw'); event('jig'); TF.add('jigcut'); closeMenu();
+  say(d ? 'Loch ausgesägt - ganz durch.' : `${(dmm / 10).toFixed(1).replace('.', ',')} cm tief ins Holz gesägt.`);
+}
+function toolTick(a) {
+  const h = held();
+  if (MEAS.a && !MEAS.b) { if (!h || !info(h[0]).measure) { MEAS.a = null; clearG(MEAS.g); } else if (a && a.hit) measureDraw(a.hit.point); }
+  else if (MEAS.b && (!h || !info(h[0]).measure)) { MEAS.a = MEAS.b = null; clearG(MEAS.g); }
+  if (JIG.uid && (!h || !info(h[0]).jig || !objs.has(JIG.uid))) jigReset();
+}
+function putInChest(o, h) { const f = info(o.id); if (!o.items) o.items = Array(f.store || 20).fill(null); const fi = info(h[0]); let n = h[1];
+  for (const t of o.items) if (n && t && t[0] === h[0] && fi.stack > 1 && t[1] < fi.stack && t[2] == h[2]) { const k = Math.min(n, fi.stack - t[1]); t[1] += k; n -= k; }
+  for (let i = 0; i < o.items.length && n; i++) if (!o.items[i]) { o.items[i] = [h[0], n, h[2]]; n = 0; }
+  const put = h[1] - n; if (!put) return say(`${f.n} ist voll.`); h[1] = n; if (!n) inv[S.sel] = null; updBar(); SFX('place'); event('chestput');
+  say(`${put}x ${fi.n} in die ${f.n.replace(/ \(.*/, '')} gelegt. ${isTouch ? 'Benutzen' : keyName(key('use'))} = reinschauen.`); }
 function dismantle(o) { SFX('brk'); event('dismantle');
   if (o.t === 'plank') { const g = groupOf(o); if (g.length > 1) { const id = packGroup(g); g.forEach(removeObj); give(id); return say(`Abgebaut: ${info(id).n} - als ein Ding im Rucksack.`); } }
   const f = info(o.id), e = ents.get(o.uid);
@@ -2642,6 +2711,9 @@ function onHandDown() { if (menuOpen || giz) return; btn.hand = true; handDownAt
   if (isPaper(h)) return openPaper();
   if (isBrush(h)) { paintAt(a, true); return; }
   if (h && h[0] === 'kabelkanal') return ductStart(a);
+  if (h && info(h[0]).measure) return measureClick(a);
+  if (h && info(h[0]).jig) return jigClick(a);
+  if (h && a && a.t[0] === 'obj' && (a.t[1].id === 'lagerkiste' || info(a.t[1].id).store) && h[0] !== a.t[1].id && !/^t:/.test(h[0])) return putInChest(a.t[1], h);
   if ((!h || !placeable(h)) && !selCable && a && a.t[0] === 'obj' && info(a.t[1].id).role === 'sw' && info(a.t[1].id).mode !== 'plate') return use(a); // Schalter mit Klick drücken
   if (!h || !placeable(h)) { if (selCable && a && a.t[0] === 'duct') return putCableIn(selCable, a.t[1]); if (!h || h[0] !== 'kabel') { const cb = rayCable(.2, a); if (cb) return cableTap(cb); if (selCable) return dropCable(); } }
   if (a && a.t[0] === 'obj' && a.t[1].id === 'werkbank' && a.t[1].board && h && /^t:(saege|metallsaege)/.test(h[0])) return;
@@ -2665,6 +2737,7 @@ function act(k, down) {
   if (k === 'brk') { btn.brk = down; return; }
   if (k === 'jump') { btn.jump = down; return; }
   if (!down) return;
+  if (k === 'use' && held() && info(held()[0]).jig && JIG.pts.length) return jigDone();
   if (k === 'use') { const a = aim(); if (held() && held()[0] === 'kabel' && a && (a.t[0] === 'sock')) return cableClick(a); use(a); }
   if (k === 'sprint') { touchRun = !touchRun; $('#bRun').classList.toggle('lit', touchRun); }
   if (k === 'rot') { rotTap(); event('rot'); }
@@ -2794,8 +2867,8 @@ function updGhost(a) {
   const h = held(); ghost.visible = pghost.visible = false; if (GHM.m) GHM.m.visible = false; if (!giz) faceHl.visible = false;
   snapTick(h, a); if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
   if (snapPick(h)) return;
-  if (f.place === 'plank') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); const gm = f.real && f.parts ? ghostModel(h[0]) : null; if (gm) { gm.position.copy(p); gm.quaternion.copy(q); gm.visible = true; } else { pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; } showFace(a); return; }
-  if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || (a.t[0] === 'obj' && a.t[1].id === 'werkbank')) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
+  if (f.place === 'plank') { if (onBenchTop(a)) return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); const gm = f.real && f.parts ? ghostModel(h[0]) : null; if (gm) { gm.position.copy(p); gm.quaternion.copy(q); gm.visible = true; } else { pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; } showFace(a); return; }
+  if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || onBenchTop(a)) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
   if (!placeType(f) || ['body', 'pile'].includes(a.t[0])) return;
   const o = placeCells(a, f); const [w, hh, d] = footOf(o);
   ghost.position.set((o.c[0] + w / 2) * CELL, (o.c[1] + hh / 2) * CELL, (o.c[2] + d / 2) * CELL); ghost.scale.set(w * CELL + .01, hh * CELL + .01, d * CELL + .01);
@@ -2899,8 +2972,14 @@ function renderMenu() {
     mtitle.textContent = 'Bauplan: ' + mm.n;
     h += `<p>${esc(mm.d)}</p><h3>Dafür brauchst du (grün = hast du)</h3><p>${nd.map(([l, g]) => `<span class="${g ? 'ok' : 'no'}">${esc(l)}</span>`).join('<br>')}</p><button class="btn y ${nd.every(x => x[1]) ? '' : 'off'}" data-a="buildholo">Maschine bauen</button> <button class="btn" data-a="dropholo">Bauplan wieder einpacken</button>`;
   } else if (m === 'chest') {
-    const o = mobj; mtitle.textContent = 'Lagerkiste';
+    const o = mobj; mtitle.textContent = info(o.id).n;
     h += `<p style="margin:0 0 6px;color:#cbbfa9">Tipp auf ein Feld, um es rüberzulegen.</p><h3>In der Kiste</h3><div class="grid">${o.items.map((s, i) => slotHTML(s).replace('class="slot', `data-ci="${i}" class="slot`)).join('')}</div><h3>Dein Rucksack</h3><div class="grid">${inv.map((s, i) => slotHTML(s).replace('class="slot', `data-bi="${i}" class="slot`)).join('')}</div>`;
+  } else if (m === 'jig') {
+    const o = mobj, T = pieceGeo(o.id)[1], d = mstate.jigD == null ? T : mstate.jigD; mtitle.textContent = 'Lochsäge';
+    h += `<p>${JIG.pts.length} Punkte markiert. Das Brett ist ${(T / 10).toFixed(1).replace('.', ',')} cm dick. Wie tief soll die Säge rein?</p>`;
+    h += `<p style="font-size:22px;text-align:center"><b id="jigv">${d >= T ? 'ganz durch (Loch)' : (d / 10).toFixed(1).replace('.', ',') + ' cm tief'}</b></p><input type="range" id="jigr" min="1" max="${T}" step="1" value="${d}" style="width:100%">`;
+    h += `<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-a="jigmin">−</button><button class="btn" data-a="jigplus">+</button><button class="btn" data-a="jigfull">Ganz durch</button></div>`;
+    h += `<div class="row" style="gap:8px;margin-top:10px"><button class="btn y" data-a="jiggo">✂ Sägen</button><button class="btn" data-a="jigno">Punkte löschen</button></div>`;
   } else if (m === 'mach') {
     const o = mobj, f = info(o.id), mm = MACH[f.mach], cost = Math.round(mm.price * .3 * (1 - o.u / mm.u));
     mtitle.textContent = f.n;
@@ -3162,6 +3241,9 @@ mbody.addEventListener('click', e => {
   if (a === 'recutno') { mstate.recut = null; renderMenu(); return; }
   if (a === 'rcplus' || a === 'rcminus' || a === 'rcall') { const st = mstate.recut; if (st && st.pick != null && inv[st.pick]) st.n = a === 'rcall' ? inv[st.pick][1] : Math.max(1, Math.min(inv[st.pick][1], (st.n || 1) + (a === 'rcplus' ? 1 : -1))); renderMenu(); return; }
   if (a === 'recutgo') return recutRun(mobj);
+  if (a === 'jigmin' || a === 'jigplus' || a === 'jigfull') { const T = pieceGeo(mobj.id)[1], d = mstate.jigD == null ? T : mstate.jigD; mstate.jigD = a === 'jigfull' ? T : Math.max(1, Math.min(T, d + (a === 'jigplus' ? 1 : -1))); renderMenu(); return; }
+  if (a === 'jiggo') { const T = pieceGeo(mobj.id)[1]; return jigCut(mobj, mstate.jigD == null ? T : mstate.jigD); }
+  if (a === 'jigno') { jigReset(); closeMenu(); return say('Markierung gelöscht.'); }
   if (a === 'popmark') { mobj.marks.pop(); drawBoard(mobj); renderMenu(); }
   if (a === 'clrmark') { mobj.marks = []; drawBoard(mobj); renderMenu(); }
   if (a === 'tlc' && mobj) { mobj.col = b.dataset.c; tlSig = ''; renderMenu(); return; }
@@ -3530,6 +3612,7 @@ function cmdHTML() {
       renderMenu(); return; }
     if (e.target.closest('[data-a="cmdnew"]')) { CMD.push({ id: 'c' + Date.now().toString(36), a: 'item:', k: '', n: '', t: isTouch }); cmdSave(); renderMenu(); }
   });
+  mbody.addEventListener('input', e => { const t = e.target; if (t.id === 'jigr' && mobj) { const T = pieceGeo(mobj.id)[1]; mstate.jigD = +t.value; const v = $('#jigv'); if (v) v.textContent = +t.value >= T ? 'ganz durch (Loch)' : (t.value / 10).toFixed(1).replace('.', ',') + ' cm tief'; } });
   mbody.addEventListener('change', e => { const t = e.target; if (t.dataset.cact) { const c = CMD.find(x => x.id === t.dataset.cact); if (c) { c.a = t.value; cmdSave(); renderMenu(); } } if (t.dataset.citem) { const c = CMD.find(x => x.id === t.dataset.citem); if (c) { c.a = 'item:' + t.value; cmdSave(); } } });
   cmdButtons();
   mbody.addEventListener('input', e => { const t = e.target; if (t.dataset.cname) { const c = CMD.find(x => x.id === t.dataset.cname); if (c) { c.n = t.value.slice(0, 14); try { localStorage.setItem('werkstatt_cmd', JSON.stringify(CMD)); } catch (_) { } const el = document.getElementById('cmdb_' + c.id); if (el) el.textContent = c.n || cmdActName(c.a); } } });
@@ -3631,6 +3714,8 @@ function keyDown(k) {
   }
   if (glue && k === 'escape') return glueCancel();
   if (glue && glue.sel && is('ok')) return glueApply();
+  if (!menuOpen && JIG.pts.length && is('ok')) return jigDone();
+  if (!menuOpen && JIG.pts.length && k === 'escape') { jigReset(); return say('Markierung gelöscht.'); }
   if (k === 'escape' && menuOpen) { if (menuOpen === 'game' && performance.now() - menuOpenedAt < 300) return; return closeMenu(); }
   if (is('bag')) act('bag', true); if (is('phone')) act('phone', true); if (is('gmenu')) act('gmenu', true); if (is('karte')) act('karte', true);
   for (const c of CMD) if (c.k === k && ['bag', 'phone', 'gmenu', 'karte'].includes(c.a)) cmdRun(c, true);
@@ -3949,6 +4034,7 @@ function vehTick(dt, fz, seatO) {
   const V = groupOf(seatO).filter(o => o.t === 'plank' && ents.has(o.uid)); if (V.length < 2) { vSpeed = 0; return; }
   const W = V.filter(o => info(o.id).wheel), drv = W.filter(o => spinning.has(o.uid) && o._box && o._box[1] < .06);
   const steerOk = V.some(o => o.id === 'lenkrad');
+  for (const w of W) if ((w.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk')) { const e = ents.get(w.uid), lu = new THREE.Vector3(0, 1, 0).applyQuaternion(e.quaternion.clone().invert()); e.userData.geo.quaternion.setFromAxisAngle(lu, steerOk ? steer * .5 : 0); } /* Räder am Lenkgelenk schlagen ein */
   vInfoT -= dt; if (Math.abs(fz) > .1 && !drv.length && vInfoT <= 0) { vInfoT = 4; say(!W.length ? 'Zum Fahren braucht dein Fahrzeug Räder, die mit dem Sitz verbunden sind.' : !W.some(o => spinning.has(o.uid)) ? 'Die Räder drehen sich nicht: Ein Motor mit Strom muss sie antreiben, direkt oder über Zahnräder.' : 'Die angetriebenen Räder berühren den Boden nicht.'); }
   const maxV = drv.length ? 3 + 1.5 * Math.min(drv.length, 3) : 0;
   vSpeed += ((drv.length ? fz * maxV : 0) - vSpeed) * Math.min(1, dt * (drv.length && Math.abs(fz) > .1 ? 1.6 : 2.5)); if (Math.abs(vSpeed) < .01) { vSpeed = 0; return; }
@@ -4031,6 +4117,7 @@ function frame(now) {
   mechanisms(dt); physics(dt);
   const a = menuOpen ? null : aim(); lastAim = a;
   if (giz) { work = 0; sawing = digging = false; } else workTick(dt, a, btn.hand, btn.brk);
+  toolTick(a);
   updHint(a); updGhost(a); updateHeld(); gizTick(); glueTick(); paintTick(); if (ductDrag) { if (!btn.hand || !held() || held()[0] !== 'kabelkanal') ductEnd(); else ductTick(); }
   document.body.classList.toggle('gizon', !!giz);
   const pz = !isTouch && !menuOpen && !giz && document.pointerLockElement !== canvas; if (pz !== pauseShown) { pauseEl.style.display = pz ? 'block' : 'none'; pauseShown = pz; }
