@@ -1130,6 +1130,7 @@ function snapSet(o) {
   snapClear(); const sz = plankSize(o.id); if (!sz) return; const [L, H, D] = sz, q = new THREE.Quaternion(...o.q), c = new THREE.Vector3(...o.p);
   SNAP.uid = o.uid; SNAP.id = o.id;
   for (const off of [[0, H, 0], [L, 0, 0], [-L, 0, 0]]) {
+    if (Math.hypot(...off) < .1) continue; // zu dünn (z. B. flaches Brett): da würde der Punkt im Teil selbst stecken
     const p = c.clone().add(new THREE.Vector3(...off).applyQuaternion(q)); if (p.y - H / 2 < -.01) continue;
     if ([...objs.values()].some(x => x.t === 'plank' && x.uid !== o.uid && new THREE.Vector3(...x.p).distanceTo(p) < Math.min(L, H) * .45)) continue;
     const n = new THREE.Vector3(...off).normalize().applyQuaternion(q);
