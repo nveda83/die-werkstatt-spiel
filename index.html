@@ -137,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.26.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.27.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -487,6 +487,10 @@ const GEAR_OLD = [P('cyl', [0, 0, 0], [.75, .2, .75], '#9aa3a8', { rot: [90, 0, 
 item('zahnrad', 'Zahnrad', 'mech', 5, [P('cyl', [0, 0, 0], [.8, 1, .8], '#9aa3a8', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cyl', [0, 0, 0], [.16, 1.3, .16], '#5d6468', { rot: [90, 0, 0], grp: 'spin', axis: 'z' })].concat(Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return P('cube', [Math.cos(a) * .44, Math.sin(a) * .44, 0], [.12, .11, 1], '#9aa3a8', { rot: [0, 0, a / D2R], grp: 'spin', axis: 'z' }); })), { place: 'plank', real: true, stack: 50, spinner: true, gear: true, disc: true, sz: [.3, .3, .05], blockParts: GEAR_OLD, ab: 'Zr' });
 item('sitz', 'Sitz', 'mech', 12, [P('cube', [0, -.4, .04], [1, .2, .92], '#3a3a3a'), P('cube', [0, -.27, .06], [.92, .08, .84], '#26282b'), P('cube', [0, .12, -.42], [1, .76, .16], '#3a3a3a'), P('cube', [0, .12, -.33], [.84, .64, .04], '#26282b'), P('cube', [0, -.47, -.3], [.9, .06, .1], '#555555'), P('cube', [0, -.47, .35], [.9, .06, .1], '#555555')], { place: 'plank', real: true, stack: 20, sz: [.45, .55, .45], ab: 'Si' });
 item('lenkrad', 'Lenkrad', 'mech', 8, [P('cyl', [0, 0, -.2], [.2, .6, .2], '#2a2a2a', { rot: [90, 0, 0] })].concat(Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return P('cube', [Math.cos(a) * .44, Math.sin(a) * .44, .1], [.2, .1, .4], '#222222', { rot: [0, 0, a / D2R + 90], grp: 'steer', axis: 'z' }); }), [0, 120, 240].map(d => P('cube', [Math.cos(d * D2R) * .22, Math.sin(d * D2R) * .22, .1], [.44, .07, .25], '#555555', { rot: [0, 0, d], grp: 'steer', axis: 'z' })), [P('cyl', [0, 0, .1], [.2, .3, .2], '#b0302a', { rot: [90, 0, 0], grp: 'steer', axis: 'z' })]), { place: 'plank', real: true, stack: 20, disc: true, sz: [.36, .36, .12], ab: 'Le' });
+const GEAR_OLD_PARTS = { rad: I.rad.parts };
+I.rad.parts = [P('cyl', [0, 0, 0], [1, 1, 1], '#222222', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cyl', [0, 0, 0], [.46, 1.06, .46], '#aaaaaa', { rot: [90, 0, 0], grp: 'spin', axis: 'z' }), P('cube', [0, 0, 0], [.7, .1, 1.08], '#6b6f72', { grp: 'spin', axis: 'z' }), P('cube', [0, 0, 0], [.1, .7, 1.08], '#6b6f72', { grp: 'spin', axis: 'z' })];
+for (const [id, sz] of [['motor', [.3, .24, .3]], ['batterie', [.12, .2, .12]], ['autobatterie', [.3, .2, .2]], ['rad', [.4, .4, .12]]]) if (I[id]) { const f = I[id]; Object.assign(f, { blockParts: f.blockParts || GEAR_OLD_PARTS[id] || f.parts, sz, place: 'plank', real: true, stack: 20, hgt: undefined }); }
+I.rad.disc = I.rad.wheel = true;
 item('propeller', 'Propeller', 'mech', 7, [P('cube', [0, 0, 0], [1, .14, .04], '#d9342b', { grp: 'spin', axis: 'z' }), P('cube', [0, 0, 0], [.14, .14, .1], DARK, { grp: 'spin', axis: 'z' })], { place: 'comp', spinner: true, blow: 10, sz: [.3, .05, .02], ab: 'Pr' });
 item('ball', 'Gummiball', 'mech', 2, [P('sphere', [0, 0, 0], [1, 1, 1], '#d9342b')], { sz: [.24, .24, .24], place: 'phys', bounce: .8, ab: 'Ba' });
 const CRATE = B('#c9a26b').concat([-.17, .17].map(y => P('cube', [0, y, 0], [1.004, .02, 1.004], '#a88252')));
@@ -1213,9 +1217,11 @@ function plankAxes(q, id) { const sz = plankSize(id); return [QX.clone().applyQu
 function plankPose(a, id) {
   const hit = a.hit; let n = a.t[0] === 'floor' ? new THREE.Vector3(0, 1, 0) : hitNormal(hit);
   const tg = attachTarget(a); let qb;
-  if (info(id).gear && a.t[0] === 'obj' && a.t[1] && info(a.t[1].id).motor && a.t[1].t !== 'plank') { /* aufs Motorende stecken */
-    const me = ents.get(a.t[1].uid); me.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(me.userData.geo), sz = plankSize(id);
-    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2); return { p: new THREE.Vector3(me.position.x, bb.max.y - sz[2] * .7, me.position.z), q, n: new THREE.Vector3(0, 1, 0), tg: null, motor: a.t[1] };
+  if (info(id).disc && info(id).spinner && a.t[0] === 'obj' && a.t[1] && info(a.t[1].id).motor) { /* aufs Wellenende des Motors stecken */
+    const mo = a.t[1], me = ents.get(mo.uid); me.updateMatrixWorld(true); const sz = plankSize(id), up = new THREE.Vector3(0, 1, 0).applyQuaternion(me.quaternion);
+    const q = me.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
+    let p; if (mo.t === 'plank') p = me.position.clone().addScaledVector(up, plankSize(mo.id)[1] / 2 - sz[2] * .2); else { const bb = new THREE.Box3().setFromObject(me.userData.geo); p = new THREE.Vector3(me.position.x, bb.max.y - sz[2] * .7, me.position.z); }
+    return { p, q, n: up, tg: mo.t === 'plank' ? mo : null, motor: mo };
   }
   if (info(id).disc) { // Zahnrad: Scheibe flach an Wand/Motor, auf dem Boden aufrecht zu dir gedreht
     let nn = Math.abs(n.y) > .7 ? new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)) : new THREE.Vector3(n.x, 0, n.z).normalize(); const ay = new THREE.Vector3(0, 1, 0), ax = new THREE.Vector3().crossVectors(ay, nn).normalize();
@@ -1511,7 +1517,7 @@ function boxes(mn, mx) {
     const u = cells.get(ck(ix, iy, iz)); if (!u || seen.has(u)) continue; seen.add(u); const o = objs.get(u); if (!o || !solidH(o)) continue;
     for (const bx of partBoxes(o)) if (mn.x < bx[3] && mx.x > bx[0] && mn.y < bx[4] && mx.y > bx[1] && mn.z < bx[5] && mx.z > bx[2]) out.push(bx);
   }
-  for (const o of objs.values()) if (o.t === 'plank' && o._box) { const b = o._box; if (mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2]) for (const hl of hullsOf(o)) if (hullHits(hl, mn, mx)) out.push(hl.b); }
+  for (const o of objs.values()) if (o.t === 'plank' && o._box && !o._drv) { const b = o._box; if (mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2]) for (const hl of hullsOf(o)) if (hullHits(hl, mn, mx)) out.push(hl.b); }
   for (let cx = Math.floor(mn.x / CH); cx <= Math.floor(mx.x / CH); cx++) for (let cz = Math.floor(mn.z / CH); cz <= Math.floor(mx.z / CH); cz++) { }
   return out;
 }
@@ -1563,7 +1569,7 @@ const cableG = new THREE.Group(); scene.add(cableG);
 const CABLE_M = new THREE.MeshLambertMaterial({ color: '#1b1b1d' });
 function nodePos(id) {
   if (id.startsWith('s:')) { const [, cx, cz] = id.split(':').map(Number); return new THREE.Vector3(cx * CH + CH / 2, .6, cz * CH + CH / 2 - .2); }
-  const o = objs.get(id); if (!o) return null; const c = objPos(o), rb = info(o.id).rb, h = rb ? Math.min(rb[1] / 2, CELL * .2) : 0;
+  const o = objs.get(id); if (!o) return null; if (o.t === 'plank') { const e = ents.get(o.uid); return e ? e.position.clone() : new THREE.Vector3(...o.p); } const c = objPos(o), rb = info(o.id).rb, h = rb ? Math.min(rb[1] / 2, CELL * .2) : 0;
   if (o.m) c.addScaledVector(new THREE.Vector3(...o.m), rb ? CELL / 2 - h : CELL * .3); else if (o.t === 'comp') c.y -= rb ? CELL / 2 - h : CELL * .2; return c;
 }
 // ================================================================== Kabelkanal: frei an Wand, Decke oder Boden
@@ -1745,11 +1751,12 @@ function mechanisms(dt) {
     else if (f.mode === 'plate') { const x = o.c[0] * CELL, y = o.c[1] * CELL, z = o.c[2] * CELL; let on = pos.x > x - .2 && pos.x < x + CELL + .2 && pos.z > z - .2 && pos.z < z + CELL + .2 && Math.abs(pos.y - y) < .3; if (!on) for (const m of bodies.values()) { const p = m.userData.body.p; if (p[0] > x && p[0] < x + CELL && p[2] > z && p[2] < z + CELL && p[1] - y < .5) { on = true; break; } } o.on = on; }
   }
   const spin = new Set(), st = [...powered].filter(u => info(objs.get(u).id).motor); st.forEach(u => spin.add(u));
-  while (st.length) { const o = objs.get(st.pop()); const [x, y, z] = o.c; for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const n = cells.get(ck(x + dx, y + dy, z + dz)); if (n && !spin.has(n)) { const no = objs.get(n); if (no.t === 'comp' && info(no.id).spinner) { spin.add(n); if (info(no.id).gear) st.push(n); } } } }
-  { const G = [...objs.values()].filter(o => o.t === 'plank' && info(o.id).gear && ents.get(o.uid)), gp = o => ents.get(o.uid).position, rad = o => plankSize(o.id)[0] / 2, dirn = new Map();
+  while (st.length) { const o = objs.get(st.pop()); if (!o.c) continue; const [x, y, z] = o.c; for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const n = cells.get(ck(x + dx, y + dy, z + dz)); if (n && !spin.has(n)) { const no = objs.get(n); if (no.t === 'comp' && info(no.id).spinner) { spin.add(n); if (info(no.id).gear) st.push(n); } } } }
+  { const G = [...objs.values()].filter(o => o.t === 'plank' && info(o.id).spinner && ents.get(o.uid)), gp = o => ents.get(o.uid).position, rad = o => plankSize(o.id)[0] / 2, dirn = new Map();
     const srcs = [...spin].map(u => ents.get(u)).filter(Boolean);
     const q = []; for (const g of G) if (srcs.some(e => e.position.distanceTo(gp(g)) < .42)) { spin.add(g.uid); dirn.set(g.uid, 1); q.push(g); }
-    while (q.length) { const a = q.pop(); for (const b of G) if (!spin.has(b.uid) && gp(a).distanceTo(gp(b)) < (rad(a) + rad(b)) * 1.12) { spin.add(b.uid); dirn.set(b.uid, -dirn.get(a.uid)); q.push(b); } }
+    while (q.length) { const a = q.pop(); for (const b of G) { const dd = gp(a).distanceTo(gp(b)); if (!spin.has(b.uid) && dd < (rad(a) + rad(b)) * 1.12) { spin.add(b.uid); dirn.set(b.uid, dd < .1 ? dirn.get(a.uid) : -dirn.get(a.uid)); q.push(b); } } }
+    for (const u of spin) { const m = objs.get(u); if (m && m.t === 'plank' && info(m.id).motor) { const e = ents.get(u); if (e) for (const [pv, ax] of e.userData.geo.userData.anim) pv.rotation[ax] += dt * 12; } }
     gearPh += dt * 6; for (const g of G) { const an = ents.get(g.uid).userData.geo.userData.anim; for (const [pv, ax] of an) pv.rotation[ax] = (g.ph || 0) + (spin.has(g.uid) ? (dirn.get(g.uid) || 1) * gearPh : 0); } }
   spinning = spin;
   for (const [u, o] of objs) {
@@ -3689,12 +3696,34 @@ function nearScaf() { const m = .25; for (const o of objs.values()) { if (o.id !
     if (pos.x + PR + m > x0 && pos.x - PR - m < x0 + w * CELL && pos.z + PR + m > z0 && pos.z - PR - m < z0 + d * CELL && pos.y + 1.2 > y0 && pos.y < y0 + h * CELL + .05) return true; } return false; }
 let seatU = null, steer = 0;
 function seatPoint(o) { const e = ents.get(o.uid), sz = plankSize(o.id); e.updateMatrixWorld(true); return { p: new THREE.Vector3(0, -.22 * sz[1], .05 * sz[2]).applyMatrix4(e.matrixWorld), f: new THREE.Vector3(0, 0, 1).applyQuaternion(e.quaternion) }; }
-function sitDown(o) { if (o.t !== 'plank') return; seatU = o.uid; vel.set(0, 0, 0); const { f } = seatPoint(o); yaw = Math.atan2(f.x, f.z); pitch = 0; sprint = false; SFX && SFX('place'); say('Du sitzt. Links/rechts = lenken, Springen = aufstehen.'); }
-function standUp() { const o = objs.get(seatU); seatU = null; if (!o || !ents.has(o.uid)) return; const { p, f } = seatPoint(o); const side = new THREE.Vector3(-f.z, 0, f.x); for (const d of [side, side.clone().negate(), f.clone().negate(), f]) { const t = p.clone().addScaledVector(d, .6); t.y = Math.max(0, p.y - .3); if (!playerHits(t).length) { pos.copy(t); break; } } vel.set(0, 0, 0); }
+function sitDown(o) { if (o.t !== 'plank') return; seatU = o.uid; vel.set(0, 0, 0); const { f } = seatPoint(o); yaw = Math.atan2(f.x, f.z); pitch = -.3; sprint = false; SFX && SFX('place'); say('Du sitzt. Links/rechts = lenken, Springen = aufstehen.'); }
+function standUp() { const o = objs.get(seatU); seatU = null; vSpeed = 0; if (!o || !ents.has(o.uid)) return; const { p, f } = seatPoint(o); const side = new THREE.Vector3(-f.z, 0, f.x); for (const d of [side, side.clone().negate(), f.clone().negate(), f]) { const t = p.clone().addScaledVector(d, .6); t.y = Math.max(0, p.y - .3); if (!playerHits(t).length) { pos.copy(t); break; } } vel.set(0, 0, 0); }
+let vSpeed = 0, vInfoT = 0, vCabT = 0;
+/* Ein selbst gebautes Fahrzeug: alles, was mit dem Sitz verbunden ist (genagelt, geschraubt, angesetzt). Es fährt, wenn ein Motor mit Strom
+   ein Rad dreht (direkt oder über Zahnräder) und das Rad den Boden berührt. Gelenkt wird mit einem Lenkrad, das dazugehört. */
+function vehTick(dt, fz, seatO) {
+  const V = groupOf(seatO).filter(o => o.t === 'plank' && ents.has(o.uid)); if (V.length < 2) { vSpeed = 0; return; }
+  const W = V.filter(o => info(o.id).wheel), drv = W.filter(o => spinning.has(o.uid) && o._box && o._box[1] < .06);
+  const steerOk = V.some(o => o.id === 'lenkrad');
+  vInfoT -= dt; if (Math.abs(fz) > .1 && !drv.length && vInfoT <= 0) { vInfoT = 4; say(!W.length ? 'Zum Fahren braucht dein Fahrzeug Räder, die mit dem Sitz verbunden sind.' : !W.some(o => spinning.has(o.uid)) ? 'Die Räder drehen sich nicht: Ein Motor mit Strom muss sie antreiben, direkt oder über Zahnräder.' : 'Die angetriebenen Räder berühren den Boden nicht.'); }
+  const maxV = drv.length ? 3 + 1.5 * Math.min(drv.length, 3) : 0;
+  vSpeed += ((drv.length ? fz * maxV : 0) - vSpeed) * Math.min(1, dt * (drv.length && Math.abs(fz) > .1 ? 1.6 : 2.5)); if (Math.abs(vSpeed) < .01) { vSpeed = 0; return; }
+  const { f } = seatPoint(seatO); f.y = 0; if (f.lengthSq() < 1e-4) return; f.normalize();
+  const pv = new THREE.Vector3(); (W.length ? W : V).forEach(o => pv.add(ents.get(o.uid).position)); pv.divideScalar((W.length ? W : V).length);
+  const ang = steerOk ? steer * vSpeed * dt / 1.6 : 0, R = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang), mv = f.clone().multiplyScalar(vSpeed * dt);
+  const old = V.map(o => { const e = ents.get(o.uid); return [e.position.clone(), e.quaternion.clone()]; });
+  const apply = back => V.forEach((o, i) => { const e = ents.get(o.uid); if (back) { e.position.copy(old[i][0]); e.quaternion.copy(old[i][1]); } else { e.position.sub(pv).applyQuaternion(R).add(pv).add(mv); e.quaternion.premultiply(R); } HULLS.delete(o.uid); plankBox(o); o.p = e.position.toArray(); o.q = e.quaternion.toArray(); });
+  V.forEach(o => o._drv = true); apply(false);
+  let hit = false; for (const o of V) { const b = o._box; if (boxes(new THREE.Vector3(b[0] + .02, Math.max(b[1], .03) + .02, b[2] + .02), new THREE.Vector3(b[3] - .02, b[4] - .02, b[5] - .02)).length) { hit = true; break; } }
+  V.forEach(o => delete o._drv);
+  if (hit) { apply(true); if (Math.abs(vSpeed) > 2) SFX('land'); vSpeed = 0; return; }
+  yaw += ang; vCabT -= dt; if (vCabT <= 0) { vCabT = .12; redrawCables(); }
+}
 function seatTick(dt) {
   const o = objs.get(seatU); if (!o || !ents.has(o.uid)) { seatU = null; return false; }
   let fx = 0; if (!menuOpen) { fx = joy.x; if (keys[key('links')]) fx -= 1; if (keys[key('rechts')]) fx += 1; }
   steer += (Math.max(-1, Math.min(1, fx)) - steer) * Math.min(1, dt * 5);
+  let fz = 0; if (!menuOpen) { fz = -joy.y; if (keys[key('vor')]) fz += 1; if (keys[key('zurueck')]) fz -= 1; } vehTick(dt, Math.max(-1, Math.min(1, fz)), o);
   const { p } = seatPoint(o); pos.set(p.x, p.y + .78 - EYE, p.z); vel.set(0, 0, 0); onGround = true;
   for (const w of objs.values()) if (w.id === 'lenkrad' && w.t === 'plank') { const e = ents.get(w.uid); if (!e || e.position.distanceTo(p) > 1.6) continue; const gp = e.userData.geo.userData.groups; if (gp && gp.steer) gp.steer.rotation.z = -steer * 2.2; }
   if (btn.jump && !menuOpen) { btn.jump = false; standUp(); }
