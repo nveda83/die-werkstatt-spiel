@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.29.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.30.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -2090,7 +2090,7 @@ function drawBoard(o) {
 }
 function putOnBench(o, h) {
   if (o.board) return say('Da liegt schon was drauf. Erst sägen oder im Werkbank-Menü wegnehmen.');
-  o.board = h[0]; o.marks = []; const f = info(h[0]); o.cut = f.L ? Math.max(1, Math.min(o.cut || 30, f.L - 1)) : 30; remove(h[0], 1); drawBoard(o); event('bench');
+  o.board = h[0]; o.marks = []; o.cutCur = { src: h[0], off: [0, 0], lines: [] }; const f = info(h[0]); o.cut = f.L ? Math.max(1, Math.min(o.cut || 30, f.L - 1)) : 30; remove(h[0], 1); drawBoard(o); event('bench');
   if (f.place === 'asm') return say(`${f.n} liegt auf der Werkbank. ${isTouch ? 'Benutzen' : keyName(key('use'))} = Teile ansehen, auseinandernehmen oder eins zum Sägen hinlegen.`);
   say(`${f.n} liegt auf der Werkbank. ${isTouch ? 'Benutzen' : key('use').toUpperCase()} = Linien anzeichnen · Säge in die Hand und ${isTouch ? 'Tippen' : 'Linksklick'} halten = sägen.`);
 }
@@ -2103,12 +2103,14 @@ function closedLine(L) { if (L.length < 4) return false; let tot = 0; for (let i
 function lineHitsPoly(line, Q) { for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < Q.length; j++) if (segHit(line[i], line[i + 1], Q[j], Q[(j + 1) % Q.length])) return true; return false; }
 function doCut(o, line, quick) {
   const [mat, T, Pp, Hs] = pieceGeo(o.board);
+  if (!o.cutCur || !o.cutCur.src) o.cutCur = { src: o.board, off: [0, 0], lines: [] }; const CC = o.cutCur, logLine = () => { CC.lines.push(line.map(([x, y]) => [r2(x + CC.off[0]), r2(y + CC.off[1])])); o.recipe = { src: CC.src, mat, lines: CC.lines.map(l => l.map(q => q.slice())) }; };
   // geschlossene Form mitten im Brett: Loch aussägen, das Innenstück fällt raus
   if (!quick && closedLine(line) && line.every(p => pointInPoly(p, Pp)) && !lineHitsPoly(line, Pp)) {
     const hole = polyClean(line); if (hole.length < 3 || Math.abs(polyArea(hole)) < 1) return false;
     if (Hs.some(q => lineHitsPoly(line, q) || q.some(p => pointInPoly(p, hole)) || hole.some(p => pointInPoly(p, q)))) { say('Die Form trifft ein Loch, das schon da ist.'); return null; }
     const [bx0, by0] = polyBbox(Pp); o.board = pieceId(mat, T, Pp, [...Hs, hole]);
     const [nx0, ny0] = polyBbox(pieceGeo(o.board)[2]); // Brett wurde evtl. verschoben
+    logLine(); CC.off = [r2(CC.off[0] + bx0 - nx0), r2(CC.off[1] + by0 - ny0)];
     if (o.marks && o.marks.length) o.marks = o.marks.map(m => m.map(([x, y]) => [r2(x - bx0 + nx0), r2(y - by0 + ny0)]));
     const inner = pieceId(mat, T, hole); give(inner, 1); drawBoard(o); event('saw');
     say(`Loch ausgesägt: ${info(inner).n} ist jetzt in deinem Rucksack · auf der Werkbank: ${info(o.board).n}`);
@@ -2121,6 +2123,7 @@ function doCut(o, line, quick) {
   if (quick) { const c = line[0][0]; parts.sort((q1, q2) => (q1.reduce((s, p) => s + p[0], 0) / q1.length < c) - (q2.reduce((s, p) => s + p[0], 0) / q2.length < c)); }
   else { const rm = o.marks || []; const sc = q => [-rm.reduce((s, m) => s + lineLenInside(m, q), 0), -Math.abs(polyArea(q))]; parts.sort((a, b) => { const A = sc(a), Bq = sc(b); return A[0] - Bq[0] || A[1] - Bq[1]; }); }
   const keep = parts[0], rest = parts.slice(1), [kx0, ky0] = polyBbox(keep), holesIn = q => Hs.filter(h => pointInPoly(h[0], q));
+  logLine(); CC.off = [r2(CC.off[0] + kx0), r2(CC.off[1] + ky0)];
   o.board = pieceId(mat, T, keep, holesIn(keep));
   if (o.marks && o.marks.length) o.marks = o.marks.map(m => m.map(([x, y]) => [r2(x - kx0), r2(y - ky0)]));
   if (quick) o.cut = Math.min(o.cut || 30, Math.max(1, info(o.board).L - 1));
@@ -2130,6 +2133,37 @@ function doCut(o, line, quick) {
   say('Gesägt: ' + (got.length ? got.join(', ') + ' ist jetzt in deinem Rucksack' : 'nur Sägespäne') + ` · auf der Werkbank: ${info(o.board).n} (Linksklick = nehmen)`);
   if (menuOpen === 'bench') renderMenu();
   return true;
+}
+function recutPieces(id, lines) {
+  const [mat, T, P0, H0] = pieceGeo(id); let ps = [[P0, H0]];
+  for (const line of lines) { const nx = [];
+    for (const [Q, H] of ps) {
+      if (closedLine(line) && line.every(p => pointInPoly(p, Q)) && !lineHitsPoly(line, Q)) { const hole = polyClean(line); if (hole.length >= 3 && !H.some(h => lineHitsPoly(line, h) || h.some(p => pointInPoly(p, hole)) || hole.some(p => pointInPoly(p, h)))) { nx.push([Q, [...H, hole]], [hole, []]); continue; } }
+      if (H.some(h => lineHitsPoly(line, h))) { nx.push([Q, H]); continue; }
+      const parts = splitPoly(Q, line); if (parts.length < 2) { nx.push([Q, H]); continue; }
+      for (const q of parts) nx.push([q, H.filter(h => pointInPoly(h[0], q))]);
+    } ps = nx; }
+  return ps.filter(([Q]) => Math.abs(polyArea(Q)) >= 3).map(([Q, H]) => pieceId(mat, T, Q, H));
+}
+const recutOk = (id, mat) => !!id && /^(holz|metall|stk):/.test(id) && info(id).mat === mat;
+function recutRun(o) {
+  const rc = o.recipe, st = mstate.recut; if (!rc || !st || st.pick == null) return say('Wähl zuerst ein Holzstück aus.');
+  const sl = inv[st.pick]; if (!sl || !recutOk(sl[0], rc.mat)) { st.pick = null; renderMenu(); return say('Das Stück ist nicht mehr da.'); }
+  const ti = tool(rc.mat === 'holz' ? 'saege' : 'metallsaege'); if (ti == null) return say(`Dafür brauchst du eine ${rc.mat === 'holz' ? 'Säge' : 'Metallsäge'}.`);
+  const id = sl[0], n = Math.max(1, Math.min(st.n || 1, sl[1])); let got = 0; const names = {};
+  for (let k = 0; k < n; k++) { const out = recutPieces(id, rc.lines); if (out.length < 2) break; remove(id, 1); for (const q of out) { give(q, 1); names[info(q).n] = (names[info(q).n] || 0) + 1; } got++; if (inv[ti]) wearTool(ti); }
+  SFX('cut'); event('saw'); mstate.recut = null; renderMenu();
+  if (!got) return say('Die Schnitte gehen bei diesem Stück nicht durch. Nimm ein Stück, das so groß ist wie das erste.');
+  say(`${got}× geschnitten: ${Object.entries(names).map(([k, v]) => v + '× ' + k).join(', ')} sind jetzt in deinem Rucksack.`);
+}
+function recutHTML(o) {
+  const rc = o.recipe; if (!rc || !rc.lines.length) return ''; const st = mstate.recut;
+  let h = `<div class="row"><div class="t"><b>Nochmal schneiden</b><small>Dieselben ${rc.lines.length === 1 ? 'Schnitt' : rc.lines.length + ' Schnitte'} wie bei: ${esc(info(rc.src).n)}</small></div>${st ? '<button class="btn" data-a="recutno">Abbrechen</button>' : '<button class="btn y" data-a="recut">✂ Nochmal schneiden</button>'}</div>`;
+  if (!st) return h;
+  const L = inv.map((s, i) => [s, i]).filter(([s]) => s && recutOk(s[0], rc.mat)).sort((a, b) => (b[0][0] === rc.src) - (a[0][0] === rc.src));
+  h += `<p style="margin:4px 0;color:#cbbfa9">Welches Stück aus deinem Rucksack? ${L.length ? '' : '<span class="no">Du hast gerade kein passendes Stück dabei.</span>'}</p><div class="grid">${L.map(([s, i]) => slotHTML(s).replace('class="slot', `data-rcp="${i}" style="${st.pick === i ? 'outline:3px solid var(--acc)' : ''}" class="slot`)).join('')}</div>`;
+  if (st.pick != null && inv[st.pick]) { const mx = inv[st.pick][1]; st.n = Math.max(1, Math.min(st.n || 1, mx)); h += `<div class="row"><div class="t">${esc(info(inv[st.pick][0]).n)}: wie viele?<small>Du hast ${mx}</small></div><button class="btn" data-a="rcminus">−</button><b style="min-width:34px;text-align:center">${st.n}</b><button class="btn" data-a="rcplus">+</button><button class="btn" data-a="rcall">Alle</button><button class="btn y" data-a="recutgo">✂ Schneiden</button></div>`; }
+  return h;
 }
 function takeFromBench(o) { // Holz von der Werkbank nehmen (und Reste, die drauf oder drunter liegen)
   let n = 0;
@@ -2154,10 +2188,12 @@ function unfastenOne(o, a) {
 function loosenAll(o) {
   if (o.t !== 'plank' || !info(o.id).mat) return false; let ns = 0, nn = 0; const bo = plankBox(o);
   const take = (p, keep) => { if (!(p.nl || []).length) return; const ws = nailWorld(p), fp = info(p.id); p.nl = p.nl.filter((n, i) => { if (keep(ws[i])) return true; if (n[3] === 1 || fp.mat !== 'holz') ns++; else nn++; return false; }); drawNails(p); };
-  take(o, () => false); for (const u of [...(o.jn || [])]) { const p = objs.get(u); if (p && p.t === 'plank' && info(p.id).mat) take(p, w => !boxNear(bo, w, .035)); }
-  if (!ns && !nn) return false; if (ns) give('schraube', ns); if (nn) give('nagel', nn); SFX('nail');
-  for (const u of [...(o.jn || [])]) { const p = objs.get(u); if (p) relinkAfterLoosen(p); } relinkAfterLoosen(o); event('loosen');
-  say(`Losgeschraubt: ${[ns ? ns + ' Schrauben' : '', nn ? nn + ' Nägel' : ''].filter(Boolean).join(' und ')} zurück in den Rucksack. Das Teil ist jetzt lose.`); return true;
+  const partners = (o.jn || []).map(u => objs.get(u)).filter(p => p && p.t === 'plank' && info(p.id).mat);
+  /* Nägel/Schrauben anderer Teile, die in dieses Teil gehen: nur raus, wenn sie nicht noch ein drittes Teil halten */
+  take(o, () => false); for (const p of partners) { const others = (p.jn || []).map(u => objs.get(u)).filter(q => q && q !== o && q.t === 'plank').map(q => plankBox(q)); take(p, w => !boxNear(bo, w, .035) || others.some(b2 => boxNear(b2, w, .035))); }
+  if (!ns && !nn && !partners.length) return false; if (ns) give('schraube', ns); if (nn) give('nagel', nn); SFX('nail');
+  for (const p of partners) { o.jn = (o.jn || []).filter(x => x !== p.uid); p.jn = (p.jn || []).filter(x => x !== o.uid); } event('loosen');
+  say(ns || nn ? `Losgeschraubt: ${[ns ? ns + ' Schrauben' : '', nn ? nn + ' Nägel' : ''].filter(Boolean).join(' und ')} zurück in den Rucksack. Nur dieses Teil ist jetzt lose.` : 'Dieses Teil ist jetzt lose.'); return true;
 }
 function fasten(o, a) {
   const f = info(o.id), holz = f.mat === 'holz'; if (!f.mat) return false; // Steine nagelt man nicht
@@ -2751,7 +2787,7 @@ function updGhost(a) {
 const menuEl = $('#menu'), mbody = $('#mbody'), mtitle = $('#mtitle'), mtabs = $('#mtabs');
 let mstate = { ptab: 'kaufen', cat: 0, pick: null, qty: '1', btab: 'zeichnen', stroke: null, strokeDone: false };
 let menuOpenedAt = -1e9;
-function openMenu(m, o) { if (!menuOpen) menuOpenedAt = performance.now(); menuOpen = m; mobj = o || null; mstate.pick = null; mstate.stroke = null; mstate.strokeDone = false; rebind = null; menuEl.classList.add('on'); btn.hand = btn.brk = false; looks.clear(); joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; if (document.pointerLockElement) document.exitPointerLock(); renderMenu(); if (m === 'bag') event('bag'); if (m === 'phone') event('phone'); }
+function openMenu(m, o) { if (!menuOpen) menuOpenedAt = performance.now(); menuOpen = m; mobj = o || null; if (true || o !== mobj) mstate.recut = null; mstate.pick = null; mstate.stroke = null; mstate.strokeDone = false; rebind = null; menuEl.classList.add('on'); btn.hand = btn.brk = false; looks.clear(); joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; if (document.pointerLockElement) document.exitPointerLock(); renderMenu(); if (m === 'bag') event('bag'); if (m === 'phone') event('phone'); }
 function closeMenu() { menuOpen = null; rebind = null; menuEl.classList.remove('on'); updBar(); if (started) lockMouse(); }
 function toggleMenu(m) { menuOpen === m ? closeMenu() : openMenu(m); }
 // Gerade geöffnet? Dann 1 s lang nicht per Tippen schließen (sonst trifft das Loslassen auf dem Tablet direkt „Schließen“)
@@ -2815,12 +2851,12 @@ function renderMenu() {
       h += `<h3>Baupläne (grün = hast du, rot = fehlt noch)</h3>`;
       for (const r of REC) { const nd = needs(r, where), ok = nd.every(x => x[1]); h += `<div class="row">${slotHTML(['p:' + r.id, 1, null])}<div class="t"><b>${esc(r.n)}</b> · ${eur(r.sell)}<small>${nd.map(([l, g]) => `<span class="${g ? 'ok' : 'no'}">${esc(l)}</span>`).join(' · ')}</small></div><button class="btn y ${ok ? '' : 'off'}" data-craft="${r.id}">Bauen</button></div>`; }
     } else if (!o.board) {
-      h += `<p style="color:#cbbfa9">Leg zuerst Holz oder Metall auf die Werkbank: in die Hand nehmen, auf die Werkbank schauen und ${isTouch ? 'aufs Bild tippen' : 'Linksklick'}.<br>Dann kannst du hier Linien zeichnen und sägen - gerade oder rund.</p>`;
+      h += `<p style="color:#cbbfa9">Leg zuerst Holz oder Metall auf die Werkbank: in die Hand nehmen, auf die Werkbank schauen und ${isTouch ? 'aufs Bild tippen' : 'Linksklick'}.<br>Dann kannst du hier Linien zeichnen und sägen - gerade oder rund.</p>` + recutHTML(o);
     } else if (o.board.startsWith('bt:')) {
       h += asmBenchHTML(o);
     } else {
       const f = info(o.board), [mat, T, Pp] = pieceGeo(o.board), [x0, y0, x1, y1] = polyBbox(Pp), L = x1 - x0, Bw = y1 - y0;
-      h += `<div class="row"><div class="t"><b>${esc(f.n)}</b><small>${fmt(L)} x ${fmt(Bw)} cm, ${T} mm dick</small></div><button class="btn" data-a="take">Brett wegnehmen</button></div>`;
+      h += `<div class="row"><div class="t"><b>${esc(f.n)}</b><small>${fmt(L)} x ${fmt(Bw)} cm, ${T} mm dick</small></div><button class="btn" data-a="take">Brett wegnehmen</button></div>` + recutHTML(o);
       h += benchToolsHTML() + `<canvas class="draw" id="dcv" width="1400" height="660"></canvas>`;
       if (mstate.ed || mstate.tool !== 'frei') h += benchEdHTML();
       else if (mstate.strokeDone && mstate.stroke) {
@@ -3070,7 +3106,7 @@ function updBuy(order) {
   if (CREATIVE) S.money = 1e9; mtitle.textContent = 'Handy · ' + moneyTxt(); $('#money').textContent = moneyTxt();
 }
 mbody.addEventListener('click', e => {
-  const b = e.target.closest('[data-i],[data-a],[data-cat],[data-buy],[data-sell],[data-sellall],[data-opt],[data-cut],[data-craft],[data-ci],[data-bi],[data-qty],[data-ord],[data-mv],[data-mark],[data-stroke],[data-rebind],[data-qdel],[data-qadd],[data-dim],[data-dimtog],[data-asmsel],[data-asmout],[data-asmsaw],[data-vmute],[data-tp]'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-rcp],[data-i],[data-a],[data-cat],[data-buy],[data-sell],[data-sellall],[data-opt],[data-cut],[data-craft],[data-ci],[data-bi],[data-qty],[data-ord],[data-mv],[data-mark],[data-stroke],[data-rebind],[data-qdel],[data-qadd],[data-dim],[data-dimtog],[data-asmsel],[data-asmout],[data-asmsaw],[data-vmute],[data-tp]'); if (!b) return; const d = b.dataset;
   if (d.tp) { tpAsk(d.tp); closeMenu(); return; }
   if (d.vmute) { if (VOICE.mute.has(d.vmute)) VOICE.mute.delete(d.vmute); else VOICE.mute.add(d.vmute); renderMenu(); return; }
   if (d.i != null && menuOpen === 'bag' && bagDrag && bagDrag.skipClick) { bagDrag = null; return; }
@@ -3094,12 +3130,17 @@ mbody.addEventListener('click', e => {
   if (d.opt) { const [k, v] = d.opt.split('|'); if (k === 'snap') S.opt.snap = S.opt.snap === false; else if (k === 'mm') { S.opt.mm = S.opt.mm === false; mmShow(); } else if (k === 'hands') S.opt.hands = !S.opt.hands; else if (k === 'invY') S.opt.invY = !S.opt.invY; else if (k === 'look') S.opt.look = Math.max(.2, Math.min(3, Math.round((S.opt.look + +v) * 10) / 10)); else { S.opt.fov = Math.max(55, Math.min(100, S.opt.fov + +v)); camera.fov = S.opt.fov; camera.updateProjectionMatrix(); } renderMenu(); return; }
   if (d.cut) { const o = mobj, L = info(o.board).L; o.cut = Math.max(5, Math.min(L - 5, o.cut + +d.cut)); if (L <= 10) o.cut = Math.max(1, Math.min(L - 1, o.cut)); drawBoard(o); renderMenu(); return; }
   if (d.craft) { craft(d.craft); updBar(); return; }
+  if (d.rcp != null && mstate.recut) { mstate.recut.pick = +d.rcp; mstate.recut.n = 1; renderMenu(); return; }
   if (d.ci != null) { const o = mobj, i = +d.ci, s = o.items[i]; if (!s) return; const left = addItem(s[0], s[1], s[2]); if (left) s[1] = left; else o.items[i] = null; updBar(); return; }
   if (d.bi != null) { const o = mobj, i = +d.bi, s = inv[i]; if (!s) return; const f = info(s[0]); for (const t of o.items) if (t && t[0] === s[0] && f.stack > 1 && t[1] < f.stack) { const k = Math.min(s[1], f.stack - t[1]); t[1] += k; s[1] -= k; } if (s[1] > 0) { const j = o.items.indexOf(null); if (j < 0) say('Die Kiste ist voll.'); else { o.items[j] = s; inv[i] = null; } } else inv[i] = null; updBar(); return; }
   const a = d.a;
   if (a === 'sort') { const l = inv.slice(HOT).filter(Boolean).sort((x, y) => (info(x[0]).cat + info(x[0]).n).localeCompare(info(y[0]).cat + info(y[0]).n)); for (let i = HOT; i < 40; i++) inv[i] = l[i - HOT] || null; updBar(); }
   if (a === 'dropSel') { const s = inv[mstate.pick]; if (s) { camera.getWorldDirection(fwd); drop(s[0], s[1], s[2], camera.position.clone().addScaledVector(fwd, .6), fwd.clone().multiplyScalar(3)); inv[mstate.pick] = null; mstate.pick = null; updBar(); } }
   if (a === 'take') { give(mobj.board); mobj.board = null; mobj.marks = []; mstate.stroke = null; mstate.ed = null; drawBoard(mobj); renderMenu(); }
+  if (a === 'recut') { mstate.recut = { pick: null, n: 1 }; const rc = mobj.recipe; const i = inv.findIndex(s => s && rc && s[0] === rc.src); if (i >= 0) mstate.recut.pick = i; renderMenu(); return; }
+  if (a === 'recutno') { mstate.recut = null; renderMenu(); return; }
+  if (a === 'rcplus' || a === 'rcminus' || a === 'rcall') { const st = mstate.recut; if (st && st.pick != null && inv[st.pick]) st.n = a === 'rcall' ? inv[st.pick][1] : Math.max(1, Math.min(inv[st.pick][1], (st.n || 1) + (a === 'rcplus' ? 1 : -1))); renderMenu(); return; }
+  if (a === 'recutgo') return recutRun(mobj);
   if (a === 'popmark') { mobj.marks.pop(); drawBoard(mobj); renderMenu(); }
   if (a === 'clrmark') { mobj.marks = []; drawBoard(mobj); renderMenu(); }
   if (a === 'tlc' && mobj) { mobj.col = b.dataset.c; tlSig = ''; renderMenu(); return; }
