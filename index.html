@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Die Werkstatt</title>
+<title>Easy Build</title>
 <meta name="claude:search" content="Ein 3D-Bauspiel in der Ich-Perspektive für Computer und Handy: Man läuft durch eine endlose Werkhalle, zeichnet an der Werkbank gerade oder runde Linien aufs Holz und sägt sie aus, baut Bretter mit Pfeilen und Drehringen wie in einem CAD-Programm aneinander, nagelt sie fest, malt und schreibt auf Papier, klebt Teile mit drei Kleber-Sorten zusammen, nimmt fertige Bauteile am Stück mit und zerlegt sie an der Werkbank wieder, verlegt Kabel und versteckt sie in Kabelkanälen an Wand und Decke, kauft Steine, Fliesen, Dachziegel, Türen, Fenster, Zäune und Deko-Möbel und verkauft, was man gebaut hat. Im Handy-Shop stellt man per Rechtsklick auf Holz oder Metall die Maße selbst ein, kann suchen oder ein Bild malen und bekommt ähnliche Sachen angezeigt; alle Tasten, eigene Kurztasten und die Kamera-Empfindlichkeit sind einstellbar. Gesteuert mit Tastatur und Maus oder mit Joystick und Touch-Knöpfen. Ähnlich wie ein Werkstatt-Simulator oder ein Block-Bauspiel.">
 <style>
 :root{--wood:#c98a4b;--ink:#fffaf1;--dark:#211c17;--panel:#2c2620;--acc:#ffc21a;--good:#7fd99c;--bad:#ff7a6b}
@@ -131,13 +131,13 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
 </head>
 <body>
 <div id="start">
-  <h1>Die Werkstatt</h1>
+  <h1>Easy Build</h1>
   <p>Sägen, bauen, Kabel verlegen und verkaufen. Am PC: W A S D + Maus. Am Handy: Joystick links, rechts wischen.</p>
   <p id="turn">Tipp: Dreh dein Handy quer, dann ist mehr Platz.</p>
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.27.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.27.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">

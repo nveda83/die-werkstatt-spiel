@@ -1,4 +1,4 @@
-# Die Werkstatt
+# Easy Build (früher „Die Werkstatt“)
 
 Bauspiel im Browser: sägen, bauen, Kabel verlegen und verkaufen.
 
