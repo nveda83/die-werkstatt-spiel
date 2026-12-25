@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.32.1</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.33.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -166,6 +166,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   </div>
   <div id="keys"></div>
   <div id="topr">
+    <button class="pill b" data-k="undo">↶ Zurück</button>
     <button class="pill b" data-k="rot">Drehen</button>
     <button class="pill b" data-k="throw">Werfen</button>
     <button class="pill b" data-k="bag">Rucksack</button>
@@ -1073,7 +1074,7 @@ const moneyTxt = () => CREATIVE ? '∞ €' : eur(S.money);
 // ================================================================== Tasten (änderbar)
 const ACTIONS = [
   ['vor', 'Vorwärts', 'w', 'Laufen'], ['zurueck', 'Rückwärts', 's', 'Laufen'], ['links', 'Links', 'a', 'Laufen'], ['rechts', 'Rechts', 'd', 'Laufen'], ['jump', 'Springen', ' ', 'Laufen'], ['run', 'Rennen', 'shift', 'Laufen'],
-  ['hand', 'Hinstellen / Sägen / Nageln (halten)', 'mouse0', 'Arbeiten'], ['brk', 'Abbauen (halten)', 'mouse2', 'Arbeiten'], ['use', 'Benutzen / Werkbank-Menü', 'f', 'Arbeiten'], ['rot', 'Drehen (halten + Maus = kippen)', 'r', 'Arbeiten'], ['throw', 'Werfen', 'q', 'Arbeiten'], ['ok', 'Festnageln beim Ausrichten', 'enter', 'Arbeiten'], ['fine', 'Feine Schritte (mit Mausrad an der Werkbank)', 'control', 'Arbeiten'],
+  ['hand', 'Hinstellen / Sägen / Nageln (halten)', 'mouse0', 'Arbeiten'], ['brk', 'Abbauen (halten)', 'mouse2', 'Arbeiten'], ['use', 'Benutzen / Werkbank-Menü', 'f', 'Arbeiten'], ['rot', 'Drehen (halten + Maus = kippen)', 'r', 'Arbeiten'], ['throw', 'Werfen', 'q', 'Arbeiten'], ['ok', 'Festnageln beim Ausrichten', 'enter', 'Arbeiten'], ['undo', 'Zurück (letzten Schritt rückgängig)', 'z', 'Arbeiten'], ['fine', 'Feine Schritte (mit Mausrad an der Werkbank)', 'control', 'Arbeiten'],
   ['next', 'Nächstes Feld', 'wheeldown', 'Leiste'], ['prev', 'Voriges Feld', 'wheelup', 'Leiste'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['slot' + i, 'Feld ' + i, String(i), 'Leiste']), ['handslot', 'Leere Hand (nochmal = zurück)', 'tab', 'Leiste'],
   ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'escape', 'Menüs'], ['karte', 'Karte und Wegpunkte', 'n', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
 S.opt.keys = Object.assign(Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), S.opt.keys || {});
@@ -1996,7 +1997,22 @@ function tutSnap() { const o = {}, i = {}; for (const x of objs.values()) o[x.id
 function tutGo(n) { S.tut = Math.max(0, Math.min(TUT.length, n)); TF.clear(); tutBase = null; if (S.tut >= TUT.length) say('Tutorial geschafft! Jetzt bau, was du willst.'); updTut(); }
 function tutPoll() { if (!started || S.tutOff || S.tut >= TUT.length || GUEST) return; if (S.opt.snap === false) TF.add('snapoff'); if (S.opt.mm === false) TF.add('mmoff'); const st = TUT[S.tut]; if (!st[2]) return; const d = tutSnap(); if (!tutBase) { tutBase = d; } let ok = false; try { ok = st[2](d, tutBase); } catch (e) { } if (ok) { SFX && SFX('wp'); tutGo(S.tut + 1); } }
 setInterval(tutPoll, 400);
-function event(k) { const sn = { place: 'place', saw: 'cut', cable: 'cable', switch: 'switch', jump: 'jump', buy: 'coin' }[k]; if (sn && typeof SFX === 'function') SFX(sn); TF.add(k); if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) tutGo(S.tut + 1); }
+// ================================================================== Zurück (Z): letzten Bauschritt rückgängig
+const UNDO = { list: [], cur: null, pend: false, t: 0 };
+const undoSnap = () => JSON.stringify({ o: [...objs.values()], c: S.cables, d: S.ducts, i: inv, m: S.money, a: S.asm }, (k, v) => k[0] === '_' ? undefined : v);
+const UNDO_EV = new Set(['place', 'saw', 'unscrew', 'loosen', 'jig', 'glue', 'dismantle', 'chestput', 'cable', 'move', 'nail', 'bench', 'holdwood', 'pickup', 'recharge']);
+function undoMark() { if (GUEST || !UNDO.cur || UNDO.pend) return; UNDO.list.push(UNDO.cur); if (UNDO.list.length > 30) UNDO.list.shift(); UNDO.pend = true; setTimeout(() => { UNDO.cur = undoSnap(); UNDO.pend = false; }, 0); }
+function undoTick(dt) { UNDO.t -= dt; if (UNDO.t > 0 || UNDO.pend || GUEST) return; UNDO.t = 2; UNDO.cur = undoSnap(); } /* Änderungen ohne eigenen Schritt kommen in den Stand mit rein */
+function undoDo() {
+  if (GUEST) return say('Zurück geht nur in deiner eigenen Welt.');
+  if (menuOpen || giz) return; { const now = undoSnap(); while (UNDO.list.length && UNDO.list[UNDO.list.length - 1] === now) UNDO.list.pop(); } if (!UNDO.list.length) return say('Nichts mehr zum Zurücknehmen.');
+  const D = JSON.parse(UNDO.list.pop()); snapClear(); jigReset(); if (seatU) standUp();
+  for (const o of [...objs.values()]) removeObj(o);
+  S.cables = D.c; S.ducts = D.d || S.ducts; S.asm = D.a || S.asm; for (let i = 0; i < inv.length; i++) inv[i] = D.i[i] || null; if (!CREATIVE) S.money = D.m;
+  for (const o of D.o) spawnObj(o); redrawCables(); updBar(); UNDO.cur = undoSnap(); UNDO.t = 2; SFX('place'); TF.add('undo');
+  say(`Letzter Schritt zurückgenommen. (${UNDO.list.length} weitere möglich)`);
+}
+function event(k) { if (UNDO_EV.has(k)) undoMark(); const sn = { place: 'place', saw: 'cut', cable: 'cable', switch: 'switch', jump: 'jump', buy: 'coin' }[k]; if (sn && typeof SFX === 'function') SFX(sn); TF.add(k); if (S.tutOff || S.tut >= TUT.length) return; if (TUT[S.tut][0] === k) tutGo(S.tut + 1); }
 function updKeys() { const K = a => keyName(key(a)); $('#keys').style.visibility = S.opt.hideKeys ? 'hidden' : ''; $('#keys').innerHTML = `${K('vor')} ${K('links')} ${K('zurueck')} ${K('rechts')} laufen · ${K('run')} halten oder ${K('vor')} zweimal = rennen · ${K('jump')} springen<br>${K('use')} benutzen · ${K('bag')} Rucksack · ${K('phone')} Handy · ${K('throw')} werfen · ${K('tut')} Tutorial<br>${K('hand')} hinstellen / halten = sägen · ${K('brk')} halten abbauen · ${K('rot')} halten + Maus = drehen` + (S.opt.quick.length ? '<br>Kurztasten: ' + S.opt.quick.map(([k, id]) => keyName(k) + ' ' + esc(quickName(id).replace(' (der beste, den du hast)', ''))).join(' · ') : '') + ` · ${K('keyhelp')} ausblenden`; }
 function updTut() { const el = $('#tut'); if (!(!S.tutOff && S.tut < TUT.length)) { el.innerHTML = ''; el.style.display = 'none'; return; } el.style.display = ''; el.innerHTML = `<div>Aufgabe ${S.tut + 1}/${TUT.length}: ${esc((isTouch ? TUT_T : TUT_D)[S.tut])}</div><div class="tutb"><button data-tut="back" ${S.tut ? '' : 'disabled'}>◀ Zurück</button><button data-tut="skip">${S.tut === TUT.length - 1 ? 'Fertig ✓' : 'Überspringen ▶'}</button><button data-tut="hide" title="Tutorial ausblenden">✕</button></div>${S.tut === 0 ? '<div class="tutb"><button data-tut="all">⏭ Ganzes Tutorial überspringen</button></div>' : ''}`; }
 
@@ -2222,7 +2238,7 @@ function loosenAll(o) {
   for (const p of partners) { o.jn = (o.jn || []).filter(x => x !== p.uid); p.jn = (p.jn || []).filter(x => x !== o.uid); } event('loosen');
   say(ns || nn ? `Losgeschraubt: ${[ns ? ns + ' Schrauben' : '', nn ? nn + ' Nägel' : ''].filter(Boolean).join(' und ')} zurück in den Rucksack. Nur dieses Teil ist jetzt lose.` : 'Dieses Teil ist jetzt lose.'); return true;
 }
-function fasten(o, a) {
+function fasten(o, a) { undoMark();
   const f = info(o.id), holz = f.mat === 'holz'; if (!f.mat) return false; // Steine nagelt man nicht
   const ht = info(inv[S.sel][0]).tool; if (ht === 'schrauber' && unfastenOne(o, a)) return true;
   const [tcat, fix] = holz && ht !== 'schrauber' ? ['hammer', 'nagel'] : ['schrauber', 'schraube'];
@@ -2758,6 +2774,7 @@ function act(k, down) {
   if (k === 'sprint') { touchRun = !touchRun; $('#bRun').classList.toggle('lit', touchRun); }
   if (k === 'rot') { rotTap(); event('rot'); }
   if (k === 'throw') throwOne();
+  if (k === 'undo') undoDo();
   if (k === 'bag') toggleMenu('bag');
   if (k === 'phone') toggleMenu('phone');
   if (k === 'gmenu') toggleMenu('game');
@@ -3366,7 +3383,7 @@ function voiceHTML() {
   return h;
 }
 // --- Knöpfe anpassen: verschieben, Größe, Farben (Tablet alles, PC Leiste + Farben). Gespeichert im Browser, für alle Welten.
-const LAY_EL = [['bar', 'Leiste', 0], ['mm', 'Minimap', 0], ['money', 'Geld', 0], ['tut', 'Aufgabe', 0], ['keys', 'Tastenhilfe', 2], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
+const LAY_EL = [['bar', 'Leiste', 0], ['mm', 'Minimap', 0], ['money', 'Geld', 0], ['tut', 'Aufgabe', 0], ['keys', 'Tastenhilfe', 2], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:undo', 'Zurück', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
 let LAY = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_lay') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } })();
 LAY.t = LAY.t || {}; LAY.d = LAY.d || {};
 const laySave = () => { try { localStorage.setItem('werkstatt_lay', JSON.stringify(LAY)); } catch (_) { } };
@@ -3738,7 +3755,7 @@ function keyDown(k) {
   if (menuOpen) return;
   for (const c of CMD) if (c.k === k && !['bag', 'phone', 'gmenu', 'karte'].includes(c.a)) cmdRun(c, true);
   if (is('hand')) act('hand', true); if (is('brk')) act('brk', true);
-  if (is('use')) act('use', true); if (is('throw')) act('throw', true);
+  if (is('use')) act('use', true); if (is('throw')) act('throw', true); if (is('undo')) act('undo', true);
   if (is('rot')) { if (document.pointerLockElement === canvas && startTurn()) { } else rotTap(); }
   if (is('tut')) { S.tutOff = !S.tutOff; updTut(); }
   if (is('keyhelp')) { S.opt.hideKeys = !S.opt.hideKeys; updKeys(); }
@@ -4133,7 +4150,7 @@ function frame(now) {
   mechanisms(dt); physics(dt);
   const a = menuOpen ? null : aim(); lastAim = a;
   if (giz) { work = 0; sawing = digging = false; } else workTick(dt, a, btn.hand, btn.brk);
-  toolTick(a);
+  toolTick(a); undoTick(dt);
   updHint(a); updGhost(a); updateHeld(); gizTick(); glueTick(); paintTick(); if (ductDrag) { if (!btn.hand || !held() || held()[0] !== 'kabelkanal') ductEnd(); else ductTick(); }
   document.body.classList.toggle('gizon', !!giz);
   const pz = !isTouch && !menuOpen && !giz && document.pointerLockElement !== canvas; if (pz !== pauseShown) { pauseEl.style.display = pz ? 'block' : 'none'; pauseShown = pz; }
