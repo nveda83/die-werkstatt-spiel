@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.32.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.32.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -2348,41 +2348,57 @@ function measureClick(a) {
   MEAS.b = p; measureDraw(p); const d = MEAS.a.distanceTo(p), dy = Math.abs(p.y - MEAS.a.y), dh = Math.hypot(p.x - MEAS.a.x, p.z - MEAS.a.z); TF.add('measured');
   say(`Abstand: ${cmTxt(d)}` + (dy > .005 && dh > .005 ? ` (waagerecht ${cmTxt(dh)}, Höhe ${cmTxt(dy)})` : '') + '. Nochmal klicken = neu messen.');
 }
-function jigReset() { JIG.uid = null; JIG.pts = []; clearG(JIG.g); }
-function jigDraw() { clearG(JIG.g); const o = objs.get(JIG.uid); if (!o || !ents.has(o.uid)) return; const e = ents.get(o.uid), sz = plankSize(o.id); e.updateMatrixWorld(true);
-  const W = JIG.pts.map(([x, z]) => new THREE.Vector3(x, JIG.side * (sz[1] / 2 + .001), z).applyMatrix4(e.matrixWorld)); W.forEach(p => dotAt(JIG.g, p, JIG_M, .008)); if (W.length > 1) lineIn(JIG.g, W.length > 2 ? [...W, W[0]] : W, '#e8452c'); }
+function jigReset() { JIG.uid = null; JIG.pts = []; JIG.n = null; JIG.c = null; clearG(JIG.g); }
+function jigDraw() { clearG(JIG.g); const W = JIG.pts.map(p => p.clone().addScaledVector(JIG.n, .001)); W.forEach(p => dotAt(JIG.g, p, JIG_M, .008)); if (W.length > 1) lineIn(JIG.g, W.length > 2 ? [...W, W[0]] : W, '#e8452c'); }
+const jigWood = o => o.t === 'plank' && ents.has(o.uid) && /^(holz|stk):/.test(o.id) && (o.id.startsWith('stk:') ? (SHAPES[o.id.slice(4)] || {}).m : info(o.id).mat) === 'holz';
+/* Welche Seite eines Bretts liegt in der markierten Ebene? 1 = oben, -1 = unten, 0 = keine */
+function jigSide(o) { const e = ents.get(o.uid), up = new THREE.Vector3(0, 1, 0).applyQuaternion(e.quaternion), d = up.dot(JIG.n); if (Math.abs(d) < .98) return 0;
+  const side = Math.sign(d), off = JIG.c.clone().sub(e.position).dot(JIG.n); return Math.abs(off - plankSize(o.id)[1] / 2) < .004 ? side : 0; }
 function jigClick(a) {
-  if (!a || a.t[0] !== 'obj' || a.t[1].t !== 'plank' || !a.hit) return say('Zeig mit der Lochsäge auf ein Holzbrett.');
-  const o = a.t[1], f = info(o.id), mat = o.id.startsWith('stk:') ? (SHAPES[o.id.slice(4)] || {}).m : f.mat; if (mat !== 'holz' || !/^(holz|stk):/.test(o.id)) return say('Die Lochsäge sägt nur in Holzbretter.');
-  const e = ents.get(o.uid); e.updateMatrixWorld(true); const ln = hitNormal(a.hit).applyQuaternion(e.quaternion.clone().invert());
-  if (Math.abs(ln.y) < .7) return say('Markier die Punkte auf der großen Fläche vom Brett, nicht an der Kante.');
-  const side = Math.sign(ln.y), lp = e.worldToLocal(a.hit.point.clone());
-  if (JIG.uid !== o.uid || JIG.side !== side) { jigReset(); JIG.uid = o.uid; JIG.side = side; }
-  JIG.pts.push([lp.x, lp.z]); jigDraw(); SFX('place'); event('jigmark');
-  const n = JIG.pts.length; say(n < 3 ? `Punkt ${n} markiert. Mindestens 3 Punkte, dann ${isTouch ? 'Benutzen' : 'Enter'}.` : `Punkt ${n} markiert. ${isTouch ? 'Benutzen' : 'Enter'} = fertig, dann sagst du, wie tief.`);
+  if (!a || a.t[0] !== 'obj' || !a.hit) return say('Zeig mit der Lochsäge auf ein Holzbrett.');
+  const o = a.t[1]; if (!jigWood(o)) return say('Die Lochsäge sägt nur in Holzbretter.');
+  const e = ents.get(o.uid); e.updateMatrixWorld(true); const nw = hitNormal(a.hit), up = new THREE.Vector3(0, 1, 0).applyQuaternion(e.quaternion);
+  if (Math.abs(nw.dot(up)) < .7) return say('Markier die Punkte auf der großen Fläche vom Brett, nicht an der Kante.');
+  const n = up.multiplyScalar(Math.sign(nw.dot(up))), c = e.position.clone().addScaledVector(n, plankSize(o.id)[1] / 2);
+  const same = JIG.pts.length && JIG.n.dot(n) > .98 && Math.abs(c.clone().sub(JIG.c).dot(JIG.n)) < .004; /* gleiche Fläche, auch ein anderes Brett daneben */
+  if (!same) { jigReset(); JIG.uid = o.uid; JIG.n = n; JIG.c = c; }
+  const hp = a.hit.point.clone(); hp.addScaledVector(JIG.n, -hp.clone().sub(JIG.c).dot(JIG.n)); JIG.pts.push(hp); jigDraw(); SFX('place'); event('jigmark');
+  const k = JIG.pts.length; say(k < 3 ? `Punkt ${k} markiert. Mindestens 3 Punkte (auch über mehrere Bretter nebeneinander), dann ${isTouch ? 'Benutzen' : 'Enter'}.` : `Punkt ${k} markiert. ${isTouch ? 'Benutzen' : 'Enter'} = fertig, dann sagst du, wie tief.`);
 }
 function jigDone() { const o = objs.get(JIG.uid); if (!o) { jigReset(); return; } if (JIG.pts.length < 3) return say('Markier mindestens 3 Punkte.'); mstate.jigD = null; openMenu('jig', o); }
-function jigCut(o, dmm) {
-  const [mat, T, P, H] = pieceGeo(o.id), sz = plankSize(o.id), [x0, y0, x1, y1] = polyBbox(P), w = x1 - x0, hh = y1 - y0;
-  const Q = JIG.pts.map(([x, z]) => [(x / sz[0] + .5) * w + x0, (z / sz[2] + .5) * hh + y0]);
-  if (!Q.every(p => pointInPoly(p, P)) || Q.some(p => H.some(q => pointInPoly(p, q)))) return say('Alle Punkte müssen auf dem Holz liegen, nicht über den Rand oder in einem Loch.');
-  if (Math.abs(polyArea(Q)) < .5) return say('Das Loch wäre zu klein.');
-  dmm = Math.max(1, Math.min(T, Math.round(dmm)));
-  const nid = pieceId(mat, T, P, [...H, Q]); if (!nid.startsWith('stk:')) return say('Da geht kein Loch.');
-  const e = ents.get(o.uid); e.remove(e.userData.geo); o.id = nid; const m = buildModel(info(nid).parts); m.scale.set(...plankSize(nid)); e.add(m); zOrder(m); e.userData.geo = m; HULLS.delete(o.uid); plankBox(o);
-  if (dmm < T) { /* nicht ganz durch: unten bleibt ein Boden stehen */
-    const fid = pieceId(mat, T - dmm, Q, []), [a0, b0, a1, b1] = polyBbox(Q), fs = plankSize(fid);
-    const lp = new THREE.Vector3(((a0 + a1) / 2 - x0) / w * sz[0] - sz[0] / 2, -JIG.side * (sz[1] / 2 - fs[1] / 2), ((b0 + b1) / 2 - y0) / hh * sz[2] - sz[2] / 2); e.updateMatrixWorld(true);
+function clipRect(Q, x0, y0, x1, y1) { /* Vieleck an einem Rechteck abschneiden (Sutherland-Hodgman) */
+  const cl = (P, inside, cut) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], ia = inside(a), ib = inside(b); if (ia) out.push(a); if (ia !== ib) out.push(cut(a, b)); } return out; };
+  const lx = (v, k) => (a, b) => { const t = (v - a[k]) / (b[k] - a[k]); return k ? [a[0] + (b[0] - a[0]) * t, v] : [v, a[1] + (b[1] - a[1]) * t]; };
+  Q = cl(Q, p => p[0] >= x0, lx(x0, 0)); if (Q.length) Q = cl(Q, p => p[0] <= x1, lx(x1, 0)); if (Q.length) Q = cl(Q, p => p[1] >= y0, lx(y0, 1)); if (Q.length) Q = cl(Q, p => p[1] <= y1, lx(y1, 1)); return Q; }
+function jigCutOne(o, side, dmm) {
+  const [mat, T, P, H] = pieceGeo(o.id), sz = plankSize(o.id), [x0, y0, x1, y1] = polyBbox(P), w = x1 - x0, hh = y1 - y0, e = ents.get(o.uid); e.updateMatrixWorld(true);
+  const L = JIG.pts.map(p => { const l = e.worldToLocal(p.clone()); return [(l.x / sz[0] + .5) * w + x0, (l.z / sz[2] + .5) * hh + y0]; });
+  const E = .02, Q = clipRect(L, x0 + E, y0 + E, x1 - E, y1 - E); /* am Brettrand bleibt nichts Sichtbares stehen */
+  if (Q.length < 3 || Math.abs(polyArea(Q)) < .5) return 0;
+  if (!Q.every(p => pointInPoly(p, P)) || Q.some(p => H.some(q => pointInPoly(p, q)))) return -1;
+  const d = Math.max(1, Math.min(T, Math.round(dmm))), nid = pieceId(mat, T, P, [...H, Q]); if (!nid.startsWith('stk:')) return -1;
+  e.remove(e.userData.geo); o.id = nid; const m = buildModel(info(nid).parts); m.scale.set(...plankSize(nid)); e.add(m); zOrder(m); e.userData.geo = m; HULLS.delete(o.uid); plankBox(o);
+  if (d < T) { /* nicht ganz durch: unten bleibt ein Boden stehen */
+    const fid = pieceId(mat, T - d, Q, []), [a0, b0, a1, b1] = polyBbox(Q), fs = plankSize(fid);
+    const lp = new THREE.Vector3(((a0 + a1) / 2 - x0) / w * sz[0] - sz[0] / 2, -side * (sz[1] / 2 - fs[1] / 2), ((b0 + b1) / 2 - y0) / hh * sz[2] - sz[2] / 2); e.updateMatrixWorld(true);
     const fo = { uid: newUid(), t: 'plank', id: fid, p: lp.applyMatrix4(e.matrixWorld).toArray(), q: o.q.slice(), nl: [] }; spawnPlank(fo); link(o, fo);
   }
-  const d = dmm >= T; jigReset(); SFX('saw'); event('jig'); TF.add('jigcut'); closeMenu();
-  say(d ? 'Loch ausgesägt - ganz durch.' : `${(dmm / 10).toFixed(1).replace('.', ',')} cm tief ins Holz gesägt.`);
+  return d >= T ? 2 : 1;
+}
+function jigCut(o0, dmm) {
+  const bx = new THREE.Box3().setFromPoints(JIG.pts).expandByScalar(.05); let done = 0, bad = 0, thru = 0;
+  for (const o of plankObjs().filter(jigWood)) { if (!o._box || !bx.intersectsBox(new THREE.Box3(new THREE.Vector3(o._box[0], o._box[1], o._box[2]), new THREE.Vector3(o._box[3], o._box[4], o._box[5])))) continue;
+    const side = jigSide(o); if (!side) continue; const r = jigCutOne(o, side, dmm); if (r > 0) { done++; if (r === 2) thru++; } else if (r < 0) bad++; }
+  jigReset(); closeMenu();
+  if (!done) return say(bad ? 'Da geht kein Loch: Die Stelle liegt in einem Loch oder über einer runden Kante.' : 'Die Punkte liegen auf keinem Brett.');
+  SFX('saw'); event('jig'); TF.add('jigcut');
+  say((thru === done ? 'Loch ausgesägt - ganz durch' : `${(dmm / 10).toFixed(1).replace('.', ',')} cm tief ins Holz gesägt`) + (done > 1 ? ` (${done} Bretter)` : '') + '.');
 }
 function toolTick(a) {
   const h = held();
   if (MEAS.a && !MEAS.b) { if (!h || !info(h[0]).measure) { MEAS.a = null; clearG(MEAS.g); } else if (a && a.hit) measureDraw(a.hit.point); }
   else if (MEAS.b && (!h || !info(h[0]).measure)) { MEAS.a = MEAS.b = null; clearG(MEAS.g); }
-  if (JIG.uid && (!h || !info(h[0]).jig || !objs.has(JIG.uid))) jigReset();
+  if (JIG.uid && (!h || !info(h[0]).jig)) jigReset();
 }
 function putInChest(o, h) { const f = info(o.id); if (!o.items) o.items = Array(f.store || 20).fill(null); const fi = info(h[0]); let n = h[1];
   for (const t of o.items) if (n && t && t[0] === h[0] && fi.stack > 1 && t[1] < fi.stack && t[2] == h[2]) { const k = Math.min(n, fi.stack - t[1]); t[1] += k; n -= k; }
