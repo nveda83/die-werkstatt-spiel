@@ -51,6 +51,7 @@ body.desk #pad,body.desk #joy,body.desk #topr{display:none}
 #layed{position:fixed;inset:0;z-index:30;background:#0002;touch-action:none;pointer-events:auto}#layed *{pointer-events:auto}.layon{outline:2px dashed #ffc21acc!important;outline-offset:2px}.laysel{outline:3px solid #ffc21a!important}#laypan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:80vh;overflow:auto;background:#211c17f2;border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px}#laypan .hd{font-weight:800;cursor:move;padding:4px 0;user-select:none}#laypan .row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:3px 8px;min-height:0}#laypan .btn{padding:5px 10px;min-height:0;height:auto;font-size:13px}#laypan.fade{opacity:.25}body.laymode #pause{display:none!important}#laypan .row>span{flex:1}#laypan input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}#laypan input[type=range]{flex:1.4}#laypan .btn{margin:3px 2px}#laypan small{color:#cbbfa9}
 #mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:132px;height:132px;border-radius:12px;overflow:hidden;border:2px solid #fffa;background:#c6bda8;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px #0008}body.desk #mm{top:calc(84px + env(safe-area-inset-top))}#mmw,#mapholder>#mmw{position:relative;width:100%;height:100%}#mmw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#c6bda8}#mapside{max-height:34vh;overflow:auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
+.cmdb{position:absolute;left:calc(170px + env(safe-area-inset-left));width:60px;height:60px;font-size:11px;pointer-events:auto}body.desk .cmdb{display:none}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
 #keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
 body.desk #keys{display:block}
@@ -136,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.22.1</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.23.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -171,6 +172,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   </div>
   <div id="bar" class="b"></div>
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
+  <div id="cmdbtns"></div>
   <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
   <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
   <div id="layed" style="display:none"><div id="laypan"></div></div>
@@ -203,7 +205,7 @@ function planks() { const o = [P('cube', [0, 0, 0], [.97, .97, .97], '#4a3018')]
 function bricks() { const o = [P('cube', [0, 0, 0], [.97, .97, .97], '#b7ad9b')]; for (let k = 0; k < 4; k++) { const y = -.375 + k * .25; const xs = k % 2 ? [-.375, 0, .375] : [-.25, .25], ws = k % 2 ? [.22, .47, .22] : [.47, .47]; xs.forEach((x, i) => { const w = ws[i], col = shade('#b5523b', U(.82, 1.12)); o.push(P('cube', [x, y, 0], [w, .235, 1], col)); o.push(P('cube', [x + U(-.1, .1) * w, y + .03, .501], [w * .5, .03, .004], shade(col, 1.12))); }); } return o; }
 function concrete() { const o = [P('cube', [0, 0, 0], [1, 1, 1], '#9b9a94'), P('cube', [0, .499, 0], [.96, .004, .96], '#a6a59f')]; for (const z of [-.501, .501]) { o.push(P('cube', [0, 0, z], [1, .012, .004], '#7d7c77')); for (const x of [-.3, .3]) for (const y of [-.25, .25]) o.push(P('cyl', [x, y, z], [.06, .01, .06], '#4a4a46', { rot: [90, 0, 0] })); for (let i = 0; i < 4; i++) o.push(P('cube', [U(-.3, .3), U(-.4, .4), z], [.05, .03, .004], '#8a8984')); } return o; }
 function metal() { const o = [P('cube', [0, 0, 0], [1, 1, 1], '#8f989d')]; for (const z of [-.505, .505]) { for (const [x, y, sx, sy] of [[0, .44, 1, .12], [0, -.44, 1, .12], [.44, 0, .12, 1], [-.44, 0, .12, 1]]) o.push(P('cube', [x, y, z], [sx, sy, .01], '#b4bdc2')); for (const x of [-.44, -.15, .15, .44]) for (const y of [-.44, .44]) o.push(P('cyl', [x, y, z + (z > 0 ? .006 : -.006)], [.045, .01, .045], '#d6dde0', { rot: [90, 0, 0] })); o.push(P('cube', [0, 0, z], [.6, .6, .004], '#9ea7ac')); } for (const x of [-.505, .505]) o.push(P('cube', [x, 0, 0], [.01, .88, .88], '#a3acb1')); return o; }
-function glassb() { const o = []; for (const x of [-.25, .25]) for (const y of [-.25, .25]) o.push(P('cube', [x, y, 0], [.44, .44, .94], '#cdeefa', { a: .4 })); const m = '#a9a7a0'; o.push(P('cube', [0, 0, 0], [.06, 1, 1], m), P('cube', [0, 0, 0], [1, .06, 1], m)); for (const z of [-.49, .49]) { for (const x of [-.485, .485]) o.push(P('cube', [x, 0, z], [.03, 1, .02], m)); for (const y of [-.485, .485]) o.push(P('cube', [0, y, z], [1, .03, .02], m)); } return o; }
+function glassb() { const o = [P('cube', [0, 0, 0], [.94, .94, .94], '#cdeefa', { a: .4 })]; const m = '#a9a7a0'; for (const z of [-.49, .49]) { for (const x of [-.485, .485]) o.push(P('cube', [x, 0, z], [.03, 1, .02], m)); for (const y of [-.485, .485]) o.push(P('cube', [0, y, z], [1, .03, .02], m)); } return o; }
 function pane() { const al = '#c6ccd0'; return [P('cube', [0, 0, 0], [.92, .92, .025], '#bfe6f5', { a: .22 }), P('cube', [0, .475, 0], [1, .05, .07], al), P('cube', [0, -.475, 0], [1, .05, .07], al), P('cube', [.475, 0, 0], [.05, .9, .07], al), P('cube', [-.475, 0, 0], [.05, .9, .07], al), P('cube', [-.12, .1, .014], [.05, .7, .002], '#ffffff', { a: .35, rot: [0, 0, -35] }), P('cube', [.02, .05, .014], [.02, .55, .002], '#ffffff', { a: .3, rot: [0, 0, -35] })]; }
 function plywood() { const o = [P('cube', [0, 0, 0], [1, 1, .1], '#d8b27a')]; [-.04, -.02, 0, .02, .04].forEach((z, k) => { const c = k % 2 ? '#c49a5e' : '#e3c08a'; o.push(P('cube', [0, .501, z], [1, .004, .016], c), P('cube', [0, -.501, z], [1, .004, .016], c), P('cube', [.501, 0, z], [.004, 1, .016], c), P('cube', [-.501, 0, z], [.004, 1, .016], c)); }); for (const z of [-.051, .051]) for (const y of [-.35, -.12, .1, .3]) o.push(P('cube', [U(-.2, .2), y, z], [U(.3, .7), .01, .002], '#c49a5e')); return o; }
 function stairs() { const d = '#9c6a38', n = '#7a4f27'; return [P('cube', [0, -.25, 0], [1, .5, 1], WOOD), P('cube', [0, .25, -.25], [1, .5, .5], WOOD), P('cube', [0, -.02, .03], [1, .05, .97], d), P('cube', [0, .48, -.22], [1, .05, .57], d), P('cube', [0, -.02, .49], [1, .05, .04], n), P('cube', [0, .48, .01], [1, .05, .04], n), P('cube', [.49, -.25, 0], [.03, .5, 1], n), P('cube', [-.49, -.25, 0], [.03, .5, 1], n)]; }
@@ -1202,7 +1204,7 @@ function placePlank(a, h) {
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
   remove(h[0], 1); event('place');
   const gm = S.opt.gizmo;
-  if (gm === 'immer' || (gm === 'anbauen' && tg)) return gizStart(o, !!tg, n);
+  if (f.mat === 'holz' && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz
   finishPlank(o, !!tg, n);
 }
 function finishPlank(o, tg, n) {
@@ -1797,7 +1799,6 @@ function canPlace(o) {
   const [w, h, d] = footOf(o); const mn = [o.c[0] * CELL, o.c[1] * CELL, o.c[2] * CELL], mx = [(o.c[0] + w) * CELL, (o.c[1] + h) * CELL, (o.c[2] + d) * CELL];
   const pmn = new THREE.Vector3(pos.x - PR, pos.y, pos.z - PR), pmx = new THREE.Vector3(pos.x + PR, pos.y + PH, pos.z + PR);
   if (o.t !== 'comp' || info(o.id).hgt) if (overlap([...mn, ...mx], pmn, pmx)) return false;
-  for (let cx = Math.floor(mn[0] / CH); cx <= Math.floor(mx[0] / CH); cx++) for (let cz = Math.floor(mn[2] / CH); cz <= Math.floor(mx[2] / CH); cz++) { const px = cx * CH + CH / 2, pz = cz * CH + CH / 2; if (mn[0] < px + .42 && mx[0] > px - .42 && mn[2] < pz + .42 && mx[2] > pz - .42) return false; }
   return true;
 }
 function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm'].includes(info(h[0]).place); }
@@ -2331,7 +2332,8 @@ function rotTap() {
   prot = (prot + 1) % 4; say('Gedreht');
 }
 function act(k, down) {
-  if (giz && k !== 'jump') { if (down && k === 'rot') gizTurn90(); return; }
+  if (giz && k === 'brk' && down) gizOk(); // Abbauen schließt die Ausrichte-Pfeile, statt nichts zu tun
+  else if (giz && k !== 'jump') { if (down && k === 'rot') gizTurn90(); return; }
   if (k === 'hand') return down ? onHandDown() : onHandUp();
   if (k === 'karte') { if (down && !menuOpen) mapOpen(); return; }
   if (k === 'brk') { btn.brk = down; return; }
@@ -2871,7 +2873,7 @@ function einstHTML() {
       h += `<h3>Ton</h3>` + rng('svol', 'Geräusche', 0, 1, .05, 'Schritte, Sägen, Hämmern, Bauen … 0 % = aus');
       h += `<h3>Sonstiges</h3>`;
       h += `<div class="row"><div class="t">Hände zeigen</div><button class="btn on" data-opt="hands|0">${S.opt.hands ? 'An' : 'Aus'}</button></div>`;
-      h += `<div class="row"><div class="t">Ausrichten mit Pfeilen<small>Pfeile und Drehringe zum genauen Anbauen, danach festnageln</small></div><button class="btn on" data-a="gizmo">${{ anbauen: 'Beim Anbauen', immer: 'Immer', aus: 'Aus' }[S.opt.gizmo]}</button></div>`;
+      h += `<div class="row"><div class="t">Ausrichten mit Pfeilen<small>Pfeile und Drehringe zum genauen Anbauen von Holz, danach festnageln</small></div><button class="btn on" data-a="gizmo">${{ anbauen: 'Beim Anbauen', immer: 'Immer', aus: 'Aus' }[S.opt.gizmo]}</button></div>`;
       if (!isTouch) {
         h += `<h3>Kurztasten</h3><p style="margin:0 0 6px;color:#cbbfa9;font-size:13px">Eine Taste drücken und sofort ein bestimmtes Werkzeug oder Material in der Hand haben. Liegt es im Rucksack, wird es in die Leiste geholt.</p>`;
         for (const [k, id] of S.opt.quick) h += `<div class="row"><img class="qi" src="${quickIcon(id)}" alt=""><div class="t">${esc(quickName(id))}</div><button class="btn key ${rebind === 'q:' + id ? 'y' : ''}" data-rebind="q:${esc(id)}">${rebind === 'q:' + id ? '...' : esc(keyName(k))}</button><button class="btn" data-qdel="${esc(id)}">Weg</button></div>`;
@@ -2885,7 +2887,8 @@ function einstHTML() {
       }
       h += `<div class="row"><div class="t">Vollbild</div><button class="btn" data-a="full">Vollbild an/aus</button></div>`;
       h += `<div class="row"><div class="t">Tutorial</div><button class="btn" data-a="tut">${S.tutOff ? 'Wieder zeigen' : 'Ausblenden'}</button></div>`;
-      h += `<h3>Aussehen</h3><div class="row"><div class="t">Steuerung bearbeiten<small>${isTouch ? 'Ein Teil antippen: verschieben, größer oder kleiner, Farbe und Form nur für dieses' : 'Leiste verschieben und größer machen, Farbe und Form einzeln ändern'}</small></div><button class="btn y" data-a="layed">Bearbeiten</button></div>`;
+      h += cmdHTML();
+      h += `<h3>Aussehen</h3><div class="row"><div class="t">Steuerung bearbeiten<small>Ein Teil antippen: verschieben, größer oder kleiner, Farbe und Form nur für dieses</small></div><button class="btn y" data-a="layed">Bearbeiten</button></div>`;
       h += `<div class="row"><div class="t">Farbe ändern<small>Farbe und Form für alle Knöpfe auf einmal</small></div><button class="btn y" data-a="laycol">Ändern</button></div>`;
       h += `<p style="color:#cbbfa9;font-size:13px">Dein Spielstand wird automatisch auf diesem Gerät gespeichert.</p>`;
   return h;
@@ -2923,14 +2926,14 @@ function voiceHTML() {
   return h;
 }
 // --- Knöpfe anpassen: verschieben, Größe, Farben (Tablet alles, PC Leiste + Farben). Gespeichert im Browser, für alle Welten.
-const LAY_EL = [['bar', 'Leiste', 0], ['mm', 'Minimap', 0], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
+const LAY_EL = [['bar', 'Leiste', 0], ['mm', 'Minimap', 0], ['money', 'Geld', 0], ['tut', 'Aufgabe', 0], ['keys', 'Tastenhilfe', 2], ['joy', 'Joystick', 1], ['bJump', 'Springen', 1], ['bUse', 'Benutzen', 1], ['bRun', 'Rennen', 1], ['bBreak', 'Abbauen', 1], ['p:rot', 'Drehen', 1], ['p:throw', 'Werfen', 1], ['p:bag', 'Rucksack', 1], ['p:phone', 'Handy', 1], ['p:gmenu', 'Menü', 1], ['gmdesk', 'Menü', 2]];
 let LAY = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_lay') || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } })();
 LAY.t = LAY.t || {}; LAY.d = LAY.d || {};
 const laySave = () => { try { localStorage.setItem('werkstatt_lay', JSON.stringify(LAY)); } catch (_) { } };
 const layCur = () => LAY[isTouch ? 't' : 'd'];
 const layEl = id => id.startsWith('p:') ? document.querySelector(`#topr [data-k="${id.slice(2)}"]`) : document.getElementById(id);
 const layList = () => LAY_EL.filter(([id, , m]) => m === 0 || (m === 1) === isTouch).filter(([id]) => { const el = layEl(id); return el && getComputedStyle(el).display !== 'none'; });
-const layCanMove = id => isTouch || id === 'bar' || id === 'mm';
+const layCanMove = id => true;
 const HEX = /^#[0-9a-f]{6}$/i, LSHAPE = { rund: ['Rund', '50%'], abg: ['Abgerundet', '14px'], eckig: ['Eckig', '3px'] };
 function layApplyOne(id) {
   const el = layEl(id); if (!el) return; const o = layCur()[id] || {}, st = el.style;
@@ -2951,7 +2954,7 @@ function layPanel() {
   const col = (k, l, def) => `<div class="row"><span>${l}</span><input type="color" data-lc="${k}" value="${HEX.test(o[k] || '') ? o[k] : def}"><button class="btn" data-ld="${k}">Standard</button></div>`;
   let h = `<div class="hd" id="layhd">✥ ${LE.all ? 'Farbe ändern (alle Knöpfe)' : 'Steuerung bearbeiten'}</div>`;
   if (LE.all) { h += col('bg', 'Farbe', '#211c17') + col('fg', 'Schrift', '#fffaf1') + col('bd', 'Rand', '#5a5047') + `<div class="row"><span>Deckkraft <b id="lov">${Math.round((o.op ?? .82) * 100)} %</b></span><input type="range" data-lo min="15" max="100" step="5" value="${Math.round((o.op ?? .82) * 100)}"></div>` + shp; }
-  else if (!id) h += `<p style="margin:4px 0"><small>${isTouch ? 'Tipp einen Knopf, den Joystick oder die Leiste an. Zum Verschieben einfach mit dem Finger ziehen.' : 'Klick die Leiste oder den Menü-Knopf an. Die Leiste kannst du mit der Maus verschieben.'} Dieses Fenster kannst du oben am Titel wegziehen.</small></p>`;
+  else if (!id) h += `<p style="margin:4px 0"><small>${isTouch ? 'Tipp einen Knopf, den Joystick oder die Leiste an. Zum Verschieben einfach mit dem Finger ziehen.' : 'Klick ein Teil an (Leiste, Minimap, Geld, Aufgabe, Tastenhilfe, Menü) und zieh es mit der Maus hin.'} Dieses Fenster kannst du oben am Titel wegziehen.</small></p>`;
   else {
     h += `<div style="font-weight:700;margin-top:4px">${esc(nm)}</div>`;
     if (layCanMove(id)) h += `<div class="row"><span>Größe <b id="lsv">${Math.round((+o.s || 1) * 100)} %</b></span><input type="range" data-ls min="40" max="250" step="5" value="${Math.round((+o.s || 1) * 100)}"></div>`;
@@ -3122,6 +3125,56 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
   addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
   wpDraw();
 }
+// --- Eigene Kurzbefehle: Aktion wählen, am PC eine Taste, auf Tablet/Handy ein eigener Knopf mit Namen
+const CMD_ACTS = [['jump', 'Springen'], ['sprint', 'Rennen an/aus'], ['use', 'Benutzen'], ['brk', 'Abbauen (halten)'], ['hand', 'Hinstellen / Sägen (halten)'], ['rot', 'Drehen'], ['throw', 'Werfen'], ['bag', 'Rucksack'], ['phone', 'Handy'], ['gmenu', 'Spielmenü'], ['karte', 'Karte'], ['empty', 'Leere Hand'], ['tpnext', 'Zum nächsten Teleporter'], ...Object.entries(TOOLS).map(([k, v]) => ['tool:' + k, v[0] + ' in die Hand'])];
+const cmdActName = a => (CMD_ACTS.find(x => x[0] === a) || [, a])[1];
+let CMD = (() => { try { const v = JSON.parse(localStorage.getItem('werkstatt_cmd') || '[]'); return Array.isArray(v) ? v.filter(c => c && typeof c.id === 'string' && typeof c.a === 'string') : []; } catch (_) { return []; } })();
+const cmdSave = () => { try { localStorage.setItem('werkstatt_cmd', JSON.stringify(CMD)); } catch (_) { } cmdButtons(); };
+let tpIdx = 0;
+function cmdRun(c, down) {
+  const a = c.a;
+  if (['hand', 'brk', 'jump'].includes(a)) return act(a, down);
+  if (!down) return;
+  if (a.startsWith('tool:')) return quickSel(a);
+  if (a === 'empty') { if (S.sel < 0) S.sel = S.lastSel != null ? S.lastSel : 0; else { S.lastSel = S.sel; S.sel = -1; } cableStart = null; updBar(); return say(S.sel < 0 ? 'Leere Hand' : (held() ? info(held()[0]).n : 'Feld ' + (S.sel + 1))); }
+  if (a === 'tpnext') { const L = tlList(); if (!L.length) return say('Du hast noch keinen Teleporter hingestellt.'); tpIdx = (tpIdx + 1) % L.length; return tlGo(L[tpIdx]); }
+  if (a === 'karte') { if (MM.big) mapClose(); else if (!menuOpen) mapOpen(); return; }
+  act(a, true);
+}
+function cmdButtons() {
+  const box = $('#cmdbtns'); box.innerHTML = '';
+  for (let i = LAY_EL.length - 1; i >= 0; i--) if (LAY_EL[i][0].startsWith('cmd:')) LAY_EL.splice(i, 1);
+  CMD.filter(c => c.t).forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'rb b cmdb'; b.id = 'cmdb_' + c.id; b.textContent = c.n || cmdActName(c.a); b.style.top = `calc(${22 + (i % 5) * 13}% + env(safe-area-inset-top))`; if (i >= 5) b.style.left = 'calc(240px + env(safe-area-inset-left))';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (_) { } b.classList.add('on'); cmdRun(c, true); });
+    const up = () => { b.classList.remove('on'); cmdRun(c, false); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('contextmenu', e => e.preventDefault());
+    box.appendChild(b); LAY_EL.push(['cmd:' + c.id, 'Knopf „' + (c.n || cmdActName(c.a)) + '“', 1]);
+  });
+  if (typeof layApply === 'function') layApply();
+}
+function cmdHTML() {
+  let h = `<h3>Eigene Kurzbefehle</h3><p style="margin:0 0 6px;color:#cbbfa9;font-size:13px">Eine Aktion auswählen. Am PC bekommt sie eine Taste, auf Tablet und Handy einen eigenen Knopf, den du benennen und unter „Steuerung bearbeiten“ verschieben kannst.</p>`;
+  for (const c of CMD) {
+    h += `<div class="row" style="flex-wrap:wrap;gap:6px"><select class="txt" data-cact="${esc(c.id)}" style="flex:1;min-width:150px">${CMD_ACTS.map(([a, l]) => `<option value="${a}" ${a === c.a ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    h += `<button class="btn key ${rebind === 'c:' + c.id ? 'y' : ''}" data-rebind="c:${esc(c.id)}" title="Taste am PC">${rebind === 'c:' + c.id ? 'Taste drücken …' : 'Taste: ' + esc(keyName(c.k))}</button>`;
+    h += `<button class="btn ${c.t ? 'y' : ''}" data-ctouch="${esc(c.id)}">${c.t ? 'Knopf: an' : 'Knopf: aus'}</button>`;
+    h += `<input class="txt" data-cname="${esc(c.id)}" maxlength="14" placeholder="Name vom Knopf" value="${esc(c.n || '')}" style="flex:1;min-width:110px"><button class="btn" data-cdel="${esc(c.id)}">Löschen</button></div>`;
+  }
+  h += `<div class="row"><div class="t"></div><button class="btn y" data-a="cmdnew">+ Neuer Kurzbefehl</button></div>`;
+  return h;
+}
+{
+  mbody.addEventListener('click', e => {
+    const b = e.target.closest('[data-ctouch],[data-cdel]'); if (b) { const d = b.dataset;
+      if (d.ctouch) { const c = CMD.find(x => x.id === d.ctouch); if (c) { c.t = !c.t; cmdSave(); } }
+      if (d.cdel) { CMD = CMD.filter(x => x.id !== d.cdel); cmdSave(); }
+      renderMenu(); return; }
+    if (e.target.closest('[data-a="cmdnew"]')) { CMD.push({ id: 'c' + Date.now().toString(36), a: 'jump', k: '', n: '', t: isTouch }); cmdSave(); renderMenu(); }
+  });
+  mbody.addEventListener('change', e => { const t = e.target; if (t.dataset.cact) { const c = CMD.find(x => x.id === t.dataset.cact); if (c) { c.a = t.value; cmdSave(); } } });
+  cmdButtons();
+  mbody.addEventListener('input', e => { const t = e.target; if (t.dataset.cname) { const c = CMD.find(x => x.id === t.dataset.cname); if (c) { c.n = t.value.slice(0, 14); try { localStorage.setItem('werkstatt_cmd', JSON.stringify(CMD)); } catch (_) { } const el = document.getElementById('cmdb_' + c.id); if (el) el.textContent = c.n || cmdActName(c.a); } } });
+}
 // --- Teleportieren: Anfrage an einen Mitspieler, er nimmt an, dann landet man vor ihm
 const TP = { wait: null, req: null, t: 0 };
 function tpAsk(id) { if (!NET) return; if (TP.wait && performance.now() - TP.t < 30000) return say('Warte noch auf die Antwort auf deine letzte Anfrage.'); TP.wait = id; TP.t = performance.now(); netSend({ t: 'tpq', to: id, id: NET_ID, n: myName() }); const pe = NET.t.peers().find(x => x.pr && x.pr.id === id); say('Anfrage an ' + (pe ? cleanName(pe.pr.n) : 'Mitspieler') + ' geschickt. Warte auf Antwort …'); setTimeout(() => { if (TP.wait === id && performance.now() - TP.t >= 29000) { TP.wait = null; say('Keine Antwort auf die Teleport-Anfrage.'); } }, 30000); }
@@ -3186,6 +3239,8 @@ function assignKey(k) {
     S.opt.quick = S.opt.quick.filter(q => q[1] !== id && q[0] !== k); S.opt.quick.push([k, id]);
     mstate.qpick = false;
     say(`${keyName(k)} = ${quickName(id)}` + (freed.length ? ` (vorher: ${freed.join(', ')} - jetzt ohne Taste)` : ''));
+  } else if (tgt.startsWith('c:')) {
+    const c = CMD.find(x => x.id === tgt.slice(2)); if (c) { for (const x of CMD) if (x !== c && x.k === k) x.k = ''; c.k = k; cmdSave(); say(`${keyName(k)} = ${cmdActName(c.a)}`); }
   } else {
     const old = S.opt.keys[tgt];
     for (const a in S.opt.keys) if (a !== tgt && S.opt.keys[a] === k) S.opt.keys[a] = old;
@@ -3207,6 +3262,7 @@ function keyDown(k) {
   if (keys[k]) return; keys[k] = true;
   const is = a => S.opt.keys[a] === k;
   if (is('vor')) { const n = performance.now(); if (n - lastVor < 300) sprint = true; lastVor = n; }
+  if (giz && is('brk')) { gizOk(); act('brk', true); return; }
   if (giz) {
     if (k === 'escape') return gizCancel();
     if (is('ok')) return gizOk();
@@ -3218,7 +3274,9 @@ function keyDown(k) {
   if (glue && glue.sel && is('ok')) return glueApply();
   if (k === 'escape' && menuOpen) return closeMenu();
   if (is('bag')) act('bag', true); if (is('phone')) act('phone', true); if (is('gmenu')) act('gmenu', true); if (is('karte')) act('karte', true);
+  for (const c of CMD) if (c.k === k && ['bag', 'phone', 'gmenu', 'karte'].includes(c.a)) cmdRun(c, true);
   if (menuOpen) return;
+  for (const c of CMD) if (c.k === k && !['bag', 'phone', 'gmenu', 'karte'].includes(c.a)) cmdRun(c, true);
   if (is('hand')) act('hand', true); if (is('brk')) act('brk', true);
   if (is('use')) act('use', true); if (is('throw')) act('throw', true);
   if (is('rot')) { if (document.pointerLockElement === canvas && startTurn()) { } else rotTap(); }
@@ -3238,6 +3296,7 @@ function keyUp(k) {
   if (is('rot') && turning) endTurn();
   if (is('hand') && btn.hand) act('hand', false);
   if (is('brk')) act('brk', false);
+  for (const c of CMD) if (c.k === k) cmdRun(c, false);
 }
 
 // ---------- Suche im Shop
