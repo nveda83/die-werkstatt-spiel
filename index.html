@@ -137,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.23.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.24.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -222,6 +222,7 @@ item('glasblock', 'Glasbausteine', 'bau', 5, glassb(), { place: 'block', ab: 'Gl
 item('glasscheibe', 'Glasscheibe', 'bau', 4, pane(), { place: 'block', ab: 'GS', sz: [.3, .3, .02] });
 { const o = [P('cube', [0, .47, 0], [1, .06, .06], DARK), P('cube', [0, -.47, 0], [1, .06, .06], DARK), P('cube', [0, 0, 0], [1, .03, .03], '#444444')]; for (const x of [-.42, -.28, -.14, 0, .14, .28, .42]) o.push(P('cyl', [x, 0, 0], [.04, 1, .04], '#4a4a4a')); item('gitter', 'Metallgitter', 'bau', 4, o, { place: 'block', ab: 'Gi' }); }
 item('treppe', 'Holztreppe', 'bau', 3, stairs(), { place: 'block', ab: 'Tr' });
+item('geruest', 'Baugerüst', 'bau', 4, (() => { const m = '#b9bdc1', o = []; for (const x of [-.45, .45]) for (const z of [-.45, .45]) o.push(P('cyl', [x, 0, z], [.07, 1, .07], m)); for (const y of [-.45, .44]) { for (const z of [-.45, .45]) o.push(P('cube', [0, y, z], [.96, .04, .04], m)); for (const x of [-.45, .45]) o.push(P('cube', [x, y, 0], [.04, .04, .96], m)); } o.push(P('cube', [0, 0, -.45], [1.2, .03, .03], m, { rot: [0, 0, 42] })); for (const z of [-.3, 0, .3]) o.push(P('cube', [0, .475, z], [.94, .045, .27], '#c99a5c')); return o; })(), { place: 'big', foot: [2, 2, 2], ab: 'Gr' });
 // ================================================================== Noch mehr Baumaterial & Deko
 // Mauer aus Steinen: Reihen mit versetzten Fugen
 function wall(col, mortar, rows = 4, per = 2, vf = [.85, 1.12], face = true) {
@@ -404,7 +405,7 @@ function stoneParts(col, o = {}) {
   if (o.rough) for (let i = 0; i < 4; i++) out.push(P('cube', [(rnd() - .5) * .5, (rnd() - .5) * .4, (rnd() - .5) * .4], [.7 + rnd() * .2, .8 + rnd() * .15, .8 + rnd() * .2], i % 2 ? c2 : col));
   return out;
 }
-const GLASSBRICK = [P('cube', [0, 0, 0], [1, 1, 1], '#bfe6f5', { a: .55 }), P('cube', [0, 0, 0], [.8, .8, 1.01], '#dff3fb', { a: .35 }), P('cube', [0, .48, 0], [1.01, .04, 1.01], '#e8eef0'), P('cube', [0, -.48, 0], [1.01, .04, 1.01], '#e8eef0'), P('cube', [.48, 0, 0], [.04, 1.01, 1.01], '#e8eef0'), P('cube', [-.48, 0, 0], [.04, 1.01, 1.01], '#e8eef0')];
+const GLASSBRICK = [P('cube', [0, 0, 0], [1, 1, 1], '#bfe6f5', { a: .55 }), P('cube', [0, 0, 0], [.8, .8, 1.01], '#dff3fb', { a: .35 }), P('cube', [0, .48, 0], [1.01, .04, 1.01], '#e8eef0', { name: 'eT' }), P('cube', [0, -.48, 0], [1.01, .04, 1.01], '#e8eef0', { name: 'eB' }), P('cube', [.48, 0, 0], [.04, 1.01, 1.01], '#e8eef0', { name: 'eR' }), P('cube', [-.48, 0, 0], [.04, 1.01, 1.01], '#e8eef0', { name: 'eL' })];
 const LOG = [P('cyl', [0, 0, 0], [1, 1, 1], '#6b4a2b', { rot: [0, 0, 90] }), P('cyl', [.501, 0, 0], [.85, .004, .85], '#c9a06a', { rot: [0, 0, 90] }), P('cyl', [-.501, 0, 0], [.85, .004, .85], '#c9a06a', { rot: [0, 0, 90] })];
 const REAL = {
   // id: [Name, Größe [Länge, Höhe, Tiefe] in m, Preis pro Stück, Stück pro altem Block, Teile]
@@ -421,7 +422,7 @@ const REAL = {
   marmor: ['Marmorplatte', [.6, .03, .4], 6, 15, stoneParts('#f2f0ec', { specks: 9 })],
   schalstein: ['Beton-Schalstein', [.5, .25, .24], 2, 4, stoneParts('#a3a29c', { holes: true })],
   beton: ['Betonstein', [.4, .2, .2], 1.5, 7, stoneParts('#9b9a94')],
-  glasblock: ['Glasbaustein', [.19, .19, .08], .8, 25, GLASSBRICK],
+  glasblock: ['Glasbaustein', [.5, .25, .1], 1.5, 4, GLASSBRICK],
   blockbohle: ['Blockhaus-Stamm', [1, .2, .2], 5, 3, LOG],
 };
 for (const [id, [n, sz, pr, per, parts]] of Object.entries(REAL)) { const f = I[id]; if (!f) continue; Object.assign(f, { blockParts: f.parts, parts, sz, n, price: pr, per, place: 'plank', stack: 100, real: true, ab: f.ab, hgt: undefined }); }
@@ -1119,6 +1120,48 @@ function moveObj(o, c) {
 }
 // --- freie Planken (Holz/Metall hinlegen, an Wände lehnen)
 function plankSize(id) { return info(id).sz; }
+// --- Vorschläge zum Weiterbauen: nach dem Hinstellen oben, links und rechts ein Geist mit Punkt. Punkt anzielen = genau bündig setzen.
+const SNAP = { uid: null, list: [], g: new THREE.Group(), pick: null };
+const SNAP_GM = new THREE.MeshBasicMaterial({ color: '#4fb3e8', transparent: true, opacity: .18, depthWrite: false }), SNAP_GS = new THREE.MeshBasicMaterial({ color: '#ffc21a', transparent: true, opacity: .35, depthWrite: false });
+const SNAP_DM = new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }), SNAP_DS = new THREE.MeshBasicMaterial({ color: '#ffc21a', depthTest: false });
+scene.add(SNAP.g);
+function snapClear() { SNAP.uid = null; SNAP.list = []; SNAP.pick = null; while (SNAP.g.children.length) { const c = SNAP.g.children[0]; SNAP.g.remove(c); if (c.geometry) c.geometry.dispose(); } }
+function snapSet(o) {
+  snapClear(); const sz = plankSize(o.id); if (!sz) return; const [L, H, D] = sz, q = new THREE.Quaternion(...o.q), c = new THREE.Vector3(...o.p);
+  SNAP.uid = o.uid; SNAP.id = o.id;
+  for (const off of [[0, H, 0], [L, 0, 0], [-L, 0, 0]]) {
+    const p = c.clone().add(new THREE.Vector3(...off).applyQuaternion(q)); if (p.y - H / 2 < -.01) continue;
+    if ([...objs.values()].some(x => x.t === 'plank' && x.uid !== o.uid && new THREE.Vector3(...x.p).distanceTo(p) < Math.min(L, H) * .45)) continue;
+    const n = new THREE.Vector3(...off).normalize().applyQuaternion(q);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(L, H, D), SNAP_GM); m.position.copy(p); m.quaternion.copy(q); m.renderOrder = 3;
+    const dr = Math.max(.022, Math.min(.05, Math.min(L, H) * .14)), d = new THREE.Mesh(new THREE.SphereGeometry(dr, 10, 8), SNAP_DM); d.position.copy(p); d.renderOrder = 999;
+    SNAP.g.add(m, d); SNAP.list.push({ p, q: q.clone(), n, m, d, r: Math.max(.05, Math.min(.16, Math.min(L, H) * .38)), src: o });
+  }
+}
+// Welcher Vorschlag wird gerade angezielt? (Abstand vom Blickstrahl zum Punkt)
+function snapPick(h) {
+  if (!SNAP.list.length || !h || h[0] !== SNAP.id || giz) return null;
+  const o = camera.position, dir = new THREE.Vector3(); camera.getWorldDirection(dir); let best = null, bd = 1e9;
+  for (const s of SNAP.list) { const v = s.p.clone().sub(o), t = v.dot(dir); if (t < .2 || t > 7) continue; const dd = v.clone().addScaledVector(dir, -t).length(); if (dd < s.r && dd < bd) { bd = dd; best = s; } }
+  return best;
+}
+function snapTick(h) {
+  const src = SNAP.uid && objs.get(SNAP.uid);
+  if (SNAP.uid && (!src || new THREE.Vector3(...src.p).distanceTo(pos) > 12)) snapClear();
+  const show = !!(h && h[0] === SNAP.id && !menuOpen && !giz); SNAP.g.visible = show; if (!show) return;
+  const pk = snapPick(h); for (const s of SNAP.list) { s.m.material = s === pk ? SNAP_GS : SNAP_GM; s.d.material = s === pk ? SNAP_DS : SNAP_DM; }
+}
+// Glasbausteine: liegen zwei bündig über- oder nebeneinander, fällt der Rahmen dazwischen weg (ein großes Fenster)
+let glassSig = '', glassT = 0;
+function glassTick(dt) {
+  glassT -= dt; if (glassT > 0) return; glassT = .4;
+  const G = [...objs.values()].filter(o => o.t === 'plank' && o.id === 'glasblock'), sig = G.map(o => o.uid + o.p.join() + o.q.join()).join('|'); if (sig === glassSig) return; glassSig = sig;
+  const [L, H] = plankSize('glasblock');
+  for (const a of G) { const e = ents.get(a.uid), m = e && e.userData.geo, nm = m && m.userData.named; if (!nm || !nm.eT) continue; const qa = new THREE.Quaternion(...a.q), qi = qa.clone().invert(), pa = new THREE.Vector3(...a.p); const vis = [true, true, true, true];
+    for (const b of G) { if (b === a) continue; const qb = new THREE.Quaternion(...b.q); if (Math.abs(qa.dot(qb)) < .999) continue; const d = new THREE.Vector3(...b.p).sub(pa).applyQuaternion(qi);
+      if (Math.abs(d.z) > .02) continue; if (Math.abs(d.x) < .02) { if (Math.abs(d.y - H) < .02) vis[0] = false; if (Math.abs(d.y + H) < .02) vis[1] = false; } if (Math.abs(d.y) < .02) { if (Math.abs(d.x - L) < .02) vis[2] = false; if (Math.abs(d.x + L) < .02) vis[3] = false; } }
+    ['eT', 'eB', 'eR', 'eL'].forEach((k, i) => { nm[k].visible = vis[i]; }); }
+}
 function spawnPlank(o) {
   objs.set(o.uid, o);
   const f = info(o.id), sz = plankSize(o.id);
@@ -1197,14 +1240,15 @@ function autoFasten(o, n) {
 }
 function placePlank(a, h) {
   const f = info(h[0]);
-  const { p, q, n, tg } = plankPose(a, h[0]);
+  const sp = snapPick(h); let p, q, n, tg;
+  if (sp) { p = sp.p.clone(); q = sp.q.clone(); n = sp.n.clone(); tg = sp.src; } else ({ p, q, n, tg } = plankPose(a, h[0]));
   const o = { uid: newUid(), t: 'plank', id: h[0], p: p.toArray(), q: q.toArray(), nl: [] };
   spawnPlank(o);
   const b = o._box;
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
-  remove(h[0], 1); event('place');
+  remove(h[0], 1); event('place'); snapSet(o);
   const gm = S.opt.gizmo;
-  if (f.mat === 'holz' && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz
+  if (!sp && (f.mat === 'holz' || f.mat === 'metall') && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz und Metall
   finishPlank(o, !!tg, n);
 }
 function finishPlank(o, tg, n) {
@@ -1803,7 +1847,8 @@ function canPlace(o) {
 }
 function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm'].includes(info(h[0]).place); }
 function place(a) {
-  const h = held(); if (!h || !a) return;
+  const h = held(); if (h && info(h[0]).place === 'plank' && snapPick(h)) return placePlank(a, h);
+  if (!h || !a) return;
   const f = info(h[0]);
   if (f.place === 'phys') return throwOne();
   if (f.place === 'asm') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
@@ -2464,7 +2509,8 @@ function updHint(a) {
 }
 function updGhost(a) {
   const h = held(); ghost.visible = pghost.visible = false; if (!giz) faceHl.visible = false;
-  if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
+  snapTick(h); if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
+  if (f.place === 'plank' && snapPick(h)) return;
   if (f.place === 'plank') { if (a.t[0] === 'obj' && a.t[1].id === 'werkbank') return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; showFace(a); return; }
   if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || (a.t[0] === 'obj' && a.t[1].id === 'werkbank')) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
   if (!placeType(f) || ['body', 'pile'].includes(a.t[0])) return;
@@ -2873,7 +2919,7 @@ function einstHTML() {
       h += `<h3>Ton</h3>` + rng('svol', 'Geräusche', 0, 1, .05, 'Schritte, Sägen, Hämmern, Bauen … 0 % = aus');
       h += `<h3>Sonstiges</h3>`;
       h += `<div class="row"><div class="t">Hände zeigen</div><button class="btn on" data-opt="hands|0">${S.opt.hands ? 'An' : 'Aus'}</button></div>`;
-      h += `<div class="row"><div class="t">Ausrichten mit Pfeilen<small>Pfeile und Drehringe zum genauen Anbauen von Holz, danach festnageln</small></div><button class="btn on" data-a="gizmo">${{ anbauen: 'Beim Anbauen', immer: 'Immer', aus: 'Aus' }[S.opt.gizmo]}</button></div>`;
+      h += `<div class="row"><div class="t">Ausrichten mit Pfeilen<small>Pfeile und Drehringe zum genauen Anbauen von Holz und Metall, danach festnageln oder -schrauben</small></div><button class="btn on" data-a="gizmo">${{ anbauen: 'Beim Anbauen', immer: 'Immer', aus: 'Aus' }[S.opt.gizmo]}</button></div>`;
       if (!isTouch) {
         h += `<h3>Kurztasten</h3><p style="margin:0 0 6px;color:#cbbfa9;font-size:13px">Eine Taste drücken und sofort ein bestimmtes Werkzeug oder Material in der Hand haben. Liegt es im Rucksack, wird es in die Leiste geholt.</p>`;
         for (const [k, id] of S.opt.quick) h += `<div class="row"><img class="qi" src="${quickIcon(id)}" alt=""><div class="t">${esc(quickName(id))}</div><button class="btn key ${rebind === 'q:' + id ? 'y' : ''}" data-rebind="q:${esc(id)}">${rebind === 'q:' + id ? '...' : esc(keyName(k))}</button><button class="btn" data-qdel="${esc(id)}">Weg</button></div>`;
@@ -3577,6 +3623,8 @@ let ICONW = 1, ICONADD = 3; const SKW = { m: .15, ar: 1.4 };
 window.__sk = { get SKETCH() { return SKETCH; }, rastStrokes, protoScores, strokeScore, G, SKW };
 // ================================================================== Bewegung
 const EYE = 1.5; let runFov = 0;
+function nearScaf() { const m = .25; for (const o of objs.values()) { if (o.id !== 'geruest' || !o.c) continue; const [w, h, d] = footOf(o), x0 = o.c[0] * CELL, y0 = o.c[1] * CELL, z0 = o.c[2] * CELL;
+    if (pos.x + PR + m > x0 && pos.x - PR - m < x0 + w * CELL && pos.z + PR + m > z0 && pos.z - PR - m < z0 + d * CELL && pos.y + 1.2 > y0 && pos.y < y0 + h * CELL + .05) return true; } return false; }
 function move(dt) {
   let fx = 0, fz = 0, run = false;
   if (!menuOpen) {
@@ -3591,7 +3639,8 @@ function move(dt) {
   // vorwärts = (sin yaw, cos yaw); rechts = (-cos yaw, sin yaw) (gespiegelte Welt)
   const wx = (fz * sx - fx * cz) * sp, wz = (fz * cz + fx * sx) * sp;
   vel.x += (wx - vel.x) * Math.min(1, dt * 12); vel.z += (wz - vel.z) * Math.min(1, dt * 12);
-  if (btn.jump && onGround && !menuOpen) { vel.y = 6.6; onGround = false; event('jump'); }
+  if (!menuOpen && nearScaf() && (fz > .3 || btn.jump)) { vel.y = 3.2; onGround = false; } // Gerüst: vorwärts oder Springen = hochklettern
+  else if (btn.jump && onGround && !menuOpen) { vel.y = 6.6; onGround = false; event('jump'); }
   vel.y -= 20 * dt; if (vel.y < -30) vel.y = -30;
   const d = new THREE.Vector3((vel.x + belt.x) * dt, vel.y * dt, (vel.z + belt.z) * dt); belt.set(0, 0, 0);
   const nSub = Math.max(1, Math.ceil(Math.max(Math.abs(d.x), Math.abs(d.z)) / .15)); d.x /= nSub; d.z /= nSub;
@@ -3637,7 +3686,7 @@ function frame(now) {
   { const ob = bob; bob += dt * (l > .1 && onGround ? 5 + Math.hypot(vel.x, vel.z) * 1.1 : 0); if (Math.floor(ob / Math.PI) !== Math.floor(bob / Math.PI)) SFX('step'); }
   if (onGround && !wasGround && landV < -7) SFX('land'); landV = onGround ? 0 : Math.min(landV, vel.y); wasGround = onGround;
   sfxT -= dt; if (sfxT <= 0 && (sawing || digging)) { SFX(sawing ? 'saw' : 'knock'); sfxT = sawing ? .2 : .28; }
-  mmTick(dt); tlTick(dt);
+  mmTick(dt); tlTick(dt); glassTick(dt);
   handG.position.set(.3 + Math.sin(bob) * .012, -.3 + Math.abs(Math.cos(bob)) * .012, -.6);
   handG.rotation.set(0, 0, 0);
   if (sawing) { handG.position.z += Math.sin(T * 18) * .06; handG.rotation.x = -.3; }
