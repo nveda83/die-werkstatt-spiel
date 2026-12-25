@@ -137,7 +137,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.27.1</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.28.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -4219,6 +4219,26 @@ let wui = { neu: false, del: null, mode: 'karriere' };
 const wBytes = k => { try { const v = localStorage.getItem(k); return v ? v.length * 2 : 0; } catch (e) { return 0; } };
 const wKey = w => w.legacy ? 'werkstatt_handy_v1' : 'werkstatt_welt_' + w.id;
 function switchWorld(id, auto) { save(); noSave = true; try { sessionStorage.removeItem('werkstatt_gast'); localStorage.setItem(CKEY, id); if (auto) sessionStorage.setItem('werkstatt_auto', '1'); } catch (e) { } location.reload(); }
+/* Welten als Datei / Text sichern und wieder laden (auch in neueren Versionen) */
+function worldExport(w) { if (!w) return ''; let d = null; try { d = localStorage.getItem(wKey(w)); } catch (e) { } if (!d) return ''; return JSON.stringify({ spiel: 'Easy Build', art: 'welt', v: 1, ver: ((document.getElementById('ver') || {}).textContent || '').replace('Version ', ''), name: w.name, mode: w.mode, t: Date.now(), daten: d }); }
+let DLNS; try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(n => { DLNS = n; }, () => { DLNS = null; }); else DLNS = null; } catch (e) { DLNS = null; }
+async function worldSaveFile(name, text, msg) {
+  if (DLNS) { try { await DLNS.save({ filename: name, data: text }); return msg('Gespeichert als ' + name + '.'); } catch (e) { const c = e && e.code; if (c === 'declined') return msg('Nicht gespeichert. Du kannst stattdessen den Text kopieren.'); if (c === 'rate_limited') return msg('Gerade läuft schon ein Speichern. Versuch es gleich nochmal.'); return msg('Datei speichern geht hier nicht. Kopier bitte den Text und heb ihn auf.'); } }
+  if (window.claude && DLNS === undefined) return msg('Einen Moment, Speichern wird noch vorbereitet. Versuch es gleich nochmal, oder kopier den Text.');
+  try { const u = URL.createObjectURL(new Blob([text], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); msg('Gespeichert als ' + name + ' (schau bei deinen Downloads).'); } catch (e) { msg('Datei speichern geht hier nicht. Kopier bitte den Text und heb ihn auf.'); }
+}
+function worldImport(t) {
+  let j; try { j = JSON.parse(t.trim()); } catch (e) { return { ok: false, msg: 'Das ist keine Welt von Easy Build (der Text ist unvollständig oder falsch).' }; }
+  let data, name = 'Geladene Welt', mode = 'karriere';
+  if (j && typeof j.daten === 'string') { data = j.daten; name = j.name || name; mode = j.mode || mode; }
+  else if (j && (j.objs || j.inv)) { data = JSON.stringify(j); mode = j.creative ? 'kreativ' : mode; }
+  else return { ok: false, msg: 'Das ist keine Welt von Easy Build.' };
+  try { const d = JSON.parse(data); if (!d || typeof d !== 'object') throw 0; } catch (e) { return { ok: false, msg: 'Die Welt-Daten sind kaputt.' }; }
+  if (WORLDS.some(x => x.name === name)) { let k = 2; while (WORLDS.some(x => x.name === name + ' (' + k + ')')) k++; name = name + ' (' + k + ')'; }
+  const w = { id: 'w' + Date.now().toString(36), name: String(name).slice(0, 30), mode: mode === 'kreativ' ? 'kreativ' : 'karriere', t: Date.now() };
+  try { localStorage.setItem(wKey(w), data); } catch (e) { return { ok: false, msg: 'Kein Platz mehr im Browser-Speicher. Lösch eine Welt, die du nicht mehr brauchst, und versuch es nochmal.' }; }
+  WORLDS.push(w); saveWorlds(); return { ok: true, msg: `Welt „${w.name}“ geladen. Tipp auf „Spielen“.` };
+}
 function renderWorlds() {
   const box = $('#worlds'); const mb = v => (v / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 });
   let h = '', tot = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('werkstatt')) tot += wBytes(k); } } catch (e) { }
@@ -4226,12 +4246,14 @@ function renderWorlds() {
     const cur = w.id === CUR, kb = Math.max(1, Math.round(wBytes(wKey(w)) / 1024)), mode = w.mode === 'kreativ' ? '<span class="mode k">Kreativ</span>' : '<span class="mode">Karriere</span>';
     h += `<div class="w ${cur ? 'cur' : ''}"><div class="t"><b>${esc(w.name)}${mode}</b><small>${cur && !GUEST ? 'gerade geladen · ' : ''}${w.mp === 'oeffentlich' ? 'öffentlich, Code ' + esc(w.code) + (w.wl && w.wl.length ? ', Whitelist' : '') + ' · ' : 'privat · '}${kb} KB</small></div>`;
     if (wui.del === w.id) h += `<small>Wirklich löschen?</small><button class="btn" data-w="nodel">Nein</button><button class="btn y" data-w="dodel" data-id="${w.id}">Ja, löschen</button>`;
-    else h += `<button class="btn y" data-w="play" data-id="${w.id}">Spielen</button><button class="btn" data-w="set" data-id="${w.id}" title="Mehrspieler-Einstellungen">⚙</button><button class="btn" data-w="del" data-id="${w.id}" title="Welt löschen">🗑</button>`;
+    else h += `<button class="btn y" data-w="play" data-id="${w.id}">Spielen</button><button class="btn" data-w="set" data-id="${w.id}" title="Mehrspieler-Einstellungen">⚙</button><button class="btn" data-w="exp" data-id="${w.id}" title="Welt als Datei speichern">💾</button><button class="btn" data-w="del" data-id="${w.id}" title="Welt löschen">🗑</button>`;
     h += '</div>';
     if (wui.set === w.id) { const pub = (wui.mp || w.mp) === 'oeffentlich'; h += `<div class="set"><div class="pick"><button class="btn ${!pub ? 'on' : ''}" data-w="mp" data-m="privat">Privat<br><small>Nur du spielst hier</small></button><button class="btn ${pub ? 'on' : ''}" data-w="mp" data-m="oeffentlich">Öffentlich<br><small>Andere kommen mit dem Code rein</small></button></div>${pub ? `<small>Code zum Beitreten</small><input id="wcode" maxlength="12" value="${esc(w.code || normCode(Math.random().toString(36).slice(2, 7)))}"><small>Whitelist: Namen, einer pro Zeile. Leer = alle mit dem Code dürfen rein.</small><textarea id="wwl">${esc((w.wl || []).join('\n'))}</textarea>` : ''}<button class="btn" data-w="setno">Abbrechen</button> <button class="btn y" data-w="setok" data-id="${w.id}">Speichern</button></div>`; }
   }
   if (wui.neu) h += `<div style="padding:6px"><input id="wname" maxlength="30" placeholder="Name der Welt" value="${esc('Welt ' + (WORLDS.length + 1))}"><div class="pick"><button class="btn ${wui.mode === 'karriere' ? 'on' : ''}" data-w="mode" data-m="karriere">Karriere<br><small>Geld verdienen und Sachen kaufen</small></button><button class="btn ${wui.mode === 'kreativ' ? 'on' : ''}" data-w="mode" data-m="kreativ">Kreativ<br><small>Unendlich Geld, alles kaufen</small></button></div><button class="btn" data-w="cancel">Abbrechen</button> <button class="btn y" data-w="make">Welt erstellen</button></div>`;
-  else h += `<div style="padding:6px"><button class="btn" data-w="neu">+ Neue Welt</button> <button class="btn" data-w="prof">👤 ${esc(myName())}: Name und Skin</button></div>`;
+  else if (wui.exp) { const w = WORLDS.find(x => x.id === wui.exp); h += `<div class="set" style="padding:6px"><b>Welt „${esc(w ? w.name : '')}“ speichern</b><div id="wexpmsg" style="margin:4px 0;color:#cbbfa9;font-size:13px">${esc(wui.expMsg || 'Speicher die Datei, oder kopier den Text und heb ihn auf (z. B. in einer Notiz). Mit „Welt laden“ holst du sie zurück, auch in einer neueren Version.')}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn y" data-w="expfile">💾 Als Datei speichern</button><button class="btn" data-w="expcopy">📋 Text kopieren</button><button class="btn" data-w="expno">Fertig</button></div><textarea id="wexptxt" readonly style="width:100%;height:70px;margin-top:6px;font-size:11px"></textarea></div>`; }
+  if (wui.imp) h += `<div class="set" style="padding:6px"><b>Welt laden</b><div style="margin:4px 0;color:#cbbfa9;font-size:13px">${esc(wui.impMsg || 'Wähl eine gespeicherte Welt-Datei aus, oder füg den kopierten Text unten ein. Die Welt kommt als neue Welt dazu, keine andere wird überschrieben.')}</div><input type="file" id="wimpfile" accept=".json,.txt,application/json,text/plain" style="max-width:100%"><textarea id="wimptxt" placeholder="Oder hier den Text einfügen" style="width:100%;height:70px;margin-top:6px;font-size:11px"></textarea><div style="display:flex;gap:6px;margin-top:4px"><button class="btn y" data-w="impgo">Laden</button><button class="btn" data-w="impno">Abbrechen</button></div></div>`;
+  h += `<div style="padding:6px"><button class="btn" data-w="neu">+ Neue Welt</button> <button class="btn" data-w="imp">📂 Welt laden</button> <button class="btn" data-w="prof">👤 ${esc(myName())}: Name und Skin</button></div>`;
   h += `<div style="padding:6px;border-top:1px solid #5a4a36"><b>Bei jemandem mitspielen</b><div style="display:flex;gap:6px;margin-top:6px"><input id="jcode" maxlength="12" placeholder="Code der Welt"><button class="btn y" data-w="join">Beitreten</button></div><div id="wjoin">${esc(wui.js || '')}</div></div>`;
   let canStore = false; try { localStorage.setItem('werkstatt_t', '1'); localStorage.removeItem('werkstatt_t'); canStore = true; } catch (e) { }
   if (!canStore) h += `<div id="wmem" style="color:#ffb84d">Achtung: Dein Browser erlaubt hier kein Speichern. Du kannst spielen, aber beim Schließen ist alles weg.</div>`; else h += `<div id="wmem">Speicher im Browser: ${tot < 1048576 ? Math.max(1, Math.round(tot / 1024)) + ' KB' : mb(tot) + ' MB'} von ungefähr 5 MB belegt (alle Welten zusammen).</div>`;
@@ -4250,6 +4272,15 @@ $('#worlds').addEventListener('click', e => {
   }
   if (a === 'set') { wui.set = id; wui.mp = null; } if (a === 'setno') wui.set = null; if (a === 'mp') wui.mp = b.dataset.m;
   if (a === 'setok') { const w = WORLDS.find(x => x.id === id); w.mp = wui.mp || w.mp || 'privat'; if (w.mp === 'oeffentlich') { w.code = normCode($('#wcode').value) || normCode(Math.random().toString(36).slice(2, 7)); w.wl = [...new Set($('#wwl').value.split(/[\n,]/).map(x => cleanName(x)).filter(x => x && x !== 'Spieler'))]; } saveWorlds(); wui.set = null; if (id === CUR && started && !GUEST) { netClose(); netStartGame(); } }
+  if (a === 'exp') { if (id === CUR && !GUEST && S) save(); wui.exp = id; wui.imp = false; wui.expMsg = ''; renderWorlds(); const t = worldExport(WORLDS.find(x => x.id === id)); $('#wexptxt').value = t || ''; if (!t) $('#wexpmsg').textContent = 'Diese Welt ist leer oder wurde noch nie gespeichert.'; return; }
+  if (a === 'expno') wui.exp = null;
+  if (a === 'expcopy') { const ta = $('#wexptxt'), t = ta.value; const ok = () => { $('#wexpmsg').textContent = 'Kopiert! Füg den Text irgendwo ein, wo du ihn aufhebst.'; }; ta.focus(); ta.select(); try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, () => { try { document.execCommand('copy'); ok(); } catch (_) { $('#wexpmsg').textContent = 'Der Text ist markiert: Lang drücken und „Kopieren“ wählen.'; } }); else { document.execCommand('copy'); ok(); } } catch (_) { $('#wexpmsg').textContent = 'Der Text ist markiert: Lang drücken und „Kopieren“ wählen.'; } return; }
+  if (a === 'expfile') { const w = WORLDS.find(x => x.id === wui.exp), t = $('#wexptxt').value; if (!w || !t) return; worldSaveFile('EasyBuild-' + (w.name || 'Welt').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/ +/g, '-') + '.json', t, m => { const el = $('#wexpmsg'); if (el) el.textContent = m; }); return; }
+  if (a === 'imp') { wui.imp = true; wui.exp = null; wui.impMsg = ''; }
+  if (a === 'impno') wui.imp = false;
+  if (a === 'impgo') { const f = $('#wimpfile').files && $('#wimpfile').files[0], txt = $('#wimptxt').value.trim(); const go = t => { const r = worldImport(t); wui.impMsg = r.msg; if (r.ok) wui.imp = false; renderWorlds(); if (r.ok) say(r.msg); };
+    if (f) { const rd = new FileReader(); rd.onload = () => go(String(rd.result || '')); rd.onerror = () => { wui.impMsg = 'Die Datei ließ sich nicht lesen.'; renderWorlds(); }; rd.readAsText(f); return; }
+    if (!txt) { wui.impMsg = 'Wähl zuerst eine Datei aus oder füg den Text ein.'; renderWorlds(); return; } go(txt); return; }
   if (a === 'prof') return openProf();
   if (a === 'join') { const c = $('#jcode').value; return netJoin(c, t => { wui.js = t; const el = $('#wjoin'); if (el) el.textContent = t; }); }
   if (a === 'neu') wui.neu = true; if (a === 'cancel') wui.neu = false; if (a === 'mode') { const nm = $('#wname').value; wui.mode = b.dataset.m; renderWorlds(); $('#wname').value = nm; return; }
