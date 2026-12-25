@@ -136,7 +136,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.22.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.22.1</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -2476,11 +2476,14 @@ function updGhost(a) {
 // ================================================================== Menüs
 const menuEl = $('#menu'), mbody = $('#mbody'), mtitle = $('#mtitle'), mtabs = $('#mtabs');
 let mstate = { ptab: 'kaufen', cat: 0, pick: null, qty: '1', btab: 'zeichnen', stroke: null, strokeDone: false };
-function openMenu(m, o) { menuOpen = m; mobj = o || null; mstate.pick = null; mstate.stroke = null; mstate.strokeDone = false; rebind = null; menuEl.classList.add('on'); btn.hand = btn.brk = false; looks.clear(); joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; if (document.pointerLockElement) document.exitPointerLock(); renderMenu(); if (m === 'bag') event('bag'); if (m === 'phone') event('phone'); }
+let menuOpenedAt = -1e9;
+function openMenu(m, o) { if (!menuOpen) menuOpenedAt = performance.now(); menuOpen = m; mobj = o || null; mstate.pick = null; mstate.stroke = null; mstate.strokeDone = false; rebind = null; menuEl.classList.add('on'); btn.hand = btn.brk = false; looks.clear(); joyId = null; joy = { x: 0, y: 0 }; joyK.style.transform = ''; if (document.pointerLockElement) document.exitPointerLock(); renderMenu(); if (m === 'bag') event('bag'); if (m === 'phone') event('phone'); }
 function closeMenu() { menuOpen = null; rebind = null; menuEl.classList.remove('on'); updBar(); if (started) lockMouse(); }
 function toggleMenu(m) { menuOpen === m ? closeMenu() : openMenu(m); }
-$('#mclose').onclick = closeMenu;
-menuEl.addEventListener('pointerdown', e => { if (e.target === menuEl) closeMenu(); });
+// Gerade geöffnet? Dann 1 s lang nicht per Tippen schließen (sonst trifft das Loslassen auf dem Tablet direkt „Schließen“)
+const menuFresh = () => performance.now() - menuOpenedAt < 1000;
+$('#mclose').onclick = () => { if (!menuFresh()) closeMenu(); };
+menuEl.addEventListener('pointerdown', e => { if (e.target === menuEl && !menuFresh()) closeMenu(); });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function needs(r, where) {
   const out = [];
