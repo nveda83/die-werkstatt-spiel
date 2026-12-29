@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.33.1</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.34.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -176,7 +176,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <div id="bar" class="b"></div>
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
   <div id="cmdbtns"></div>
-  <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
+  <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmt"></canvas><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
   <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
   <div id="layed" style="display:none"><div id="laypan"></div></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
@@ -1076,8 +1076,9 @@ const ACTIONS = [
   ['vor', 'Vorwärts', 'w', 'Laufen'], ['zurueck', 'Rückwärts', 's', 'Laufen'], ['links', 'Links', 'a', 'Laufen'], ['rechts', 'Rechts', 'd', 'Laufen'], ['jump', 'Springen', ' ', 'Laufen'], ['run', 'Rennen', 'shift', 'Laufen'],
   ['hand', 'Hinstellen / Sägen / Nageln (halten)', 'mouse0', 'Arbeiten'], ['brk', 'Abbauen (halten)', 'mouse2', 'Arbeiten'], ['use', 'Benutzen / Werkbank-Menü', 'f', 'Arbeiten'], ['rot', 'Drehen (halten + Maus = kippen)', 'r', 'Arbeiten'], ['throw', 'Werfen', 'q', 'Arbeiten'], ['ok', 'Festnageln beim Ausrichten', 'enter', 'Arbeiten'], ['undo', 'Zurück (letzten Schritt rückgängig)', 'z', 'Arbeiten'], ['fine', 'Feine Schritte (mit Mausrad an der Werkbank)', 'control', 'Arbeiten'],
   ['next', 'Nächstes Feld', 'wheeldown', 'Leiste'], ['prev', 'Voriges Feld', 'wheelup', 'Leiste'], ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ['slot' + i, 'Feld ' + i, String(i), 'Leiste']), ['handslot', 'Leere Hand (nochmal = zurück)', 'tab', 'Leiste'],
-  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'escape', 'Menüs'], ['karte', 'Karte und Wegpunkte', 'n', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
+  ['bag', 'Rucksack', 'e', 'Menüs'], ['phone', 'Handy', 'g', 'Menüs'], ['gmenu', 'Spielmenü (Name, Skin, Welt, Einstellungen)', 'escape', 'Menüs'], ['karte', 'Karte und Teleporter', 'm', 'Menüs'], ['tut', 'Tutorial an/aus', 't', 'Menüs'], ['keyhelp', 'Tastenhilfe oben rechts an/aus', 'h', 'Menüs']];
 S.opt.keys = Object.assign(Object.fromEntries(ACTIONS.map(a => [a[0], a[2]])), S.opt.keys || {});
+if (!S.opt.mapM) { S.opt.mapM = 1; if (S.opt.keys.karte === 'n' && !Object.values(S.opt.keys).includes('m')) S.opt.keys.karte = 'm'; } /* Karte jetzt auf M (Wunsch Waldemar) */
 if (!S.opt.escMenu) { S.opt.escMenu = 1; if (S.opt.keys.gmenu === 'm') S.opt.keys.gmenu = 'escape'; } /* Spielmenü jetzt auf Esc (Wunsch Waldemar) */
 const key = a => S.opt.keys[a];
 const keyName = k => !k ? '—' : ({ mouse0: 'Linksklick', mouse1: 'Mausrad-Klick', mouse2: 'Rechtsklick', mouse3: 'Maustaste 4', mouse4: 'Maustaste 5', wheelup: 'Mausrad hoch', wheeldown: 'Mausrad runter', backspace: 'Rücktaste', escape: 'Esc', capslock: 'Feststell', ' ': 'Leertaste', shift: 'Shift', control: 'Strg', alt: 'Alt', tab: 'Tab', enter: 'Enter', arrowup: 'Pfeil hoch', arrowdown: 'Pfeil runter', arrowleft: 'Pfeil links', arrowright: 'Pfeil rechts' }[k] || k.toUpperCase());
@@ -1437,6 +1438,9 @@ function gizTurn90() { if (!giz) return; const e = ents.get(giz.o.uid); setPlank
 
 // --- Hallen-Stücke
 const chunks = new Map();
+/* Wo du schon warst (für die Karte), je Welt extra gespeichert */
+const SEEN_KEY = SKEY + '_karte', SEEN = new Set((() => { try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })());
+let seenT = 0; function seenSave() { clearTimeout(seenT); seenT = setTimeout(() => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...SEEN])); } catch (_) { } }, 1500); }
 const floorTex = (() => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
   x.fillStyle = '#9a9283'; x.fillRect(0, 0, 256, 256); const r = rng(3);
@@ -1484,6 +1488,7 @@ let lastChunk = null;
 function chunkLoad() {
   const cx = Math.floor(pos.x / CH), cz = Math.floor(pos.z / CH), key = cx + ',' + cz;
   if (lastChunk === key) return; lastChunk = key;
+  { let add = false; for (let a = cx - 2; a <= cx + 2; a++) for (let b = cz - 2; b <= cz + 2; b++) { const k = a + ',' + b; if (!SEEN.has(k)) { SEEN.add(k); add = true; } } if (add) seenSave(); }
   for (const [k, c] of chunks) { const [a, b] = k.split(',').map(Number); if (Math.abs(a - cx) > 2 || Math.abs(b - cz) > 2) { scene.remove(c.g); c.piles.forEach(p => pickables.delete(p)); chunks.delete(k); } }
   for (let a = cx - 2; a <= cx + 2; a++) for (let b = cz - 2; b <= cz + 2; b++) if (!chunks.has(a + ',' + b)) chunks.set(a + ',' + b, makeChunk(a, b));
 }
@@ -1857,7 +1862,7 @@ const anyOn = id => () => [...objs.values()].some(o => o.id === id && powered.ha
 const linked = (id, n = 1) => () => [...objs.values()].filter(o => o.id === id && (o.jn || []).length).length >= n;
 const TUT2 = [
   ['Renn ein Stück: {Knopf „Rennen“|Shift halten oder W zweimal}.', flag('run')],
-  ['Öffne die große Karte ({Knopf „Karte“|Taste N}) und mach sie wieder zu.', flag('map')],
+  ['Öffne die große Karte ({Minimap oben rechts antippen|Taste M}) und mach sie wieder zu.', flag('map')],
   ['Nimm die leere Hand: Tipp in der Leiste auf ✋{| oder drück Tab}.', () => S.sel === -1],
   ['Wirf etwas weg: Nimm ein Teil in die Hand und {tipp „Werfen“|drück Q}.', flag('throw')],
   ['Öffne das Spielmenü ({☰ Menü|Taste Esc}).', () => menuOpen === 'game'],
@@ -3510,7 +3515,7 @@ const WP_COL = ['#e8443a', '#3a8de8', '#3fbf5a', '#e8a33a', '#a64ee8', '#e83ab8'
 function wpDraw() { while (wpG.children.length) wpG.remove(wpG.children[0]); for (const w of S.wp) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 30, 6), new THREE.MeshBasicMaterial({ color: w.c, transparent: true, opacity: .35, depthWrite: false })); m.position.set(w.p[0], w.p[1] + 15, w.p[2]); wpG.add(m); const d = new THREE.Mesh(new THREE.OctahedronGeometry(.25), new THREE.MeshBasicMaterial({ color: w.c })); d.position.set(w.p[0], w.p[1] + 2.4, w.p[2]); wpG.add(d); } }
 function mmInit() {
   if (MM.r || MM.err) return !!MM.r;
-  try { MM.r = new THREE.WebGLRenderer({ canvas: $('#mmc'), antialias: false }); MM.r.setPixelRatio(1); MM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200); MM.cam.up.set(0, 0, 1); } catch (e) { MM.err = true; MM.r = null; $('#mm').style.display = 'none'; }
+  try { MM.r = new THREE.WebGLRenderer({ canvas: $('#mmc'), antialias: false, alpha: true }); MM.r.setPixelRatio(1); MM.r.setClearColor(0x000000, 0); MM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200); MM.cam.up.set(0, 0, 1); } catch (e) { MM.err = true; MM.r = null; $('#mm').style.display = 'none'; }
   return !!MM.r;
 }
 // Welt -> Bildpunkt (oben = +z, rechts = -x wie im Spiel)
@@ -3521,7 +3526,11 @@ function mmRender() {
   const c = $('#mmc'); if (c.width !== W || c.height !== H) MM.r.setSize(W, H, false);
   const k = half / (Math.min(W, H) / 2), cam = MM.cam; cam.left = -W / 2 * k; cam.right = W / 2 * k; cam.top = H / 2 * k; cam.bottom = -H / 2 * k; cam.updateProjectionMatrix();
   cam.position.set(MM.cx, 600, MM.cz); cam.lookAt(MM.cx, 0, MM.cz);
-  const fog = scene.fog, bg = scene.background, hv = handG.visible; scene.fog = null; scene.background = MAP_BG; handG.visible = false;
+  { /* erkundete Gegend: überall, wo du schon warst, ist Boden; der Rest bleibt dunkel */
+    const t = $('#mmt'); if (t.width !== W || t.height !== H) { t.width = W; t.height = H; } const g = t.getContext('2d'), kk = Math.min(W, H) / 2 / half; g.fillStyle = '#3b362e'; g.fillRect(0, 0, W, H); g.fillStyle = '#c6bda8';
+    const a0 = Math.floor((MM.cx - W / 2 / kk) / CH) - 1, a1 = Math.ceil((MM.cx + W / 2 / kk) / CH), b0 = Math.floor((MM.cz - H / 2 / kk) / CH) - 1, b1 = Math.ceil((MM.cz + H / 2 / kk) / CH);
+    if ((a1 - a0) * (b1 - b0) < 40000) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) if (SEEN.has(a + ',' + b)) { const [x1, y1] = mmXY(a * CH, b * CH, W, H, half, MM.cx, MM.cz), [x2, y2] = mmXY(a * CH + CH, b * CH + CH, W, H, half, MM.cx, MM.cz); g.fillRect(Math.min(x1, x2) - .5, Math.min(y1, y2) - .5, Math.abs(x2 - x1) + 1, Math.abs(y2 - y1) + 1); } }
+  const fog = scene.fog, bg = scene.background, hv = handG.visible; scene.fog = null; scene.background = null; handG.visible = false;
   try { MM.r.render(scene, cam); } finally { scene.fog = fog; scene.background = bg; handG.visible = hv; }
   const o = $('#mmo'); if (o.width !== W || o.height !== H) { o.width = W; o.height = H; } const g = o.getContext('2d'); g.clearRect(0, 0, W, H);
   const P = (x, z) => mmXY(x, z, W, H, half, MM.cx, MM.cz);
@@ -3529,17 +3538,19 @@ function mmRender() {
   g.font = 'bold ' + (MM.big ? 13 : 10) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
   for (const t of tlList()) { const [x, y] = P(t.p.x, t.p.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = t.c; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, MM.big ? 8 : 5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, MM.big ? 3 : 2, 0, 7); g.fill(); g.lineWidth = 3; if (MM.big) { g.strokeStyle = '#000a'; g.strokeText(t.n, x, y - 13); g.fillStyle = '#fff'; g.fillText(t.n, x, y - 13); } }
   for (const w of S.wp) { const [x, y] = P(w.p[0], w.p[2]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = w.c; g.strokeStyle = '#000a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y - 12); g.arc(x, y - 13, 6, Math.PI, 0); g.lineTo(x, y); g.fill(); g.stroke(); if (MM.big) { g.strokeText(w.n, x, y - 22); g.fillStyle = '#fff'; g.fillText(w.n, x, y - 22); } }
-  if (NET) for (const { pr } of NET.t.peers()) { if (!pr || !Array.isArray(pr.p) || pr.p.length !== 3) continue; const [x, y] = P(+pr.p[0] || 0, +pr.p[2] || 0); g.fillStyle = '#4fb3e8'; g.strokeStyle = '#000'; g.beginPath(); g.arc(x, y, MM.big ? 6 : 4, 0, 7); g.fill(); g.stroke(); if (MM.big) { const n = cleanName(pr.n); g.strokeText(n, x, y - 10); g.fillStyle = '#fff'; g.fillText(n, x, y - 10); } }
-  { const [x, y] = P(pos.x, pos.z), a = Math.atan2(-Math.cos(yaw), -Math.sin(yaw)), s = MM.big ? 11 : 8; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#ffc21a'; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .7, s * .65); g.lineTo(-s * .35, 0); g.lineTo(-s * .7, -s * .65); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  if (NET) for (const { pr } of NET.t.peers()) { if (!pr || !Array.isArray(pr.p) || pr.p.length !== 3) continue; const [x, y] = P(+pr.p[0] || 0, +pr.p[2] || 0); mmArrow(g, x, y, +pr.y || 0, MM.big ? 10 : 7, '#4fb3e8'); if (MM.big) { const n = cleanName(pr.n); g.strokeText(n, x, y - 10); g.fillStyle = '#fff'; g.fillText(n, x, y - 10); } }
+  { const [x, y] = P(pos.x, pos.z); mmArrow(g, x, y, yaw, MM.big ? 11 : 8, '#ffc21a'); }
 }
+function mmArrow(g, x, y, yw, s, col) { const a = Math.atan2(-Math.cos(yw), -Math.sin(yw)); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .7, s * .65); g.lineTo(-s * .35, 0); g.lineTo(-s * .7, -s * .65); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 const MAP_BG = new THREE.Color('#c6bda8');
 function mmShow() { $('#mm').style.display = S.opt.mm === false ? 'none' : ''; }
 mmShow();
 function mmTick(dt) { MM.t -= dt; if (MM.t > 0) return; MM.t = MM.big ? .4 : .25; if (MM.big || $('#mm').offsetParent) mmRender(); }
 function mapSide() {
   const TL = tlList(); let h = `<div class="row"><span><b>Teleporter</b> <small style="color:#cbbfa9">auf der Karte antippen oder hier „Hin“</small></span></div>`;
+  if (TL.length > 1) h += `<div class="row"><input id="tlq" placeholder="🔍 Teleporter suchen…" autocomplete="off"></div><p id="tlnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Teleporter mit diesem Namen.</p>`;
   if (!TL.length && !S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
-  for (const t of TL) h += `<div class="row"><span><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(t.p.x - pos.x, t.p.z - pos.z))} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
+  for (const t of [...TL].sort((a, b) => Math.hypot(a.p.x - pos.x, a.p.z - pos.z) - Math.hypot(b.p.x - pos.x, b.p.z - pos.z))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(t.p.x - pos.x, t.p.z - pos.z))} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
   for (const w of S.wp) h += `<div class="row"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn y" data-wtp="${esc(w.id)}">Teleportieren</button><button class="btn" data-wdl="${esc(w.id)}">Löschen</button></div>`;
   $('#mapside').innerHTML = h;
 }
@@ -3557,9 +3568,12 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
 {
   $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
   $('#mapbig').addEventListener('pointerdown', e => e.stopPropagation());
+  $('#mapbig').addEventListener('input', e => { if (e.target.id !== 'tlq') return; const q = e.target.value.trim().toLowerCase(); let n = 0; for (const r of $('#mapside').querySelectorAll('[data-tln]')) { const ok = !q || r.dataset.tln.includes(q); r.style.display = ok ? '' : 'none'; if (ok) n++; }
+    const no = $('#tlnone'); if (no) no.style.display = n ? 'none' : ''; const first = q && [...$('#mapside').querySelectorAll('[data-tln]')].find(r => r.style.display !== 'none'); if (first) { const t = tlList().find(x => x.uid === first.querySelector('[data-tsee]').dataset.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.t = 0; } } });
   $('#mapbig').addEventListener('click', e => {
-    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp]'); if (!b) return; const d = b.dataset;
+    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee]'); if (!b) return; const d = b.dataset;
     if (d.ttp) { const t = tlList().find(x => x.uid === d.ttp); if (t) { tlGo(t); mapClose(); } return; }
+    if (d.tsee) { const t = tlList().find(x => x.uid === d.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.bigHalf = Math.min(MM.bigHalf, 40); MM.t = 0; } return; }
     if (d.mp === 'x') return mapClose();
     if (d.mp === 'in') { MM.bigHalf = Math.max(8, MM.bigHalf / 1.5); MM.t = 0; }
     if (d.mp === 'out') { MM.bigHalf = Math.min(600, MM.bigHalf * 1.5); MM.t = 0; }
@@ -3583,7 +3597,7 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
     if (best) { if (best.uid) tlGo(best); else wpGo(best); mapClose(); } };
   hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up);
   hold.addEventListener('wheel', e => { e.preventDefault(); MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * (e.deltaY > 0 ? 1.2 : 1 / 1.2))); MM.t = 0; }, { passive: false });
-  addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n' || e.key.toLowerCase() === 'm') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
   wpDraw();
 }
 // --- Eigene Kurzbefehle: Aktion wählen, am PC eine Taste, auf Tablet/Handy ein eigener Knopf mit Namen
