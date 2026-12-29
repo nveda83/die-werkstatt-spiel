@@ -51,7 +51,7 @@ body.desk #pad,body.desk #joy,body.desk #topr{display:none}
 #tpbox{position:absolute;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:#211c17ee;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:6;text-align:center;max-width:90vw}#tpbox .btn{margin:6px 4px 0;pointer-events:auto}#tptxt{font-weight:700}
 #layed{position:fixed;inset:0;z-index:30;background:#0002;touch-action:none;pointer-events:auto}#layed *{pointer-events:auto}.layon{outline:2px dashed #ffc21acc!important;outline-offset:2px}.laysel{outline:3px solid #ffc21a!important}#laypan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);max-height:80vh;overflow:auto;background:#211c17f2;border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-size:14px}#laypan .hd{font-weight:800;cursor:move;padding:4px 0;user-select:none}#laypan .row{display:flex;align-items:center;gap:8px;margin:3px 0;padding:3px 8px;min-height:0}#laypan .btn{padding:5px 10px;min-height:0;height:auto;font-size:13px}#laypan.fade{opacity:.25}body.laymode #pause{display:none!important}#laypan .row>span{flex:1}#laypan input[type=color]{width:44px;height:30px;padding:0;border:0;background:none}#laypan input[type=range]{flex:1.4}#laypan .btn{margin:3px 2px}#laypan small{color:#cbbfa9}
 #mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:132px;height:132px;border-radius:12px;overflow:hidden;border:2px solid #fffa;background:#c6bda8;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px #0008}body.desk #mm{top:calc(84px + env(safe-area-inset-top))}#mmw,#mapholder>#mmw{position:relative;width:100%;height:100%}#mmw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#c6bda8}#mapside{max-height:34vh;overflow:auto;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
+#mapbig{position:fixed;inset:0;z-index:25;background:#16120ef2;display:flex;flex-direction:column;pointer-events:auto}#mapbar{display:flex;gap:6px;align-items:center;padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}#mapbar .btn{margin:0}#mapholder{flex:1;position:relative;touch-action:none;margin:0 10px;border-radius:10px;overflow:hidden;background:#c6bda8}#mapmain{flex:1;display:flex;min-height:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#mapmain>#mapholder{margin:0 0 0 10px}#mapside{width:min(380px,36%);overflow:auto;padding:0 calc(12px + env(safe-area-inset-right)) 6px 12px}#mapside h4{margin:4px 0 2px;font-size:16px}@media (max-aspect-ratio:4/5){#mapmain{flex-direction:column}#mapmain>#mapholder{margin:0 10px}#mapside{width:auto;max-height:38vh;padding-top:6px}}#mapside .row{display:flex;align-items:center;gap:6px;margin:4px 0}#mapside .row>span{flex:1}#mapside .btn{margin:0}#mapside input{flex:1;min-width:0}
 .cmdb{position:absolute;left:calc(170px + env(safe-area-inset-left));width:60px;height:60px;font-size:11px;pointer-events:auto}body.desk .cmdb{display:none}
 #gmdesk{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:none}body.desk #gmdesk{display:block}
 #keys{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right;font-size:13px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;display:none;background:#0004;padding:4px 8px;border-radius:8px}
@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.35.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.36.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -177,7 +177,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
   <div id="cmdbtns"></div>
   <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmt"></canvas><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
-  <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><button class="btn" data-mp="wp">📍 Wegpunkt</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
+  <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><button class="btn" data-mp="wp">📍 Wegpunkt</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapmain"><div id="mapholder"></div><div id="mapside"></div></div></div>
   <div id="layed" style="display:none"><div id="laypan"></div></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
   <button class="pill b" id="gmdesk" data-k="gmenu">☰ Menü</button>
@@ -510,6 +510,7 @@ item('lagerkiste', 'Lagerkiste', 'moebel', 25, CHEST, { place: 'big', foot: [2, 
 item('holzkiste', 'Holzkiste (zum Reinlegen)', 'moebel', 8, CRATE, { place: 'plank', real: true, sz: [.5, .35, .35], store: 12, stack: 10, ab: 'HK' });
 item('zollstock', 'Zollstock', 'tool', 4, [P('cube', [0, 0, 0], [1, .1, .14], '#f2d64b'), ...[-.3, -.1, .1, .3].map(x => P('cube', [x, 0, 0], [.015, .11, .15], '#222222'))], { measure: true, stack: 1, max: 1, sz: [.22, .22, .22], ab: 'ZS' });
 item('stichsaege', 'Lochsäge (Stichsäge)', 'tool', 35, [P('cube', [0, .12, 0], [.6, .32, .26], '#2a7fd4'), P('cube', [-.1, .3, 0], [.3, .1, .2], DARK), P('cube', [.15, -.15, 0], [.04, .36, .1], '#c8d0d5')], { jig: true, stack: 1, max: 1, sz: [.25, .25, .25], ab: 'LS' });
+item('lenkstange', 'Lenkstange', 'mech', 3, [P('cyl', [0, 0, 0], [1, 1, 1], '#8f989d', { rot: [0, 0, 90] }), P('cyl', [-.47, 0, 0], [1.6, .06, 1.6], DARK, { rot: [0, 0, 90] }), P('cyl', [.47, 0, 0], [1.6, .06, 1.6], DARK, { rot: [0, 0, 90] })], { place: 'plank', real: true, sz: [.5, .03, .03], stack: 20, ab: 'LSt' });
 item('lenkgelenk', 'Lenkgelenk', 'mech', 6, [P('cyl', [0, 0, 0], [.55, 1, .55], '#8f989d'), P('cube', [0, 0, .32], [.35, .3, .55], '#555555'), P('cyl', [0, .45, 0], [.7, .1, .7], DARK)], { place: 'plank', real: true, sz: [.08, .12, .08], stack: 20, ab: 'LG' });
 const BENCH = [];
 for (const x of [-.45, .45]) for (const z of [-.4, .4]) BENCH.push(P('cube', [x, -.1, z], [.07, .8, .14], '#8b5a2b'));
@@ -1048,7 +1049,7 @@ const SKEY = GUEST ? 'werkstatt_gast_' + GUEST.code : WORLD.legacy ? 'werkstatt_
 let noSave = false;
 const bestTool = k => { const L = TOOLS[k][2]; return ['t:' + k + ':' + (L.length - 1), 1, L[L.length - 1][2]]; };
 const CREATIVE_INV = () => [bestTool('saege'), bestTool('hammer'), bestTool('schrauber'), bestTool('metallsaege'), bestTool('zange'), bestTool('loet'), ['kabel', 100, null], ['holz:100', 20, null], ['mauerziegel', 60, null],
-  ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null], ['zollstock', 1, 1], ['stichsaege', 1, 1], ['lenkgelenk', 4, null], ['holzkiste', 4, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
+  ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null], ['zollstock', 1, 1], ['stichsaege', 1, 1], ['lenkgelenk', 4, null], ['lenkstange', 8, null], ['holzkiste', 4, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
 function fresh() {
   if (CREATIVE && !GUEST) { const inv = Array(40).fill(null); CREATIVE_INV().forEach((x, i) => inv[i] = x); return { v: 1, money: 1e9, earned: 0, built: 0, p: [2, 0, -3], yaw: 0, pitch: 0, inv, sel: 0, objs: [{ uid: 'o1', t: 'big', id: 'werkbank', c: [2, 0, 4], r: 0, board: null, cut: 30 }], cables: [], ground: [], taken: {}, seed: Math.floor(Math.random() * 1e6), uid: 5, tut: 0, tutOff: false, giftCreative: 1, opt: { look: 1, fov: 75, hands: true } }; }
   const inv = Array(40).fill(null);
@@ -1526,6 +1527,7 @@ function hullsOf(o) {
   else if (info(o.id).hullParts) { const M = g.matrixWorld; for (const [, ps, sc] of info(o.id).parts) { const vs = []; for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) vs.push(new THREE.Vector3(ps[0] + x * sc[0], ps[1] + y * sc[1], ps[2] + z * sc[2]).applyMatrix4(M)); const ax = [QX, QY, QZ].map(a => a.clone().transformDirection(M)); h.push(mkHull(vs, ax, ax)); } }
   else if (info(o.id).disc) { const M = g.matrixWorld, vs = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; for (const z of [-.5, .5]) vs.push(new THREE.Vector3(Math.cos(a) * .5, Math.sin(a) * .5, z).applyMatrix4(M)); }
     const ax = [QZ.clone().transformDirection(M)], ed = [QZ.clone().transformDirection(M)]; for (let i = 0; i < 12; i++) { const a = (i + .5) * Math.PI / 6; ax.push(new THREE.Vector3(Math.cos(a), Math.sin(a), 0).transformDirection(M)); ed.push(new THREE.Vector3(-Math.sin(a), Math.cos(a), 0).transformDirection(M)); } h.push(mkHull(vs, ax, ed)); }
+  else if (!/^(holz|metall|stk):/.test(o.id) && (info(o.id).parts || []).length > 1) { const M = g.matrixWorld; for (const [shp, ps, sc, , op] of info(o.id).parts) { const pm = new THREE.Matrix4().multiplyMatrices(M, partMatrix(ps, sc, (op || {}).rot)), hl = partHull(shp, pm), b = hl.b; if (Math.min(b[3] - b[0], b[4] - b[1], b[5] - b[2]) >= .008) h.push(hl); } } /* Motor, Batterie, Sitz usw.: Hitbox aus den echten Bauteilen */
   else { const M = g.matrixWorld, vs = []; for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) vs.push(new THREE.Vector3(x, y, z).applyMatrix4(M)); const ax = [QX, QY, QZ].map(a => a.clone().transformDirection(M)); h.push(mkHull(vs, ax, ax)); }
   HULLS.set(o.uid, h); return h;
 }
@@ -1535,14 +1537,24 @@ function hullHits(hl, mn, mx) {
   for (const a of hl.ax) { let lo = 1e9, hi = -1e9; for (const v of hl.v) { const d = v.x * a.x + v.y * a.y + v.z * a.z; if (d < lo) lo = d; if (d > hi) hi = d; } const c = cx * a.x + cy * a.y + cz * a.z, r = hx * Math.abs(a.x) + hy * Math.abs(a.y) + hz * Math.abs(a.z); if (c + r <= lo + 1e-5 || c - r >= hi - 1e-5) return false; }
   return true;
 }
+/* Genaue Form eines Bauteils: Zylinder und Kugeln als Zwölfeck-Säule, alles andere als gedrehter Quader */
+function partHull(shp, pm) {
+  const nm = new THREE.Matrix3().getNormalMatrix(pm), N = v => v.clone().applyMatrix3(nm).normalize(), Dd = v => v.clone().transformDirection(pm);
+  if (shp === 'cyl' || shp === 'sphere') { const vs = [], ax = [N(QY)], ed = [Dd(QY)];
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; for (const y of [-.5, .5]) vs.push(new THREE.Vector3(Math.cos(a) * .5, y, Math.sin(a) * .5).applyMatrix4(pm)); const m = (i + .5) * Math.PI / 6; ax.push(N(new THREE.Vector3(Math.cos(m), 0, Math.sin(m)))); ed.push(Dd(new THREE.Vector3(-Math.sin(m), 0, Math.cos(m)))); }
+    return mkHull(vs, ax, ed); }
+  const vs = []; for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) vs.push(new THREE.Vector3(x, y, z).applyMatrix4(pm));
+  return mkHull(vs, [N(QX), N(QY), N(QZ)], [Dd(QX), Dd(QY), Dd(QZ)]);
+}
 function partBoxes(o) {
   let L = PBOX.get(o.uid); if (L) return L; const e = ents.get(o.uid); if (!e) return []; L = [];
   e.updateMatrixWorld(true); const f = info(o.id), M = e.userData.geo.matrixWorld, parts = o.t !== 'plank' && f.blockParts || f.parts;
-  for (const [, pos, sc, , op] of parts) {
+  L.h = [];
+  for (const [shp, pos, sc, , op] of parts) {
     const pm = new THREE.Matrix4().multiplyMatrices(M, partMatrix(pos, sc, op.rot)), b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
     for (const x of [-.5, .5]) for (const y of [-.5, .5]) for (const z of [-.5, .5]) { const v = new THREE.Vector3(x, y, z).applyMatrix4(pm); b[0] = Math.min(b[0], v.x); b[1] = Math.min(b[1], v.y); b[2] = Math.min(b[2], v.z); b[3] = Math.max(b[3], v.x); b[4] = Math.max(b[4], v.y); b[5] = Math.max(b[5], v.z); }
     if (Math.min(b[3] - b[0], b[4] - b[1], b[5] - b[2]) < .008) continue; // Aufkleber, Fugen usw. zählen nicht
-    L.push(b);
+    L.push(b); L.h.push(partHull(shp, pm));
   }
   PBOX.set(o.uid, L); return L;
 }
@@ -1550,7 +1562,7 @@ function boxes(mn, mx) {
   const out = [], seen = new Set();
   for (let ix = Math.floor(mn.x / CELL) - 1; ix <= Math.floor(mx.x / CELL) + 1; ix++) for (let iy = Math.max(0, Math.floor(mn.y / CELL) - 1); iy <= Math.floor(mx.y / CELL) + 1; iy++) for (let iz = Math.floor(mn.z / CELL) - 1; iz <= Math.floor(mx.z / CELL) + 1; iz++) {
     const u = cells.get(ck(ix, iy, iz)); if (!u || seen.has(u)) continue; seen.add(u); const o = objs.get(u); if (!o || !solidH(o)) continue;
-    for (const bx of partBoxes(o)) if (mn.x < bx[3] && mx.x > bx[0] && mn.y < bx[4] && mx.y > bx[1] && mn.z < bx[5] && mx.z > bx[2]) out.push(bx);
+    const PL = partBoxes(o); for (let i = 0; i < PL.length; i++) { const bx = PL[i]; if (mn.x < bx[3] && mx.x > bx[0] && mn.y < bx[4] && mx.y > bx[1] && mn.z < bx[5] && mx.z > bx[2] && (!PL.h || !PL.h[i] || hullHits(PL.h[i], mn, mx))) out.push(bx); }
   }
   for (const o of objs.values()) if (o.t === 'plank' && o._box && !o._drv) { const b = o._box; if (mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2]) for (const hl of hullsOf(o)) if (hullHits(hl, mn, mx)) out.push(hl.b); }
   for (let cx = Math.floor(mn.x / CH); cx <= Math.floor(mx.x / CH); cx++) for (let cz = Math.floor(mn.z / CH); cz <= Math.floor(mx.z / CH); cz++) { }
@@ -1936,8 +1948,9 @@ const TUT2 = [
   ['Setz dich in dein Auto und fahr los!', flag('drive')],
   ['Fahr eine Kurve mit links/rechts.', flag('steerdrive')],
   ['Lenkung: Kauf ein Lenkgelenk (Mechanik) und setz es seitlich an den Rahmen.', linked('lenkgelenk')],
-  ['Setz ein Rad an das Lenkgelenk. Das Lenkrad muss nur irgendwo auf dem Rahmen sitzen, ein Kabel braucht es nicht.', () => [...objs.values()].some(o => info(o.id).wheel && (o.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk'))],
-  ['Fahr eine Kurve und schau, wie das Rad am Lenkgelenk einschlägt.', () => TF.has('steerdrive') && [...objs.values()].some(o => info(o.id).wheel && (o.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk'))],
+  ['Setz ein Rad an das Lenkgelenk.', () => [...objs.values()].some(o => info(o.id).wheel && (o.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk'))],
+  ['Verbinde Lenkrad und Lenkgelenk mit Lenkstangen (Mechanik): Stange ans Lenkrad setzen, weitere Stangen daran, bis eine das Gelenk berührt.', () => [...objs.values()].some(o => o.id === 'lenkrad' && steeredJoints(groupOf(o)).size)],
+  ['Fahr eine Kurve und schau, wie das Rad am Lenkgelenk einschlägt.', () => TF.has('steerdrive') && [...objs.values()].some(o => o.id === 'lenkrad' && steeredJoints(groupOf(o)).size)],
   ['Fahr rückwärts.', flag('reverse')],
   ['Fahr 50 m weit.', () => (S.driven || 0) >= 50],
   ['Verkauf etwas im Handy.', flag('sell')],
@@ -1951,7 +1964,6 @@ const TUT2 = [
   ['Bau etwas Großes: 30 Teile mehr als jetzt.', (d, b) => d.n >= b.n + 30],
   ['Bau ein kleines Haus mit Tür, Fenster und mindestens 20 Steinen.', d => Object.keys(d.o).some(k => /tuer/.test(k)) && Object.keys(d.o).some(k => /fenster/.test(k)) && ['mauerziegel', 'ziegel', 'klinker', 'kalksandstein', 'porenbeton', 'sandstein', 'naturstein', 'granit', 'schalstein', 'beton', 'holzblock'].reduce((a, k) => a + (d.o[k] || 0), 0) >= 20],
   ['Kauf Sperrholz und leg eine Platte hin.', more('sperrholz')],
-  ['Bau eine Treppe aus 3 Stufen.', more('treppe', 3)],
   ['Bau ein Teil ab und stell es woanders wieder hin.', () => TF.has('dismantle') && TF.has('place')],
   ['Kauf eine bessere Säge (Stufe 2 oder 3).', d => Object.keys(d.i).some(k => /^t:saege:[12]/.test(k))],
   ['Kauf eine Metallsäge.', d => Object.keys(d.i).some(k => /^t:metallsaege/.test(k))],
@@ -3562,15 +3574,26 @@ function mmShow() { $('#mm').style.display = S.opt.mm === false ? 'none' : ''; }
 mmShow();
 function mmTick(dt) { MM.t -= dt; if (MM.t > 0) return; MM.t = MM.big ? .4 : .25; if (MM.big || $('#mm').offsetParent) mmRender(); }
 function mapSide() {
-  const TL = tlList(); let h = `<div class="row"><span><b>Teleporter</b> <small style="color:#cbbfa9">auf der Karte antippen oder hier „Hin“</small></span></div>`;
-  if (TL.length > 1) h += `<div class="row"><input id="tlq" placeholder="🔍 Teleporter suchen…" autocomplete="off"></div><p id="tlnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Teleporter mit diesem Namen.</p>`;
-  if (!TL.length && !S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
-  for (const t of [...TL].sort((a, b) => Math.hypot(a.p.x - pos.x, a.p.z - pos.z) - Math.hypot(b.p.x - pos.x, b.p.z - pos.z))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(t.p.x - pos.x, t.p.z - pos.z))} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
-  h += `<div class="row" style="margin-top:8px"><span><b>Wegpunkte</b> <small style="color:#cbbfa9">${MM.wpMode ? '<b style="color:#ffc21a">Tipp jetzt auf die Karte, wo der Wegpunkt hin soll.</b>' : '„📍 Wegpunkt“ oben, dann auf die Karte tippen. Wegpunkt antippen = bearbeiten.'}</small></span></div>`;
-  for (const w of S.wp) { if (w.id === MM.wpSel) { h += `<div class="row" style="background:#ffffff14;border-radius:8px;padding:4px"><input id="wpn" value="${esc(w.n)}" maxlength="24" placeholder="Name"><button class="btn" data-wdl="${esc(w.id)}">Löschen</button><button class="btn y" data-wok="1">Fertig</button></div><div class="row">${WP_COL.map(c => `<button class="btn" data-wcol="${c}" style="width:34px;height:34px;padding:0;background:${c};border:${c === w.c ? '3px solid #fff' : '1px solid #0008'}"></button>`).join('')}</div>`; continue; }
-    h += `<div class="row"><span data-wsee="${esc(w.id)}" style="cursor:pointer"><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn" data-wed="${esc(w.id)}">Bearbeiten</button></div>`; }
-  $('#mapside').innerHTML = h;
+  const TL = tlList(), dist = p => Math.round(Math.hypot(p[0] - pos.x, p[2] - pos.z));
+  let h = `<h4>Teleporter</h4><div class="row"><input id="tlq" placeholder="🔍 Teleporter suchen…" autocomplete="off" value="${esc(MM.tq || '')}"></div>`;
+  if (!TL.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
+  for (const t of [...TL].sort((a, b) => dist(a.p.toArray()) - dist(b.p.toArray()))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${dist(t.p.toArray())} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
+  h += `<p id="tlnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Teleporter mit diesem Namen.</p>`;
+  h += `<h4 style="margin-top:14px">Wegpunkte</h4><div class="row"><input id="wpq" placeholder="🔍 Wegpunkte suchen…" autocomplete="off" value="${esc(MM.wq || '')}"></div>`;
+  h += `<p style="color:#cbbfa9;margin:4px 0;font-size:13px">${MM.wpMode ? '<b style="color:#ffc21a">Tipp jetzt auf die Karte, wo der Wegpunkt hin soll.</b>' : '„📍 Wegpunkt“ oben, dann auf die Karte tippen. Wegpunkt antippen = bearbeiten.'}</p>`;
+  for (const w of [...S.wp].sort((a, b) => dist(a.p) - dist(b.p))) { if (w.id === MM.wpSel) { h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}" style="background:#ffffff14;border-radius:8px;padding:4px;flex-wrap:wrap"><input id="wpn" value="${esc(w.n)}" maxlength="24" placeholder="Name"><button class="btn" data-wdl="${esc(w.id)}">Löschen</button><button class="btn y" data-wok="1">Fertig</button><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%">${WP_COL.map(c => `<button class="btn" data-wcol="${c}" style="width:34px;height:34px;padding:0;background:${c};border:${c === w.c ? '3px solid #fff' : '1px solid #0008'}"></button>`).join('')}</div></div>`; continue; }
+    h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}"><span data-wsee="${esc(w.id)}" style="cursor:pointer"><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${dist(w.p)} m</small></span><button class="btn" data-wed="${esc(w.id)}">Bearbeiten</button></div>`; }
+  h += `<p id="wpnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Wegpunkt mit diesem Namen.</p>`;
+  $('#mapside').innerHTML = h; mapFilter('t', false); mapFilter('w', false);
 }
+function mapFilter(k, jump) { /* Suche in Teleportern (t) oder Wegpunkten (w); beim Tippen springt die Karte zum ersten Treffer */
+  const q = ((k === 't' ? MM.tq : MM.wq) || '').trim().toLowerCase(), rows = [...$('#mapside').querySelectorAll(k === 't' ? '[data-tln]' : '[data-wln]')]; let first = null;
+  for (const r of rows) { const ok = !q || r.dataset[k === 't' ? 'tln' : 'wln'].includes(q); r.style.display = ok ? '' : 'none'; if (ok && !first) first = r; }
+  const no = $(k === 't' ? '#tlnone' : '#wpnone'); if (no) no.style.display = q && !first ? '' : 'none';
+  if (!jump || !q || !first) return; let p = null;
+  if (k === 't') { const s = first.querySelector('[data-tsee]'), t = s && tlList().find(x => x.uid === s.dataset.tsee); if (t) p = [t.p.x, t.p.z]; }
+  else { const s = first.querySelector('[data-wsee],[data-wdl]'), id = s && (s.dataset.wsee || s.dataset.wdl), w = S.wp.find(x => x.id === id); if (w) p = [w.p[0], w.p[2]]; }
+  if (p) { MM.follow = false; MM.cx = p[0]; MM.cz = p[1]; MM.t = 0; } }
 function mapOpen() { event('map'); if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
 function mapClose() { MM.big = false; $('#mm').appendChild($('#mmw')); $('#mapbig').style.display = 'none'; closeMenu(); MM.t = 0; }
 const TL_COL = ['#36d1e8', '#e8443a', '#3fbf5a', '#f2c230', '#a64ee8', '#e83ab8', '#ffffff', '#f08a24'];
@@ -3585,8 +3608,7 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
 {
   $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
   $('#mapbig').addEventListener('pointerdown', e => e.stopPropagation());
-  $('#mapbig').addEventListener('input', e => { if (e.target.id !== 'tlq') return; const q = e.target.value.trim().toLowerCase(); let n = 0; for (const r of $('#mapside').querySelectorAll('[data-tln]')) { const ok = !q || r.dataset.tln.includes(q); r.style.display = ok ? '' : 'none'; if (ok) n++; }
-    const no = $('#tlnone'); if (no) no.style.display = n ? 'none' : ''; const first = q && [...$('#mapside').querySelectorAll('[data-tln]')].find(r => r.style.display !== 'none'); if (first) { const t = tlList().find(x => x.uid === first.querySelector('[data-tsee]').dataset.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.t = 0; } } });
+  $('#mapbig').addEventListener('input', e => { if (e.target.id === 'tlq') { MM.tq = e.target.value; mapFilter('t', true); } else if (e.target.id === 'wpq') { MM.wq = e.target.value; mapFilter('w', true); } });
   $('#mapbig').addEventListener('click', e => {
     const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee],[data-wed],[data-wok],[data-wcol],[data-wsee]'); if (!b) return; const d = b.dataset;
     if (d.ttp) { const t = tlList().find(x => x.uid === d.ttp); if (t) { tlGo(t); mapClose(); } return; }
@@ -4105,11 +4127,16 @@ function standUp() { const o = objs.get(seatU); seatU = null; vSpeed = 0; event(
 let vSpeed = 0, vInfoT = 0, vCabT = 0;
 /* Ein selbst gebautes Fahrzeug: alles, was mit dem Sitz verbunden ist (genagelt, geschraubt, angesetzt). Es fährt, wenn ein Motor mit Strom
    ein Rad dreht (direkt oder über Zahnräder) und das Rad den Boden berührt. Gelenkt wird mit einem Lenkrad, das dazugehört. */
+function steeredJoints(V) { const S2 = new Set(), seen = new Set(), q = V.filter(o => o.id === 'lenkrad'); q.forEach(o => seen.add(o.uid));
+  while (q.length) { const o = q.shift(); for (const u of o.jn || []) { if (seen.has(u)) continue; const x = objs.get(u); if (!x) continue; seen.add(u); if (x.id === 'lenkgelenk') S2.add(u); else if (x.id === 'lenkstange') q.push(x); } }
+  return S2; }
 function vehTick(dt, fz, seatO) {
   const V = groupOf(seatO).filter(o => o.t === 'plank' && ents.has(o.uid)); if (V.length < 2) { vSpeed = 0; return; }
   const W = V.filter(o => info(o.id).wheel), drv = W.filter(o => spinning.has(o.uid) && o._box && o._box[1] < .06);
   const steerOk = V.some(o => o.id === 'lenkrad');
-  for (const w of W) if ((w.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk')) { const e = ents.get(w.uid), lu = new THREE.Vector3(0, 1, 0).applyQuaternion(e.quaternion.clone().invert()); e.userData.geo.quaternion.setFromAxisAngle(lu, steerOk ? steer * .5 : 0); } /* Räder am Lenkgelenk schlagen ein */
+  { const SG = steeredJoints(V); /* nur Gelenke, die über Lenkstangen mit dem Lenkrad verbunden sind, lenken */
+    for (const w of W) if ((w.jn || []).some(u => objs.has(u) && objs.get(u).id === 'lenkgelenk')) { const on = (w.jn || []).some(u => SG.has(u)), e = ents.get(w.uid), lu = new THREE.Vector3(0, 1, 0).applyQuaternion(e.quaternion.clone().invert()); e.userData.geo.quaternion.setFromAxisAngle(lu, on ? steer * .5 : 0); HULLS.delete(w.uid); }
+    if (Math.abs(steer) > .3 && !SG.size && V.some(o => o.id === 'lenkgelenk') && vInfoT <= 0) { vInfoT = 4; say('Die Lenkgelenke sind nicht mit dem Lenkrad verbunden. Verbinde sie mit Lenkstangen (Shop, Mechanik).'); } }
   vInfoT -= dt; if (Math.abs(fz) > .1 && !drv.length && vInfoT <= 0) { vInfoT = 4; say(!W.length ? 'Zum Fahren braucht dein Fahrzeug Räder, die mit dem Sitz verbunden sind.' : !W.some(o => spinning.has(o.uid)) ? 'Die Räder drehen sich nicht: Ein Motor mit Strom muss sie antreiben, direkt oder über Zahnräder.' : 'Die angetriebenen Räder berühren den Boden nicht.'); }
   const maxV = drv.length ? 3 + 1.5 * Math.min(drv.length, 3) : 0;
   vSpeed += ((drv.length ? fz * maxV : 0) - vSpeed) * Math.min(1, dt * (drv.length && Math.abs(fz) > .1 ? 1.6 : 2.5)); if (Math.abs(vSpeed) < .01) { vSpeed = 0; return; }
