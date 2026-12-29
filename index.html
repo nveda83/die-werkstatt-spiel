@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.34.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.35.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -177,7 +177,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <div id="tpbox" style="display:none"><div id="tptxt"></div><button class="btn y" id="tpyes">Annehmen</button><button class="btn" id="tpno">Ablehnen</button></div>
   <div id="cmdbtns"></div>
   <div id="mm" title="Karte öffnen"><div id="mmw"><canvas id="mmt"></canvas><canvas id="mmc"></canvas><canvas id="mmo"></canvas></div></div>
-  <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
+  <div id="mapbig" style="display:none"><div id="mapbar"><b>Karte</b><button class="btn" data-mp="in">＋</button><button class="btn" data-mp="out">－</button><button class="btn" data-mp="me">Zu mir</button><button class="btn" data-mp="wp">📍 Wegpunkt</button><span style="flex:1"></span><button class="btn y" data-mp="x">Schließen ✕</button></div><div id="mapholder"></div><div id="mapside"></div></div>
   <div id="layed" style="display:none"><div id="laypan"></div></div>
   <div id="pause">Pause - klick ins Bild, um weiterzuspielen</div>
   <button class="pill b" id="gmdesk" data-k="gmenu">☰ Menü</button>
@@ -1456,7 +1456,7 @@ function makeChunk(cx, cz) {
   const g = new THREE.Group(); const x0 = cx * CH, z0 = cz * CH; const px = x0 + CH / 2, pz = z0 + CH / 2;
   const fl = mk(PLANE, FLOOR_M, [px, 0, pz], null, g); fl.rotation.x = -Math.PI / 2; fl.userData.floor = true;
   // keine Stromsäulen mehr (seit 1.20.0): Strom kommt aus Batterien und Solarpanels
-  mk(BASE.cube, LINE_M, [x0 + .05, .004, pz], [.1, .006, CH], g);
+  mk(BASE.cube, LINE_M, [x0 + .05, .004, pz], [.1, .006, CH], g).userData.mline = true;
   const piles = [];
   const r = rng((cx * 73856093) ^ (cz * 19349663) ^ S.seed); const n = 2 + Math.floor(r() * 3);
   for (let i = 0; i < (CREATIVE ? 0 : n); i++) {
@@ -3529,9 +3529,15 @@ function mmRender() {
   { /* erkundete Gegend: überall, wo du schon warst, ist Boden; der Rest bleibt dunkel */
     const t = $('#mmt'); if (t.width !== W || t.height !== H) { t.width = W; t.height = H; } const g = t.getContext('2d'), kk = Math.min(W, H) / 2 / half; g.fillStyle = '#3b362e'; g.fillRect(0, 0, W, H); g.fillStyle = '#c6bda8';
     const a0 = Math.floor((MM.cx - W / 2 / kk) / CH) - 1, a1 = Math.ceil((MM.cx + W / 2 / kk) / CH), b0 = Math.floor((MM.cz - H / 2 / kk) / CH) - 1, b1 = Math.ceil((MM.cz + H / 2 / kk) / CH);
-    if ((a1 - a0) * (b1 - b0) < 40000) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) if (SEEN.has(a + ',' + b)) { const [x1, y1] = mmXY(a * CH, b * CH, W, H, half, MM.cx, MM.cz), [x2, y2] = mmXY(a * CH + CH, b * CH + CH, W, H, half, MM.cx, MM.cz); g.fillRect(Math.min(x1, x2) - .5, Math.min(y1, y2) - .5, Math.abs(x2 - x1) + 1, Math.abs(y2 - y1) + 1); } }
+    const fine = 2 * kk >= 7, lw = Math.max(1, .1 * kk), D = [];
+    if ((a1 - a0) * (b1 - b0) < 40000) for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) if (SEEN.has(a + ',' + b) || chunks.has(a + ',' + b)) { const [x1, y1] = mmXY(a * CH, b * CH, W, H, half, MM.cx, MM.cz), [x2, y2] = mmXY(a * CH + CH, b * CH + CH, W, H, half, MM.cx, MM.cz); const L = Math.min(x1, x2), T = Math.min(y1, y2), w = Math.abs(x2 - x1), h = Math.abs(y2 - y1); g.fillRect(L - .5, T - .5, w + 1, h + 1); D.push([a, b, L, T, w, h]); }
+    if (fine) { g.strokeStyle = '#ada490'; g.lineWidth = 1; g.beginPath(); for (const [a, b, L, T, w, h] of D) for (let i = 0; i < CH; i += 2) { const sx = Math.round(L + i / CH * w) + .5, sy = Math.round(T + i / CH * h) + .5; g.moveTo(sx, T); g.lineTo(sx, T + h); g.moveTo(L, sy); g.lineTo(L + w, sy); } g.stroke(); }
+    g.fillStyle = '#d9b54a'; for (const [a, b, L, T, w, h] of D) { const [lx] = mmXY(a * CH + .05, 0, W, H, half, MM.cx, MM.cz); g.fillRect(Math.round(lx - lw / 2), T, Math.max(1, Math.round(lw)), h); } /* Boden, feines Raster und gelbe Streifen zeichnet die Karte selbst: überall gleich und ohne Flimmern */
+    for (const [b, col] of mmFoot()) { const [x1, y1] = mmXY(b[0], b[2], W, H, half, MM.cx, MM.cz), [x2, y2] = mmXY(b[3], b[5], W, H, half, MM.cx, MM.cz); const L = Math.min(x1, x2), T = Math.min(y1, y2); if (L > W || T > H || L + Math.abs(x2 - x1) < 0 || T + Math.abs(y2 - y1) < 0) continue; g.fillStyle = col; g.fillRect(L, T, Math.max(1.5, Math.abs(x2 - x1)), Math.max(1.5, Math.abs(y2 - y1))); } /* Gebautes immer sichtbar, auch klein und weit weg */
+  }
   const fog = scene.fog, bg = scene.background, hv = handG.visible; scene.fog = null; scene.background = null; handG.visible = false;
-  try { MM.r.render(scene, cam); } finally { scene.fog = fog; scene.background = bg; handG.visible = hv; }
+  const hid = []; for (const c of chunks.values()) for (const m of c.g.children) if ((m.userData.floor || m.userData.mline) && m.visible) { m.visible = false; hid.push(m); }
+  try { MM.r.render(scene, cam); } finally { scene.fog = fog; scene.background = bg; handG.visible = hv; hid.forEach(m => m.visible = true); }
   const o = $('#mmo'); if (o.width !== W || o.height !== H) { o.width = W; o.height = H; } const g = o.getContext('2d'); g.clearRect(0, 0, W, H);
   const P = (x, z) => mmXY(x, z, W, H, half, MM.cx, MM.cz);
   { const st = half > 150 ? 64 : 16, kk = Math.min(W, H) / 2 / half; g.strokeStyle = '#00000018'; g.lineWidth = 1; g.beginPath(); const x0 = Math.floor((MM.cx - W / 2 / kk) / st) * st, x1 = MM.cx + W / 2 / kk, z0 = Math.floor((MM.cz - H / 2 / kk) / st) * st, z1 = MM.cz + H / 2 / kk; for (let x = x0; x <= x1; x += st) { const [sx] = P(x, 0); g.moveTo(sx, 0); g.lineTo(sx, H); } for (let z = z0; z <= z1; z += st) { const [, sy] = P(0, z); g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
@@ -3543,6 +3549,15 @@ function mmRender() {
 }
 function mmArrow(g, x, y, yw, s, col) { const a = Math.atan2(-Math.cos(yw), -Math.sin(yw)); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .7, s * .65); g.lineTo(-s * .35, 0); g.lineTo(-s * .7, -s * .65); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 const MAP_BG = new THREE.Color('#c6bda8');
+const MMF = { t: 0, L: [], box: new Map() };
+function mmColor(o) { const f = info(o.id); if (o.t === 'plank') { const m = o.id.startsWith('stk:') ? (SHAPES[o.id.slice(4)] || {}).m : f.mat; if (m === 'holz') return '#c8955a'; if (m === 'metall') return '#9aa4aa'; }
+  const c = (f.parts || []).map(q => q && q[3]).find(c => typeof c === 'string'); return c || '#7a6a55'; }
+function mmFoot() { /* Grundriss von allem, was gebaut ist (alle 1 s neu) */
+  const now = performance.now(); if (now - MMF.t < 1000) return MMF.L; MMF.t = now; const L = [];
+  for (const o of objs.values()) { let b = o.t === 'plank' ? o._box : null;
+    if (!b) { const k = o.uid + '|' + (o.c || []).join(',') + '|' + (o.r || 0) + '|' + (o.m || []).join(','), c = MMF.box.get(o.uid); if (c && c[0] === k) b = c[1]; else { const e = ents.get(o.uid); if (!e) continue; const bb = new THREE.Box3().setFromObject(e); if (bb.isEmpty()) continue; b = [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z]; MMF.box.set(o.uid, [k, b]); } }
+    L.push([b, mmColor(o), b[4]]); }
+  L.sort((a, b) => a[2] - b[2]); MMF.L = L; return L; }
 function mmShow() { $('#mm').style.display = S.opt.mm === false ? 'none' : ''; }
 mmShow();
 function mmTick(dt) { MM.t -= dt; if (MM.t > 0) return; MM.t = MM.big ? .4 : .25; if (MM.big || $('#mm').offsetParent) mmRender(); }
@@ -3551,7 +3566,9 @@ function mapSide() {
   if (TL.length > 1) h += `<div class="row"><input id="tlq" placeholder="🔍 Teleporter suchen…" autocomplete="off"></div><p id="tlnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Teleporter mit diesem Namen.</p>`;
   if (!TL.length && !S.wp.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
   for (const t of [...TL].sort((a, b) => Math.hypot(a.p.x - pos.x, a.p.z - pos.z) - Math.hypot(b.p.x - pos.x, b.p.z - pos.z))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(t.p.x - pos.x, t.p.z - pos.z))} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
-  for (const w of S.wp) h += `<div class="row"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn y" data-wtp="${esc(w.id)}">Teleportieren</button><button class="btn" data-wdl="${esc(w.id)}">Löschen</button></div>`;
+  h += `<div class="row" style="margin-top:8px"><span><b>Wegpunkte</b> <small style="color:#cbbfa9">${MM.wpMode ? '<b style="color:#ffc21a">Tipp jetzt auf die Karte, wo der Wegpunkt hin soll.</b>' : '„📍 Wegpunkt“ oben, dann auf die Karte tippen. Wegpunkt antippen = bearbeiten.'}</small></span></div>`;
+  for (const w of S.wp) { if (w.id === MM.wpSel) { h += `<div class="row" style="background:#ffffff14;border-radius:8px;padding:4px"><input id="wpn" value="${esc(w.n)}" maxlength="24" placeholder="Name"><button class="btn" data-wdl="${esc(w.id)}">Löschen</button><button class="btn y" data-wok="1">Fertig</button></div><div class="row">${WP_COL.map(c => `<button class="btn" data-wcol="${c}" style="width:34px;height:34px;padding:0;background:${c};border:${c === w.c ? '3px solid #fff' : '1px solid #0008'}"></button>`).join('')}</div>`; continue; }
+    h += `<div class="row"><span data-wsee="${esc(w.id)}" style="cursor:pointer"><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${Math.round(Math.hypot(w.p[0] - pos.x, w.p[2] - pos.z))} m</small></span><button class="btn" data-wed="${esc(w.id)}">Bearbeiten</button></div>`; }
   $('#mapside').innerHTML = h;
 }
 function mapOpen() { event('map'); if (!mmInit()) return say('Die Karte geht auf diesem Gerät leider nicht.'); if (document.pointerLockElement) document.exitPointerLock(); menuOpen = 'karte'; btn.hand = btn.brk = false; MM.big = true; MM.follow = true; $('#mapholder').appendChild($('#mmw')); $('#mapbig').style.display = 'flex'; mapSide(); MM.t = 0; requestAnimationFrame(mmRender); }
@@ -3571,7 +3588,7 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
   $('#mapbig').addEventListener('input', e => { if (e.target.id !== 'tlq') return; const q = e.target.value.trim().toLowerCase(); let n = 0; for (const r of $('#mapside').querySelectorAll('[data-tln]')) { const ok = !q || r.dataset.tln.includes(q); r.style.display = ok ? '' : 'none'; if (ok) n++; }
     const no = $('#tlnone'); if (no) no.style.display = n ? 'none' : ''; const first = q && [...$('#mapside').querySelectorAll('[data-tln]')].find(r => r.style.display !== 'none'); if (first) { const t = tlList().find(x => x.uid === first.querySelector('[data-tsee]').dataset.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.t = 0; } } });
   $('#mapbig').addEventListener('click', e => {
-    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee]'); if (!b) return; const d = b.dataset;
+    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee],[data-wed],[data-wok],[data-wcol],[data-wsee]'); if (!b) return; const d = b.dataset;
     if (d.ttp) { const t = tlList().find(x => x.uid === d.ttp); if (t) { tlGo(t); mapClose(); } return; }
     if (d.tsee) { const t = tlList().find(x => x.uid === d.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.bigHalf = Math.min(MM.bigHalf, 40); MM.t = 0; } return; }
     if (d.mp === 'x') return mapClose();
@@ -3579,8 +3596,12 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
     if (d.mp === 'out') { MM.bigHalf = Math.min(600, MM.bigHalf * 1.5); MM.t = 0; }
     if (d.mp === 'me') { MM.follow = true; MM.t = 0; }
     if (d.mp === 'buy') { if (!CREATIVE && S.money + 1e-9 < 10) return say(`Ein Wegpunkt kostet 10 €. Du hast ${moneyTxt()}.`); const n = ($('#wpname').value || '').trim().slice(0, 24) || 'Punkt ' + (S.wp.length + 1); if (!CREATIVE) S.money -= 10; S.wp.push({ id: 'w' + Date.now().toString(36), n, p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), c: WP_COL[S.wp.length % WP_COL.length] }); wpDraw(); save(); $('#money').textContent = moneyTxt(); SFX('wp'); say(`Wegpunkt „${n}“ gesetzt${CREATIVE ? '' : ' (10 €)'}.`); mapSide(); MM.t = 0; }
-    if (d.wtp) { const w = S.wp.find(x => x.id === d.wtp); if (w) { wpGo(w); mapClose(); } }
-    if (d.wdl) { S.wp = S.wp.filter(x => x.id !== d.wdl); wpDraw(); save(); mapSide(); MM.t = 0; }
+    if (d.mp === 'wp') { MM.wpMode = !MM.wpMode; MM.wpSel = null; mapSide(); return; }
+    if (d.wed) { MM.wpSel = d.wed; mapSide(); return; }
+    if (d.wsee) { const w = S.wp.find(x => x.id === d.wsee); if (w) { MM.follow = false; MM.cx = w.p[0]; MM.cz = w.p[2]; MM.t = 0; } return; }
+    if (d.wok) { wpRename(); MM.wpSel = null; mapSide(); return; }
+    if (d.wcol) { const w = S.wp.find(x => x.id === MM.wpSel); if (w) { wpRename(); w.c = d.wcol; wpDraw(); save(); mapSide(); MM.t = 0; } return; }
+    if (d.wdl) { S.wp = S.wp.filter(x => x.id !== d.wdl); MM.wpSel = null; wpDraw(); save(); mapSide(); MM.t = 0; }
   });
   // Karte verschieben (ziehen), zoomen (Mausrad, zwei Finger), Wegpunkt antippen = hinteleportieren
   const ptr = new Map(); let pinch = 0, moved = false;
@@ -3594,7 +3615,12 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
     const r = hold.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 24;
     for (const w of S.wp) { const [wx, wy] = mmXY(w.p[0], w.p[2], r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(wx - x, wy - 8 - y); if (dd < bd) { bd = dd; best = w; } }
     for (const t of tlList()) { const [tx, ty] = mmXY(t.p.x, t.p.z, r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(tx - x, ty - y); if (dd < bd) { bd = dd; best = t; } }
-    if (best) { if (best.uid) tlGo(best); else wpGo(best); mapClose(); } };
+    if (MM.wpMode && !(best && !best.uid)) { const k = Math.min(r.width, r.height) / 2 / MM.bigHalf, wx = MM.cx - (x - r.width / 2) / k, wz = MM.cz - (y - r.height / 2) / k; /* Wegpunkt genau hier setzen */
+      const w = { id: 'w' + Date.now().toString(36), n: 'Punkt ' + (S.wp.length + 1), p: [Math.round(wx * 100) / 100, 0, Math.round(wz * 100) / 100], c: WP_COL[S.wp.length % WP_COL.length] }; S.wp.push(w); MM.wpMode = false; MM.wpSel = w.id; wpDraw(); save(); mapSide(); MM.t = 0; SFX('wp'); setTimeout(() => { const i = $('#wpn'); if (i && !isTouch) i.select(); }, 50); return; }
+    if (best) { if (best.uid) { tlGo(best); mapClose(); } else { MM.wpSel = best.id; MM.wpMode = false; mapSide(); } } };
+  function wpRename() { const w = S.wp.find(x => x.id === MM.wpSel), i = $('#wpn'); if (!w || !i) return; w.n = (i.value || '').trim().slice(0, 24) || w.n; wpDraw(); save(); MM.t = 0; }
+  $('#mapbig').addEventListener('change', e => { if (e.target.id === 'wpn') wpRename(); });
+  $('#mapbig').addEventListener('keydown', e => { if (e.target.id === 'wpn' && e.key === 'Enter') { wpRename(); MM.wpSel = null; mapSide(); } });
   hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up);
   hold.addEventListener('wheel', e => { e.preventDefault(); MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * (e.deltaY > 0 ? 1.2 : 1 / 1.2))); MM.t = 0; }, { passive: false });
   addEventListener('keydown', e => { if (!MM.big) return; if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Escape') mapClose(); return; } if (e.key === 'Escape' || e.key.toLowerCase() === keyName(key('karte')).toLowerCase() || e.key.toLowerCase() === 'n' || e.key.toLowerCase() === 'm') { e.preventDefault(); e.stopImmediatePropagation(); mapClose(); } else e.stopImmediatePropagation(); }, true);
