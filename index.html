@@ -138,7 +138,8 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.38.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.39.0</div>
+  <div id="vinfo" style="display:none;font-size:13px;margin-top:6px"></div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1050,6 +1051,10 @@ let GUEST = null; try { GUEST = JSON.parse(sessionStorage.getItem('werkstatt_gas
 const WORLD = WORLDS.find(w => w.id === CUR), CREATIVE = GUEST ? !!GUEST.creative : WORLD.mode === 'kreativ';
 const SKEY = GUEST ? 'werkstatt_gast_' + GUEST.code : WORLD.legacy ? 'werkstatt_handy_v1' : 'werkstatt_welt_' + CUR;
 let noSave = false;
+const GAME_VER = ((document.getElementById('ver') || {}).textContent || '').replace(/[^0-9.]/g, '') || '0';
+/* Auf der GitHub-Seite: jede Version hat eine eigene Adresse (v/x.y.z/), der Hauptlink zeigt die neueste */
+const SITE = /github\.io$/.test(location.hostname) ? location.href.split(/[?#]/)[0].replace(/(\/v\/[^/]+)?\/[^/]*$/, '/') : null;
+const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; };
 const bestTool = k => { const L = TOOLS[k][2]; return ['t:' + k + ':' + (L.length - 1), 1, L[L.length - 1][2]]; };
 const CREATIVE_INV = () => [bestTool('saege'), bestTool('hammer'), bestTool('schrauber'), bestTool('metallsaege'), bestTool('zange'), bestTool('loet'), bestTool('schaufel'), ['kabel', 100, null], ['holz:100', 20, null], ['mauerziegel', 60, null],
   ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null], ['zollstock', 1, 1], ['stichsaege', 1, 1], ['lenkgelenk', 4, null], ['lenkstange', 8, null], ['holzkiste', 4, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
@@ -1068,6 +1073,17 @@ let S;
 try { S = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { S = null; }
 if (GUEST) { const g = S; S = fresh(); S.objs = []; S.cables = []; S.seed = GUEST.seed; S.tutOff = true; S.giftKK = 1; if (g && Array.isArray(g.inv)) { S.inv = g.inv; S.money = g.money; S.p = g.p || S.p; S.opt = g.opt; } } // Gast: Welt kommt vom Besitzer
 if (!S || S.v !== 1) S = fresh();
+let NEWER_WORLD = null; if (!GUEST && S.ver && verCmp(S.ver, GAME_VER) > 0) { NEWER_WORLD = S.ver; noSave = true; } /* Welt aus neuerer Version: hier nichts speichern, damit nichts verloren geht */
+function verInfo() { const el = document.getElementById('vinfo'); if (!el) return; const parts = [];
+  if (NEWER_WORLD) parts.push(`<div style="color:#ffb4a8">Diese Welt ist aus Version ${esc(NEWER_WORLD)}. In dieser älteren Version wird nichts gespeichert, damit nichts kaputtgeht. Nimm die neueste Version.</div>`);
+  const show = () => { el.innerHTML = parts.join(''); el.style.display = parts.length ? '' : 'none'; };
+  if (!SITE) return show();
+  const onV = /\/v\/[^/]+\/[^/]*$/.test(location.pathname); parts.push(`<a href="${SITE}versionen.html" style="color:#ffc21a">Alle Versionen</a>`); show();
+  fetch(SITE + 'version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t || '').trim(); if (!/^\d+\.\d+\.\d+$/.test(v)) return;
+    if (verCmp(v, GAME_VER) > 0) parts.unshift(onV ? `<div style="color:#cbbfa9">Das ist eine ältere Version. Die neueste ist ${v}: <a href="${SITE}" style="color:#ffc21a">zur neuesten</a></div>` : `<div style="color:#8fe08f">Es gibt eine neue Version (${v}). <a href="${SITE}?v=${v}" style="color:#ffc21a">Jetzt neu laden</a></div>`);
+    show(); }).catch(() => { }); }
+setTimeout(verInfo, 300);
+S.inv = (S.inv || []).map(x => x && Array.isArray(x) && info(x[0]) ? x : null); while (S.inv.length < 40) S.inv.push(null);
 S.opt = Object.assign({ look: 1, lookY: 1, invY: false, turnS: 1, fov: 75, hands: true, gizmo: 'anbauen', quick: [], hideKeys: false, vvol: 1, svol: .7 }, S.opt || {});
 S.shapes = S.shapes || {}; Object.assign(SHAPES, S.shapes);
 S.order = S.order || { m: 'holz', L: 100, B: 10, T: 30 };
@@ -1088,7 +1104,7 @@ const key = a => S.opt.keys[a];
 const keyName = k => !k ? '—' : ({ mouse0: 'Linksklick', mouse1: 'Mausrad-Klick', mouse2: 'Rechtsklick', mouse3: 'Maustaste 4', mouse4: 'Maustaste 5', wheelup: 'Mausrad hoch', wheeldown: 'Mausrad runter', backspace: 'Rücktaste', escape: 'Esc', capslock: 'Feststell', ' ': 'Leertaste', shift: 'Shift', control: 'Strg', alt: 'Alt', tab: 'Tab', enter: 'Enter', arrowup: 'Pfeil hoch', arrowdown: 'Pfeil runter', arrowleft: 'Pfeil links', arrowright: 'Pfeil rechts' }[k] || k.toUpperCase());
 let rebind = null;
 function lockMouse() { if (isTouch || document.pointerLockElement === canvas) return; { const le = document.getElementById('layed'); if (le && le.style.display === 'block') return; } try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (_) { } }
-function save() { if (noSave) return; if (GUEST) { try { localStorage.setItem(SKEY, JSON.stringify({ v: 1, inv: S.inv, money: S.money, p: [pos.x, pos.y, pos.z], opt: S.opt })); } catch (e) { } return; } try { S.p = [pos.x, pos.y, pos.z]; S.yaw = yaw; S.pitch = pitch; S.objs = [...objs.values()]; localStorage.setItem(SKEY, JSON.stringify(S)); saveWarned = false; } catch (e) { if (!saveWarned && typeof say === 'function') { saveWarned = true; say('Achtung: Der Spielstand ist zu groß zum Speichern. Radiere etwas Farbe weg oder bau etwas ab.'); } } }
+function save() { if (noSave) return; if (GUEST) { try { localStorage.setItem(SKEY, JSON.stringify({ v: 1, inv: S.inv, money: S.money, p: [pos.x, pos.y, pos.z], opt: S.opt })); } catch (e) { } return; } try { S.p = [pos.x, pos.y, pos.z]; S.yaw = yaw; S.pitch = pitch; S.objs = [...objs.values()]; S.ver = GAME_VER; localStorage.setItem(SKEY, JSON.stringify(S)); saveWarned = false; } catch (e) { if (!saveWarned && typeof say === 'function') { saveWarned = true; say('Achtung: Der Spielstand ist zu groß zum Speichern. Radiere etwas Farbe weg oder bau etwas ab.'); } } }
 let saveWarned = false;
 
 // ================================================================== Welt
@@ -4577,7 +4593,7 @@ async function netTransport(name, host) {
 const PEER_CFG = window.WERKSTATT_PEER || {};
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve(true);
-  const srcs = PEER_CFG.src ? [PEER_CFG.src] : ['peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
+  const srcs = PEER_CFG.src ? [PEER_CFG.src] : ['peerjs.min.js', '../../peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
   return new Promise(res => { let i = 0; const next = () => { if (window.Peer) return res(true); if (i >= srcs.length) return res(false); const sc = document.createElement('script'); sc.src = srcs[i++]; let ok = false; sc.onload = () => { ok = true; next(); }; sc.onerror = next; setTimeout(() => { if (!ok) next(); }, 6000); document.head.appendChild(sc); }; next(); });
 }
 async function p2pTransport(name, host) {
@@ -4669,15 +4685,16 @@ function netHandle(m, peer) {
   if (m.t === 'hello' && NET && NET.host && !GUEST) {
     const w = WORLD, wl = (w.wl || []).map(x => x.toLowerCase()), nm = cleanName(m.n);
     if (normCode(m.code) !== normCode(w.code)) return;
+    if (m.v !== GAME_VER) { netSend({ t: 'deny', to: m.id, why: `Ihr habt verschiedene Versionen: Du hast ${m.v ? 'Version ' + m.v : 'eine ältere Version'}, die Welt läuft mit Version ${GAME_VER}. Ladet beide dieselbe Version (am besten die neueste).` }); return; }
     if (wl.length && !wl.includes(nm.toLowerCase())) { netSend({ t: 'deny', to: m.id, why: 'Du stehst nicht auf der Liste dieser Welt.' }); return; }
-    netAllowed.add(peer); netSend({ t: 'welcome', to: m.id, seed: S.seed, creative: CREATIVE, wn: w.name });
+    netAllowed.add(peer); netSend({ t: 'welcome', to: m.id, seed: S.seed, creative: CREATIVE, wn: w.name, v: GAME_VER });
     if (m.again === 'k') return;
     if (m.g) { netDiff(); const sn = netSnap(); sn.t = 'snap'; sn.to = m.id; netSend(sn); if (!m.again) say(`${nm} ist in deine Welt gekommen.`); }
     return;
   }
   if (m.t === 'want' && NET && NET.host && netAllowed.has(peer)) { netDiff(); const sn = netSnap(); sn.t = 'snap'; sn.to = m.id; netSend(sn); return; }
   if (m.to && m.to !== NET_ID) return;
-  if (m.t === 'welcome' || m.t === 'deny') { netJoinAnswer && netJoinAnswer(m); return; }
+  if (m.t === 'welcome' || m.t === 'deny') { if (netJoinAnswer) netJoinAnswer(m); else if (m.t === 'deny' && GUEST) say(String(m.why || 'Nicht erlaubt.').slice(0, 200)); return; }
   if (m.t === 'v') { voiceRecv(m); return; }
   if (m.t === 'tpq' && typeof m.id === 'string') { tpShow(m.id.slice(0, 12), cleanName(m.n)); return; }
   if (m.t === 'tpa' && TP.wait && m.id === TP.wait && Array.isArray(m.p) && m.p.length === 3) { TP.wait = null; tpGo(m.p.map(v => +v || 0), +m.y || 0); return; }
@@ -4720,14 +4737,15 @@ async function netJoin(code, statusFn) {
   statusFn('Verbinde …'); const n = await netOpen(code, false); if (!n) return statusFn('Mehrspieler geht in diesem Browser nicht.');
   let done = false, tries = 0;
   netJoinAnswer = m => { if (done) return; done = true; netJoinAnswer = null;
-    if (m.t === 'deny') { statusFn(String(m.why || 'Nicht erlaubt.').slice(0, 120)); netClose(); return; }
+    if (m.t === 'deny') { statusFn(String(m.why || 'Nicht erlaubt.').slice(0, 200)); netClose(); return; }
+    if (m.v !== GAME_VER) { statusFn(`Ihr habt verschiedene Versionen: Du hast Version ${GAME_VER}, die Welt läuft mit ${m.v ? 'Version ' + m.v : 'einer älteren Version'}. Ladet beide dieselbe Version (am besten die neueste).`); netClose(); return; }
     try { sessionStorage.setItem('werkstatt_gast', JSON.stringify({ code, seed: +m.seed || 1, creative: !!m.creative, wn: cleanName(m.wn) })); sessionStorage.setItem('werkstatt_auto', '1'); } catch (e) { }
     save(); noSave = true; location.reload(); };
-  const ask = () => { if (done) return; if (tries++ > 7) { done = true; const _l = NET_LOCAL_ONLY(), _r = !!(NET && NET.ro); netClose(); return statusFn(_l ? 'Die Verbindung übers Internet hat nicht geklappt. Prüf, ob du online bist, und versuch es nochmal. Ohne Verbindung geht Mitspielen nur zwischen Tabs in diesem Browser.' : _r ? 'Dein Konto darf auf dieser Seite nur zuschauen. Zum Mitspielen braucht es das Recht, die Seite zu bearbeiten.' : 'Keine offene Welt mit diesem Code gefunden. Der Besitzer muss die Welt gerade offen haben.'); } netSend({ t: 'hello', id: NET_ID, n: myName(), code }); setTimeout(ask, 2000); };
+  const ask = () => { if (done) return; if (tries++ > 7) { done = true; const _l = NET_LOCAL_ONLY(), _r = !!(NET && NET.ro); netClose(); return statusFn(_l ? 'Die Verbindung übers Internet hat nicht geklappt. Prüf, ob du online bist, und versuch es nochmal. Ohne Verbindung geht Mitspielen nur zwischen Tabs in diesem Browser.' : _r ? 'Dein Konto darf auf dieser Seite nur zuschauen. Zum Mitspielen braucht es das Recht, die Seite zu bearbeiten.' : 'Keine offene Welt mit diesem Code gefunden. Der Besitzer muss die Welt gerade offen haben.'); } netSend({ t: 'hello', id: NET_ID, n: myName(), code, v: GAME_VER }); setTimeout(ask, 2000); };
   ask();
 }
 async function netStartGame() {
-  if (GUEST) { const n = await netOpen(GUEST.code, false); if (!n) return say('Mehrspieler geht hier nicht.'); const hi = again => netSend({ t: 'hello', id: NET_ID, n: myName(), code: GUEST.code, g: 1, again }); hi(false); setTimeout(() => { if (NET && !NET.ready) hi(true); }, 4000); setInterval(() => { if (NET && NET.ready) hi('k'); }, 20000); setTimeout(() => { if (NET && !NET.ready) say('Der Besitzer der Welt antwortet nicht. Ist die Welt bei ihm offen?'); }, 12000); return; }
+  if (GUEST) { const n = await netOpen(GUEST.code, false); if (!n) return say('Mehrspieler geht hier nicht.'); const hi = again => netSend({ t: 'hello', id: NET_ID, n: myName(), code: GUEST.code, g: 1, again, v: GAME_VER }); hi(false); setTimeout(() => { if (NET && !NET.ready) hi(true); }, 4000); setInterval(() => { if (NET && NET.ready) hi('k'); }, 20000); setTimeout(() => { if (NET && !NET.ready) say('Der Besitzer der Welt antwortet nicht. Ist die Welt bei ihm offen?'); }, 12000); return; }
   if (WORLD.mp === 'oeffentlich' && WORLD.code) await netOpen(WORLD.code, true);
 }
 
@@ -4735,7 +4753,7 @@ $('#tut').addEventListener('pointerdown', e => e.stopPropagation()); $('#tut').a
 $('#tut').addEventListener('click', e => { const b = e.target.closest('[data-tut]'); if (!b) return; e.stopPropagation(); const k = b.dataset.tut; if (k === 'back') tutGo(S.tut - 1); else if (k === 'skip') tutGo(S.tut + 1); else if (k === 'all') { S.tut = TUT.length; TF.clear(); updTut(); say('Tutorial übersprungen. In den Einstellungen kannst du es jederzeit erneut spielen.'); } else if (k === 'hide') { S.tutOff = true; updTut(); say('Tutorial ausgeblendet. In den Einstellungen kannst du es weiterspielen oder neu anfangen.'); } });
 // ================================================================== Start
 for (const o of S.objs) if (o.t === 'comp' && o.id === 'zahnrad') { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (o.r || 0) * Math.PI / 2); o.t = 'plank'; o.p = [o.c[0] * CELL + CELL / 2, o.c[1] * CELL + .151, o.c[2] * CELL + CELL / 2]; o.q = [q.x, q.y, q.z, q.w]; o.nl = []; delete o.c; delete o.r; }
-for (const o of S.objs) spawnObj(o);
+for (const o of S.objs) { if (!o || !info(o.id)) continue; try { spawnObj(o); } catch (e) { console.warn('Teil nicht geladen', o.id, e); } }
 // Alte Welten: Kabel an den früheren Steckdosen hängen jetzt an einem Solarpanel an derselben Stelle (Strom bleibt an)
 { const rep = {}; for (const cb of S.cables) for (let i = 0; i < 2; i++) { const n = cb[i]; if (typeof n !== 'string' || !n.startsWith('s:')) continue;
     if (!rep[n]) { const [, cx, cz] = n.split(':').map(Number), bx = Math.floor((cx * CH + CH / 2) / CELL), bz = Math.floor((cz * CH + CH / 2 - .6) / CELL);
@@ -4955,7 +4973,7 @@ let netStarted = false;
 startBtn.onclick = () => {
   $('#start').style.display = 'none'; started = true; last = performance.now(); if (!isTouch) lockMouse();
   if (isTouch) { try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => { }); } catch (_) { } try { screen.orientation.lock('landscape').catch(() => { }); } catch (_) { } }
-  const wn = GUEST ? GUEST.wn : WORLD.name; say(CREATIVE ? `Willkommen in „${wn}“ (Kreativ): Du hast unendlich Geld.` : `Willkommen in „${wn}“!`);
+  const wn = GUEST ? GUEST.wn : WORLD.name; say(CREATIVE ? `Willkommen in „${wn}“ (Kreativ): Du hast unendlich Geld.` : `Willkommen in „${wn}“!`); if (NEWER_WORLD) setTimeout(() => say(`Achtung: Diese Welt ist aus Version ${NEWER_WORLD}. Hier wird nichts gespeichert. Nimm die neueste Version.`), 1500);
   if (!netStarted) { netStarted = true; netStartGame(); }
 };
 try { const jc = sessionStorage.getItem('werkstatt_join'); if (jc) { sessionStorage.removeItem('werkstatt_join'); const el = $('#jcode'); if (el) { el.value = jc; const b = document.querySelector('[data-w="join"]'); if (b) b.click(); } } } catch (e) { }

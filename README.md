@@ -2,7 +2,9 @@
 
 Bauspiel im Browser: sägen, bauen, Kabel verlegen und verkaufen.
 
-**Spielen:** https://nveda83.github.io/die-werkstatt-spiel/ (sobald GitHub Pages an ist)
+**Spielen (neueste Version):** https://nveda83.github.io/die-werkstatt-spiel/
+
+**Alle Versionen:** https://nveda83.github.io/die-werkstatt-spiel/versionen.html (jede Version hat ihre eigene Adresse unter `v/x.y.z/`)
 
 - Läuft am PC, Tablet und Handy, ohne Anmeldung.
 - Mitspielen: Welt im Startbildschirm über ⚙ für Mitspieler öffnen, Code weitergeben. Die anderen geben den Code unter „Bei jemandem mitspielen“ ein. Die Verbindung geht direkt von Browser zu Browser (WebRTC über PeerJS).
