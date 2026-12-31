@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.37.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.38.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -217,6 +217,7 @@ function plastic(c) { const hi = shade(c, 1.25); const o = [P('cube', [0, 0, 0],
 item('holzblock', 'Holzbretter-Block', 'bau', 2, planks(), { place: 'block', ab: 'Hz' });
 item('sperrholz', 'Sperrholzwand', 'bau', 3, plywood(), { place: 'block', ab: 'Sp', hgt: 1 });
 item('mauerziegel', 'Mauerziegel', 'bau', 2, bricks(), { place: 'block', ab: 'MZ' });
+item('erde', 'Erde', 'bau', .5, [P('cube', [0, -.1, 0], [.8, .6, .6], '#6b4a2e'), P('cube', [0, .25, 0], [.5, .12, .4], '#7d5836')], { place: 'erde', ab: 'Er', stack: 200, d: 'Kommt beim Graben raus. Mit Linksklick in ein Loch schüttest du es wieder zu.' });
 item('ziegel', 'Ziegelmauer', 'bau', 2, bricks(), { place: 'block', ab: 'Zi' });
 item('beton', 'Betonblock', 'bau', 3, concrete(), { place: 'block', ab: 'Be' });
 item('metallblock', 'Metallblock', 'bau', 6, metal(), { place: 'block', ab: 'Me' });
@@ -524,6 +525,7 @@ const TOOLS = {
   metallsaege: ['Metallsäge', 'Metall sägen', [['Kleine Metallsäge', 20, 12, .8], ['Bügelsäge', 55, 45, 1.4], ['Profi-Bügelsäge', 130, 130, 2.2]]],
   zange: ['Zange', 'Elektrik', [['Einfache Zange', 12, 20, 1.0], ['Abisolierzange', 35, 60, 1.6], ['Profi-Kabelzange', 90, 160, 2.4]]],
   loet: ['Lötkolben', 'Elektrik löten', [['Billig-Lötkolben', 30, 20, 1.0], ['Lötstation', 110, 80, 2.0]]],
+  schaufel: ['Schaufel', 'In den Boden graben', [['Kleine Schaufel', 8, 40, 1.0], ['Spaten', 28, 120, 1.7], ['Profi-Spaten', 75, 300, 2.6]]],
 };
 const BLADE = ['#9c6b4a', '#c8d0d5', '#eef1f3'], HANDLE = ['#7a4a2a', '#2f6db5', '#d9342b'];
 function toolParts(cat, t) {
@@ -532,6 +534,7 @@ function toolParts(cat, t) {
   if (cat === 'hammer') return [P('cube', [0, 0, -.05], [.1, .1, .9], t === 0 ? '#a8743f' : h), P('cube', [0, 0, .42], [.14, .45, .16], b)];
   if (cat === 'schrauber') { if (t === 2) return [P('cube', [0, .1, 0], [.25, .3, .5], h), P('cube', [0, -.2, -.1], [.2, .45, .2], '#222222'), P('cube', [0, .1, .35], [.06, .06, .3], b)]; return [P('cyl', [0, 0, -.25], [.18, .45, .18], h, { rot: [90, 0, 0] }), P('cube', [0, 0, .25], [.04, .04, .55], b)]; }
   if (cat === 'metallsaege') return [P('cube', [0, .2, 0], [.04, .06, .9], b), P('cube', [0, 0, .43], [.04, .45, .05], b), P('cube', [0, 0, -.43], [.04, .45, .05], b), P('cube', [0, -.2, 0], [.02, .02, .86], '#888888'), P('cube', [0, -.05, -.55], [.08, .3, .15], h)];
+  if (cat === 'schaufel') return [P('cyl', [0, 0, -.2], [.07, .75, .07], t === 0 ? '#a8743f' : h, { rot: [90, 0, 0] }), P('cube', [0, 0, .28], [.26, .03, .3], b), P('cube', [0, 0, -.58], [.2, .05, .05], '#222222')];
   if (cat === 'zange') return [P('cube', [.06, 0, -.15], [.06, .06, .6], h, { rot: [0, 8, 0] }), P('cube', [-.06, 0, -.15], [.06, .06, .6], h, { rot: [0, -8, 0] }), P('cube', [0, 0, .3], [.1, .06, .3], b)];
   return [P('cyl', [0, 0, -.2], [.16, .5, .16], h, { rot: [90, 0, 0] }), P('cyl', [0, 0, .25], [.05, .45, .05], b, { rot: [90, 0, 0] })];
 }
@@ -1048,7 +1051,7 @@ const WORLD = WORLDS.find(w => w.id === CUR), CREATIVE = GUEST ? !!GUEST.creativ
 const SKEY = GUEST ? 'werkstatt_gast_' + GUEST.code : WORLD.legacy ? 'werkstatt_handy_v1' : 'werkstatt_welt_' + CUR;
 let noSave = false;
 const bestTool = k => { const L = TOOLS[k][2]; return ['t:' + k + ':' + (L.length - 1), 1, L[L.length - 1][2]]; };
-const CREATIVE_INV = () => [bestTool('saege'), bestTool('hammer'), bestTool('schrauber'), bestTool('metallsaege'), bestTool('zange'), bestTool('loet'), ['kabel', 100, null], ['holz:100', 20, null], ['mauerziegel', 60, null],
+const CREATIVE_INV = () => [bestTool('saege'), bestTool('hammer'), bestTool('schrauber'), bestTool('metallsaege'), bestTool('zange'), bestTool('loet'), bestTool('schaufel'), ['kabel', 100, null], ['holz:100', 20, null], ['mauerziegel', 60, null],
   ['nagel', 200, null], ['schraube', 200, null], ['metall:100', 10, null], ['glasblock', 30, null], ['traeger', 10, null], ['batterie', 5, null], ['autobatterie', 2, null], ['motor', 4, null], ['zahnrad', 20, null], ['rad', 8, null], ['sitz', 2, null], ['lenkrad', 2, null], ['schalter', 4, null], ['gluehbirne', 6, null], ['led', 6, null], ['solarpanel', 2, null], ['geruest', 6, null], ['teleporter', 2, null], ['kleber3', 3, null], ['zollstock', 1, 1], ['stichsaege', 1, 1], ['lenkgelenk', 4, null], ['lenkstange', 8, null], ['holzkiste', 4, null]].filter(x => I[x[0]] || /^(t|holz|metall):/.test(x[0]));
 function fresh() {
   if (CREATIVE && !GUEST) { const inv = Array(40).fill(null); CREATIVE_INV().forEach((x, i) => inv[i] = x); return { v: 1, money: 1e9, earned: 0, built: 0, p: [2, 0, -3], yaw: 0, pitch: 0, inv, sel: 0, objs: [{ uid: 'o1', t: 'big', id: 'werkbank', c: [2, 0, 4], r: 0, board: null, cut: 30 }], cables: [], ground: [], taken: {}, seed: Math.floor(Math.random() * 1e6), uid: 5, tut: 0, tutOff: false, giftCreative: 1, opt: { look: 1, fov: 75, hands: true } }; }
@@ -1070,7 +1073,7 @@ S.shapes = S.shapes || {}; Object.assign(SHAPES, S.shapes);
 S.order = S.order || { m: 'holz', L: 100, B: 10, T: 30 };
 S.cust = S.cust || {}; // eigene Maße pro Holz/Metall im Shop
 if (CREATIVE) S.money = 1e9;
-if (CREATIVE && !GUEST && !S.giftCreative) { S.giftCreative = 1; for (const k of Object.keys(TOOLS)) { const b = bestTool(k); if (!S.inv.some(x => x && x[0] === b[0])) { const i = S.inv.indexOf(null); if (i >= 0) S.inv[i] = b; } } } /* alte Kreativ-Welten: beste Werkzeuge dazu */
+if (CREATIVE && !GUEST && !S.giftCreative) { S.giftCreative = 1; for (const k of Object.keys(TOOLS)) { const b = bestTool(k); if (!S.inv.some(x => x && x[0] === b[0])) { const i = S.inv.indexOf(null); if (i >= 0) S.inv[i] = b; } } } if (CREATIVE && !GUEST && !S.giftShovel) { S.giftShovel = 1; const b = bestTool('schaufel'); if (!S.inv.some(x => x && x[0] === b[0])) { const i = S.inv.indexOf(null); if (i >= 0) S.inv[i] = b; } } /* alte Kreativ-Welten: beste Werkzeuge dazu */
 const moneyTxt = () => CREATIVE ? '∞ €' : eur(S.money);
 // ================================================================== Tasten (änderbar)
 const ACTIONS = [
@@ -1182,7 +1185,7 @@ function snapSetCell(o) {
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir); const side = Math.abs(dir.z) > Math.abs(dir.x) ? 0 : 2; // quer zur Blickrichtung
   const offs = [[0, hh, 0], [0, -hh, 0]]; { const a = [0, 0, 0], b = [0, 0, 0]; a[side] = side === 0 ? w : d; b[side] = -(side === 0 ? w : d); offs.push(a, b); }
   for (const off of offs) {
-    const c = [o.c[0] + off[0], o.c[1] + off[1], o.c[2] + off[2]], t = { t: o.t, id: o.id, r: o.r || 0, c }; if (c[1] < 0 || !canPlace(t)) continue;
+    const c = [o.c[0] + off[0], o.c[1] + off[1], o.c[2] + off[2]], t = { t: o.t, id: o.id, r: o.r || 0, c }; if (!canPlace(t)) continue;
     const p = new THREE.Vector3((c[0] + w / 2) * CELL, (c[1] + hh / 2) * CELL, (c[2] + d / 2) * CELL);
     const m = new THREE.Mesh(new THREE.BoxGeometry(w * CELL, hh * CELL, d * CELL), SNAP_GM); m.position.copy(p); m.renderOrder = 3;
     const dm = new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), SNAP_DM); dm.position.copy(p); dm.renderOrder = 999;
@@ -1256,7 +1259,7 @@ function plankPose(a, id) {
     if (info(id).wheel) { const ax = new THREE.Vector3().crossVectors(Y, nn).normalize(); q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, Y, nn)); off = tz[1] / 2 + sz[2] / 2 + .005;
       const up = Y.clone().applyQuaternion(te.quaternion); if (up.dot(nn) < .95) { if ((tgo.jn || []).length) off = Math.max(tz[0], tz[2]) / 2 + sz[2] / 2 + .005; else { c.y = Math.max(c.y, sz[0] / 2 + .002); turn = { o: tgo, p: c.clone(), q: new THREE.Quaternion().setFromUnitVectors(Y, nn) }; } } }
     else { q = new THREE.Quaternion().setFromUnitVectors(Y, nn.clone().negate()); off = tz[2] / 2 + sz[1] / 2 + .005; }
-    const p = c.addScaledVector(nn, off); const [hx, hy, hz] = plankAxes(q, id), ey = Math.abs(hx.y) + Math.abs(hy.y) + Math.abs(hz.y); if (p.y - ey < 0) p.y = ey + .001;
+    const p = c.addScaledVector(nn, off); const [hx, hy, hz] = plankAxes(q, id), ey = Math.abs(hx.y) + Math.abs(hy.y) + Math.abs(hz.y); if (p.y - ey < gAt(p.x, p.z)) p.y = gAt(p.x, p.z) + ey + .001;
     return { p, q, n: nn, tg: tgo, turn };
   }
   if (info(id).disc && info(id).spinner && !info(id).wheel && a.t[0] === 'obj' && a.t[1] && info(a.t[1].id).motor) { /* Zahnrad aufs Wellenende des Motors stecken */
@@ -1280,7 +1283,7 @@ function plankPose(a, id) {
   const [hx, hy, hz] = plankAxes(q, id);
   const off = Math.abs(hx.dot(n)) + Math.abs(hy.dot(n)) + Math.abs(hz.dot(n)) + .002;
   const p = hit.point.clone().addScaledVector(n, off);
-  const ey = Math.abs(hx.y) + Math.abs(hy.y) + Math.abs(hz.y); if (p.y - ey < 0) p.y = ey + .001;
+  const ey = Math.abs(hx.y) + Math.abs(hy.y) + Math.abs(hz.y); if (p.y - ey < gAt(p.x, p.z)) p.y = gAt(p.x, p.z) + ey + .001;
   return { p, q, n, tg };
 }
 function plankBox(o) { HULLS.delete(o.uid); const e = ents.get(o.uid); e.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(e.userData.geo); o._box = [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z]; return o._box; }
@@ -1313,7 +1316,7 @@ function autoFasten(o, n) {
   const ax = [0, 1, 2].reduce((b, i) => Math.abs(arr[i]) > Math.abs(arr[b]) ? i : b, 0), half = plankSize(o.id).map(v => v / 2), la = ax !== 0 ? 0 : 2;
   o.nl = o.nl || [];
   for (const sg of [-1, 1]) { const l = [0, 0, 0]; l[ax] = (half[ax] + .002) * Math.sign(arr[ax] || 1); l[la] = sg * Math.max(0, half[la] - Math.min(.04, half[la] / 2)); o.nl.push(l.map(v => Math.round(v * 1000) / 1000)); }
-  remove(fix, 2); drawNails(o); linkTouching(o); return true;
+  remove(fix, 2); drawNails(o); linkTouching(o, 'hard'); return true;
 }
 function placePlank(a, h) {
   const f = info(h[0]);
@@ -1325,7 +1328,7 @@ function placePlank(a, h) {
   const b = o._box;
   if (b[0] < pos.x + PR && b[3] > pos.x - PR && b[1] + .05 < pos.y + PH && b[4] > pos.y + .05 && b[2] < pos.z + PR && b[5] > pos.z - PR) { removeObj(o); return say('Da stehst du selbst - geh ein Stück zur Seite.'); }
   remove(h[0], 1); event('place'); if (sp) TF.add('snap'); snapSet(o);
-  if (turn && objs.has(turn.o.uid)) { setPlank(turn.o, turn.p, turn.q); link(o, turn.o); }
+  if (turn && objs.has(turn.o.uid)) { setPlank(turn.o, turn.p, turn.q); if (!(o.jn || []).includes(turn.o.uid)) { link(o, turn.o); softLink(o, turn.o); } }
   if (tg && ((f.wheel && info(tg.id).motor) || (f.motor && info(tg.id).wheel))) TF.add('wheelmotor'); /* Motor dreht sich mit der Welle zum Rad */
   const gm = S.opt.gizmo;
   if (!sp && (f.mat === 'holz' || f.mat === 'metall') && (gm === 'immer' || (gm === 'anbauen' && tg))) return gizStart(o, !!tg, n); // Pfeile zum Ausrichten nur bei Holz und Metall
@@ -1334,7 +1337,7 @@ function placePlank(a, h) {
 function finishPlank(o, tg, n) {
   const f = info(o.id), holz = f.mat === 'holz';
   if (tg) { TF.add('attach');
-    if (!f.mat) { linkTouching(o); return say(f.gear ? `${f.n} angesetzt. Zahnräder, die sich berühren, drehen sich zusammen, ein Motor treibt sie an.` : `${f.n} angesetzt. Mit Kleber kannst du Steine fest verbinden.`); }
+    if (!f.mat) { linkTouching(o, true); return say(f.gear ? `${f.n} angesetzt. Zahnräder, die sich berühren, drehen sich zusammen, ein Motor treibt sie an.` : `${f.n} angesetzt. Mit Kleber kannst du Steine fest verbinden.`); }
     if (autoFasten(o, n)) return say('Angebaut und sofort ' + (holz ? 'festgenagelt (2 Nägel)' : 'festgeschraubt (2 Schrauben)'));
     return say('Angebaut - aber lose, du hast keine ' + (holz ? 'Nägel' : 'Schrauben') + ' mehr.');
   }
@@ -1468,7 +1471,7 @@ const PLANE = new THREE.PlaneGeometry(CH, CH);
 function mk(geo, mat, p, s, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (s) m.scale.set(...s); (parent || scene).add(m); return m; }
 function makeChunk(cx, cz) {
   const g = new THREE.Group(); const x0 = cx * CH, z0 = cz * CH; const px = x0 + CH / 2, pz = z0 + CH / 2;
-  const fl = mk(PLANE, FLOOR_M, [px, 0, pz], null, g); fl.rotation.x = -Math.PI / 2; fl.userData.floor = true;
+  g.add(floorMesh(cx, cz));
   // keine Stromsäulen mehr (seit 1.20.0): Strom kommt aus Batterien und Solarpanels
   mk(BASE.cube, LINE_M, [x0 + .05, .004, pz], [.1, .006, CH], g).userData.mline = true;
   const piles = [];
@@ -1573,12 +1576,12 @@ function partBoxes(o) {
 }
 function boxes(mn, mx) {
   const out = [], seen = new Set();
-  for (let ix = Math.floor(mn.x / CELL) - 1; ix <= Math.floor(mx.x / CELL) + 1; ix++) for (let iy = Math.max(0, Math.floor(mn.y / CELL) - 1); iy <= Math.floor(mx.y / CELL) + 1; iy++) for (let iz = Math.floor(mn.z / CELL) - 1; iz <= Math.floor(mx.z / CELL) + 1; iz++) {
+  for (let ix = Math.floor(mn.x / CELL) - 1; ix <= Math.floor(mx.x / CELL) + 1; ix++) for (let iy = Math.max(-DMAX - 1, Math.floor(mn.y / CELL) - 1); iy <= Math.floor(mx.y / CELL) + 1; iy++) for (let iz = Math.floor(mn.z / CELL) - 1; iz <= Math.floor(mx.z / CELL) + 1; iz++) {
     const u = cells.get(ck(ix, iy, iz)); if (!u || seen.has(u)) continue; seen.add(u); const o = objs.get(u); if (!o || !solidH(o)) continue;
     const PL = partBoxes(o); for (let i = 0; i < PL.length; i++) { const bx = PL[i]; if (mn.x < bx[3] && mx.x > bx[0] && mn.y < bx[4] && mx.y > bx[1] && mn.z < bx[5] && mx.z > bx[2] && (!PL.h || !PL.h[i] || hullHits(PL.h[i], mn, mx))) out.push(bx); }
   }
   for (const o of objs.values()) if (o.t === 'plank' && o._box && !o._drv) { const b = o._box; if (mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2]) for (const hl of hullsOf(o)) if (hullHits(hl, mn, mx)) out.push(hl.b); }
-  for (let cx = Math.floor(mn.x / CH); cx <= Math.floor(mx.x / CH); cx++) for (let cz = Math.floor(mn.z / CH); cz <= Math.floor(mx.z / CH); cz++) { }
+  groundBoxes(mn, mx, out);
   return out;
 }
 const overlap = (b, mn, mx) => mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2];
@@ -1588,11 +1591,56 @@ function freeSpot(p) { // nächste freie Stelle am Boden, wenn man in etwas Geba
   const q = new THREE.Vector3();
   for (let r = 0; r <= 30; r += .5) for (let k = 0, n = r ? Math.max(8, Math.round(r * 12)) : 1; k < n; k++) {
     const w = k / n * Math.PI * 2; q.set(p.x + Math.sin(w) * r, 0, p.z + Math.cos(w) * r);
-    if (!playerHits(q).length) return q;
+    if (!digD(Math.floor(q.x - PR), Math.floor(q.z - PR)) && !digD(Math.floor(q.x + PR), Math.floor(q.z + PR)) && !digD(Math.floor(q.x - PR), Math.floor(q.z + PR)) && !digD(Math.floor(q.x + PR), Math.floor(q.z - PR)) && !playerHits(q).length) return q;
   }
   return null;
 }
 function unstuck(tell) { if (seatU) standUp(); const q = freeSpot(pos); if (q && (q.x !== pos.x || q.z !== pos.z || pos.y !== 0)) { pos.copy(q); vel.set(0, 0, 0); if (tell) say('Du bist jetzt an einer freien Stelle.'); return true; } if (tell) say(q ? 'Du stehst schon frei.' : 'Keine freie Stelle in der Nähe gefunden.'); return false; }
+// ================================================================== Graben (Schaufel): Löcher 1 x 1 m, je Graben 0,5 m tiefer
+const DL = .5, DMAX = 20; S.dig = S.dig && typeof S.dig === 'object' ? S.dig : {};
+const digD = (ix, iz) => S.dig[ix + ',' + iz] || 0;
+const gAt = (x, z) => -digD(Math.floor(x), Math.floor(z)) * DL;
+function gMin(x0, z0, x1, z1) { let m = 0; for (let ix = Math.floor(x0); ix <= Math.floor(x1 - 1e-6); ix++) for (let iz = Math.floor(z0); iz <= Math.floor(z1 - 1e-6); iz++) m = Math.min(m, -digD(ix, iz) * DL); return m; }
+function digNear(ix, iz) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (digD(ix + a, iz + b)) return true; return false; }
+function groundBoxes(mn, mx, out) { if (mn.y >= 0) return; for (let ix = Math.floor(mn.x); ix <= Math.floor(mx.x); ix++) for (let iz = Math.floor(mn.z); iz <= Math.floor(mx.z); iz++) { const d = digD(ix, iz), top = -d * DL; if (!(d || digNear(ix, iz)) || top <= mn.y) continue; const b = [ix, top - 60, iz, ix + 1, top, iz + 1]; b.ground = 1; if (mn.x < b[3] && mx.x > b[0] && mn.z < b[5] && mx.z > b[2]) out.push(b); } }
+const DIRT_M = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#6b4a2e'; x.fillRect(0, 0, 128, 128); const r = rng(9); for (let i = 0; i < 900; i++) { const v = r(); x.fillStyle = v < .5 ? 'rgba(40,25,12,.35)' : v < .85 ? 'rgba(140,100,60,.35)' : 'rgba(150,150,140,.5)'; x.fillRect(r() * 128, r() * 128, 1 + r() * 4, 1 + r() * 3); } const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })() });
+const FLOOR_M2 = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: (() => { const t = floorTex.clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t; })() });
+function chunkHasDig(cx, cz) { for (const k in S.dig) { const [x, z] = k.split(',').map(Number); if (Math.floor(x / CH) === cx && Math.floor(z / CH) === cz) return true; } return false; }
+function floorMesh(cx, cz) { /* Boden eines Chunks: glatt, oder mit Löchern samt Erd-Wänden */
+  const x0 = cx * CH, z0 = cz * CH;
+  if (!chunkHasDig(cx, cz)) { const fl = new THREE.Mesh(PLANE, FLOOR_M); fl.position.set(x0 + CH / 2, 0, z0 + CH / 2); fl.rotation.x = -Math.PI / 2; fl.userData.floor = true; return fl; }
+  const T = { p: [], u: [], n: [] }, D = { p: [], u: [], n: [] }, W = { p: [], u: [], n: [] };
+  const quad = (G, v, uv, nn) => { for (const i of [0, 1, 2, 0, 2, 3]) { G.p.push(...v[i]); G.u.push(...uv[i]); G.n.push(...nn); } };
+  for (let ix = x0; ix < x0 + CH; ix++) for (let iz = z0; iz < z0 + CH; iz++) {
+    const d = digD(ix, iz);
+    if (!d) { quad(T, [[ix, 0, iz], [ix, 0, iz + 1], [ix + 1, 0, iz + 1], [ix + 1, 0, iz]], [[ix / 2, -iz / 2], [ix / 2, -(iz + 1) / 2], [(ix + 1) / 2, -(iz + 1) / 2], [(ix + 1) / 2, -iz / 2]], [0, 1, 0]); continue; }
+    const b = -d * DL; quad(D, [[ix, b, iz], [ix, b, iz + 1], [ix + 1, b, iz + 1], [ix + 1, b, iz]], [[ix, iz], [ix, iz + 1], [ix + 1, iz + 1], [ix + 1, iz]], [0, 1, 0]);
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = -digD(ix + dx, iz + dz) * DL; if (t <= b) continue;
+      const wx = dx > 0 ? ix + 1 : ix, wz = dz > 0 ? iz + 1 : iz, nn = [-dx, 0, -dz];
+      if (dx) quad(W, [[wx, b, iz], [wx, t, iz], [wx, t, iz + 1], [wx, b, iz + 1]], [[iz, b], [iz, t], [iz + 1, t], [iz + 1, b]], nn);
+      else quad(W, [[ix, b, wz], [ix, t, wz], [ix + 1, t, wz], [ix + 1, b, wz]], [[ix, b], [ix, t], [ix + 1, t], [ix + 1, b]], nn); }
+  }
+  const g = new THREE.Group(); g.userData.floorGrp = true;
+  const mesh = (G, m, ud) => { if (!G.p.length) return; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(G.n, 3)); const me = new THREE.Mesh(geo, m); Object.assign(me.userData, ud); g.add(me); };
+  mesh(T, FLOOR_M2, { floor: true }); mesh(D, DIRT_M, { floor: true, dirt: true }); mesh(W, DIRT_M, { dirt: true, dirtWall: true });
+  return g;
+}
+function floorRebuild(ix, iz) { /* nach Graben/Zuschütten: Chunk (und Nachbar, wenn am Rand) neu */
+  const set = new Set(); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) set.add(Math.floor((ix + a) / CH) + ',' + Math.floor((iz + b) / CH));
+  for (const k of set) { const c = chunks.get(k); if (!c) continue; const [cx, cz] = k.split(',').map(Number); const old = c.g.children.find(m => m.userData.floor || m.userData.floorGrp); if (old) { c.g.remove(old); old.traverse(m => { if (m.geometry && m.geometry !== PLANE) m.geometry.dispose(); }); } c.g.add(floorMesh(cx, cz)); }
+}
+function digTarget(a, fill) { /* Feld, das man anschaut: Graben = Erde dahinter, Zuschütten = Loch davor */
+  if (!a || !a.hit || !(a.t[0] === 'floor' || (a.hit.object && a.hit.object.userData.dirt))) return null;
+  const n = a.hit.face && a.hit.object !== floorPick ? a.hit.face.normal.clone().transformDirection(a.hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+  if (n.dot(camera.position.clone().sub(a.hit.point)) < 0) n.negate(); /* Fläche zeigt zu mir */
+  const p = a.hit.point.clone().addScaledVector(n, fill ? .02 : -.02); const ix = Math.floor(p.x), iz = Math.floor(p.z), d = digD(ix, iz);
+  if (fill) { if (!d) return null; return { ix, iz, d, y: -d * DL }; }
+  return { ix, iz, d, y: -d * DL };
+}
+function digBlocked(ix, iz, y0, y1) { const mn = new THREE.Vector3(ix + .02, y0, iz + .02), mx = new THREE.Vector3(ix + .98, y1, iz + .98); return boxes(mn, mx).some(b => !b.ground && overlap(b, mn, mx)); }
+function digDo(T) { const k = T.ix + ',' + T.iz; S.dig[k] = T.d + 1; floorRebuild(T.ix, T.iz); event('dig'); TF.add('dig'); }
+function fillAt(a) { const T = digTarget(a, true); if (!T) return say('Schütte die Erde in ein Loch: schau auf den Boden oder die Wand eines Lochs.'); if (digBlocked(T.ix, T.iz, T.y, T.y + DL - .01)) return say('Da liegt etwas im Loch. Nimm es erst raus.');
+  const k = T.ix + ',' + T.iz; if (T.d <= 1) delete S.dig[k]; else S.dig[k] = T.d - 1; remove('erde', 1); floorRebuild(T.ix, T.iz); SFX('place'); event('fill'); }
 
 // --- Gegenstände auf dem Boden
 const bodies = new Map();
@@ -1617,14 +1665,14 @@ function physics(dt) {
     for (let ax = 0; ax < 3; ax++) {
       const old = p[ax]; p[ax] += v[ax] * dt;
       const mn = new THREE.Vector3(p[0] - .06, p[1] - h, p[2] - .06), mx = new THREE.Vector3(p[0] + .06, p[1] + h, p[2] + .06);
-      let hit = p[1] - h < 0 && ax === 1;
+      const gl = gAt(p[0], p[2]); let hit = p[1] - h < gl && ax === 1;
       if (!hit) for (const b of boxes(mn, mx)) if (overlap(b, mn, mx)) { hit = true; if (ax === 1 && v[1] < 0) { p[1] = b[4] + h; } break; }
       if (hit) {
-        if (ax === 1) { if (p[1] - h < 0) p[1] = h; else if (v[1] > 0) p[1] = old; v[1] = Math.abs(v[1]) > 1.5 ? -v[1] * bo : 0; v[0] *= .8; v[2] *= .8; if (v[1] === 0 && Math.abs(v[0]) + Math.abs(v[2]) < .15) { v[0] = v[2] = 0; g.rest = true; } }
+        if (ax === 1) { if (p[1] - h < gl) p[1] = gl + h; else if (v[1] > 0) p[1] = old; v[1] = Math.abs(v[1]) > 1.5 ? -v[1] * bo : 0; v[0] *= .8; v[2] *= .8; if (v[1] === 0 && Math.abs(v[0]) + Math.abs(v[2]) < .15) { v[0] = v[2] = 0; g.rest = true; } }
         else { p[ax] = old; v[ax] = -v[ax] * bo; }
       }
     }
-    if (p[1] < -5) p[1] = 2;
+    if (p[1] < -DMAX * DL - 5) p[1] = 2;
     m.position.set(p[0], p[1] - h + m.userData.sz[1] / 2, p[2]);
     if (f.place === 'phys' && !g.rest) m.rotation.x += (Math.abs(v[0]) + Math.abs(v[2])) * dt * 3;
   }
@@ -2088,6 +2136,7 @@ function aim() {
     let o = h.object, t = null;
     while (o) { if (o.userData.duct) { t = ['duct', o.userData.duct]; break; } if (o.userData.uid) { t = ['obj', objs.get(o.userData.uid)]; break; } if (o.userData.pile) { t = ['pile', o]; break; } if (o.userData.body) { t = ['body', o]; break; } if (o.userData.sock) { t = ['sock', o.userData.sock]; break; } if (o.userData.floor) { t = ['floor']; break; } o = o.parent; }
     if (t && t[1] === undefined && t[0] === 'obj') continue;
+    if (h.object === floorPick && digD(Math.floor(h.point.x), Math.floor(h.point.z))) continue; /* über einem Loch: durch den Boden durch */
     if (t) return { hit: h, t };
     return { hit: h, t: ['wall'] };
   }
@@ -2103,7 +2152,7 @@ function placeCells(a, f) {
   const n = a.hit.face ? a.hit.face.normal.clone().transformDirection(a.hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
   const p = a.hit.point.clone().addScaledVector(n, .02);
   const t = placeType(f); const o = { t, id: f.id, r: prot, c: [0, 0, 0] };
-  let c = [Math.floor(p.x / CELL), Math.max(0, Math.floor(p.y / CELL + 1e-4)), Math.floor(p.z / CELL)];
+  let c = [Math.floor(p.x / CELL), Math.max(Math.round(gAt(p.x, p.z) / CELL), Math.floor(p.y / CELL + 1e-4)), Math.floor(p.z / CELL)];
   if (t === 'comp' && MOUNT.has(f.id) && n.y < .7) {
     // o.m zeigt in die Fläche hinein (Wand oder Decke)
     const ax = Math.abs(n.x) > Math.abs(n.z) ? 'x' : 'z';
@@ -2116,19 +2165,20 @@ function placeCells(a, f) {
   o.c = c; return o;
 }
 function canPlace(o) {
-  if (o.m) { for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > BUILD_H) return false; return true; }
-  for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] < 0 || c[1] * CELL > BUILD_H) return false;
+  if (o.m) { for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] * CELL < gAt((c[0] + .5) * CELL, (c[2] + .5) * CELL) - 1e-6 || c[1] * CELL > BUILD_H) return false; return true; }
+  for (const c of objCells(o)) if (cells.has(ck(...c)) || c[1] * CELL < gAt((c[0] + .5) * CELL, (c[2] + .5) * CELL) - 1e-6 || c[1] * CELL > BUILD_H) return false;
   const [w, h, d] = footOf(o); const mn = [o.c[0] * CELL, o.c[1] * CELL, o.c[2] * CELL], mx = [(o.c[0] + w) * CELL, (o.c[1] + h) * CELL, (o.c[2] + d) * CELL];
   const pmn = new THREE.Vector3(pos.x - PR, pos.y, pos.z - PR), pmx = new THREE.Vector3(pos.x + PR, pos.y + PH, pos.z + PR);
   if (o.t !== 'comp' || info(o.id).hgt) if (overlap([...mn, ...mx], pmn, pmx)) return false;
   return true;
 }
-function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm'].includes(info(h[0]).place); }
+function placeable(h) { return h && ['block', 'comp', 'big', 'phys', 'plank', 'holo', 'asm', 'erde'].includes(info(h[0]).place); }
 function onBenchTop(a) { return !!(a && a.t[0] === 'obj' && a.t[1].id === 'werkbank' && !(a.hit && a.hit.point.y < new THREE.Box3().setFromObject(ents.get(a.t[1].uid)).max.y - .25)); } /* unten auf die Ablage zielen = dort hinlegen */
 function place(a) {
   const h = held(); const spk = h && snapPick(h); if (spk && info(h[0]).place === 'plank') return placePlank(a, h);
   if (!h || (!a && !spk)) return;
   const f = info(h[0]);
+  if (f.place === 'erde') return fillAt(a);
   if (f.place === 'phys') return throwOne();
   const onBench = onBenchTop(a);
   if (f.place === 'asm') { if (onBench) return putOnBench(a.t[1], h); if (a.t[0] === 'body' || a.t[0] === 'pile') return; return placeAsm(a, h); }
@@ -2360,6 +2410,15 @@ function workTick(dt, a, handHeld, brkHeld) {
   const t = a && a.t[0] === 'obj' ? a.t[1] : null; const h = held();
   if (brkHeld && !menuOpen && a && a.t[0] === 'duct') { if (workTarget !== 'duct') { work = 0; workTarget = 'duct'; } work += dt / .6; digging = true; if (work >= 1) { work = 0; removeDuct(a.t[1]); } return; }
   if (!brkHeld) brkWait = false;
+  if (brkHeld && !menuOpen && h && info(h[0]).tool === 'schaufel' && (!t || a.hit.object.userData.dirt)) { /* Schaufel: Abbauen halten = graben */
+    const T = digTarget(a, false); if (!T) { work = 0; workTarget = null; return; }
+    const id = 'dig:' + T.ix + ',' + T.iz; if (workTarget !== id) { work = 0; workTarget = id; }
+    if (T.d >= DMAX) { work = 0; if (!brkWait) { brkWait = true; say('Tiefer geht es hier nicht (10 m).'); } return; }
+    if (digBlocked(T.ix, T.iz, T.y - DL, T.y + .05)) { work = 0; if (!brkWait) { brkWait = true; say('Da steht etwas drauf. Räum das Feld erst frei.'); } return; }
+    work += dt / (CREATIVE ? 1 : 1.6 / info(h[0]).speed); digging = true;
+    if (work >= 1) { work = 0; digDo(T); wearTool(S.sel); give('erde', 1); }
+    return;
+  }
   if (!(handHeld || brkHeld) || menuOpen || !t) { work = 0; workTarget = null; return; }
   if (workTarget !== t.uid) { work = 0; workTarget = t.uid; }
   if (!handHeld) sawWait = false;
@@ -2381,10 +2440,10 @@ function workTick(dt, a, handHeld, brkHeld) {
     return;
   }
   if (!brkHeld || brkWait) { work = 0; return; }
-  if (CREATIVE) { work = 0; brkWait = true; return dismantle(t); } /* Kreativ: sofort abbauen, einmal pro Drücken */
   const hammer = h && info(h[0]).tool === 'hammer';
   let need = ({ block: .45, comp: .5, big: 2, plank: .3 }[t.t] || .5) * (hammer ? .5 : 1.2);
   if (t.t === 'plank' && (t.nl || []).length) need *= 2.5;
+  if (CREATIVE) need = 1; /* Kreativ: etwa 1 Sekunde, nicht sofort */
   work += dt / need; digging = true;
   if (work >= 1) { work = 0; dismantle(t); }
 }
@@ -2464,7 +2523,7 @@ function putInChest(o, h) { const f = info(o.id); if (!o.items) o.items = Array(
   const put = h[1] - n; if (!put) return say(`${f.n} ist voll.`); h[1] = n; if (!n) inv[S.sel] = null; updBar(); SFX('place'); event('chestput');
   say(`${put}x ${fi.n} in die ${f.n.replace(/ \(.*/, '')} gelegt. ${isTouch ? 'Benutzen' : keyName(key('use'))} = reinschauen.`); }
 function dismantle(o) { SFX('brk'); event('dismantle');
-  if (o.t === 'plank') { const g = groupOf(o); if (g.length > 1) { const id = packGroup(g); g.forEach(removeObj); give(id); return say(`Abgebaut: ${info(id).n} - als ein Ding im Rucksack.`); } }
+  if (o.t === 'plank') { const g = groupOf(o, true); if (g.length > 1) { const id = packGroup(g); g.forEach(removeObj); give(id); return say(`Abgebaut: ${info(id).n} - als ein Ding im Rucksack.`); } }
   const f = info(o.id), e = ents.get(o.uid);
   if (o.id === 'werkbank' && o.board) give(o.board);
   const pid = paintedItem(o.id, o.pt);
@@ -2481,11 +2540,13 @@ function plankObjs() { return [...objs.values()].filter(o => o.t === 'plank'); }
 function link(a, b) { if (a === b) return; (a.jn = a.jn || []).includes(b.uid) || a.jn.push(b.uid); (b.jn = b.jn || []).includes(a.uid) || b.jn.push(a.uid); }
 function boxNear(b, p, m) { return p.x > b[0] - m && p.x < b[3] + m && p.y > b[1] - m && p.y < b[4] + m && p.z > b[2] - m && p.z < b[5] + m; }
 function boxTouch(a, b, m = .015) { return a[0] < b[3] + m && a[3] > b[0] - m && a[1] < b[4] + m && a[4] > b[1] - m && a[2] < b[5] + m && a[5] > b[2] - m; }
-function linkAtNail(o, wp) { for (const p of plankObjs()) if (p !== o && boxNear(p._box || plankBox(p), wp, .035)) link(o, p); }
-function linkTouching(o) { const b = plankBox(o); for (const p of plankObjs()) if (p !== o && boxTouch(b, p._box || plankBox(p))) link(o, p); }
-function groupOf(o) {
+function linkAtNail(o, wp) { for (const p of plankObjs()) if (p !== o && boxNear(p._box || plankBox(p), wp, .035)) hardLink(o, p); }
+function linkTouching(o, soft) { const b = plankBox(o); for (const p of plankObjs()) if (p !== o && boxTouch(b, p._box || plankBox(p))) { const was = (o.jn || []).includes(p.uid); if (soft === 'hard') hardLink(o, p); else { link(o, p); if (soft && !was) softLink(o, p); } } }
+function softLink(a, b) { (a.sj = a.sj || []).includes(b.uid) || a.sj.push(b.uid); } /* nur angesetzt: fährt/dreht mit, wird aber einzeln abgebaut */
+function hardLink(a, b) { link(a, b); if (a.sj) a.sj = a.sj.filter(u => u !== b.uid); if (b.sj) b.sj = b.sj.filter(u => u !== a.uid); }
+function groupOf(o, fest) { /* fest = nur genagelt, geschraubt oder geklebt (nicht nur angesetzt) */
   const seen = new Set([o.uid]), st = [o];
-  while (st.length) { const x = st.pop(); for (const u of x.jn || []) { const y = objs.get(u); if (y && !seen.has(u)) { seen.add(u); st.push(y); } } }
+  while (st.length) { const x = st.pop(); for (const u of x.jn || []) { const y = objs.get(u); if (fest && ((x.sj || []).includes(u) || (y && (y.sj || []).includes(x.uid)))) continue; if (y && !seen.has(u)) { seen.add(u); st.push(y); } } }
   return [...seen].map(u => objs.get(u));
 }
 // alte Spielstände: Nägel schauen, was sie verbinden
@@ -2601,12 +2662,12 @@ function glueApply() {
   if (list.length < 2) return say('Mindestens zwei Teile müssen grün sein.');
   if (list.length > f.glue) return say(`${f.n} schafft nur ${f.glue} Teile - du hast ${list.length} grün. Nimm besseren Kleber oder klick Teile weg.`);
   // berührende Teile verbinden, dann übrig gebliebene Inseln über den kürzesten Abstand
-  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (boxTouch(plankBox(list[i]), plankBox(list[j]), .03)) link(list[i], list[j]);
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (boxTouch(plankBox(list[i]), plankBox(list[j]), .03)) hardLink(list[i], list[j]);
   const grpId = o => groupOf(o).map(x => x.uid).sort()[0];
   for (let guard = 0; guard < list.length; guard++) {
     const ids = new Set(list.map(grpId)); if (ids.size < 2) break;
     let best = null; for (const x of list) for (const y of list) if (grpId(x) !== grpId(y)) { const d = new THREE.Vector3(...x.p).distanceTo(new THREE.Vector3(...y.p)); if (!best || d < best[0]) best = [d, x, y]; }
-    link(best[1], best[2]);
+    hardLink(best[1], best[2]);
   }
   remove(held()[0], 1); glue = null; glueHighlight(); event('place');
   event('glue'); say(`Zusammengeklebt: ${list.length} Teile. Abbauen geht jetzt nur noch alles zusammen.`);
@@ -2941,6 +3002,7 @@ function ghostModel(id) { if (GHM.id !== id) { if (GHM.m) scene.remove(GHM.m); c
 function updGhost(a) {
   const h = held(); ghost.visible = pghost.visible = false; if (GHM.m) GHM.m.visible = false; if (!giz) faceHl.visible = false;
   snapTick(h, a); if (!h || !a || menuOpen || giz) return; const f = info(h[0]);
+  if (f.tool === 'schaufel' || f.place === 'erde') { const T = digTarget(a, f.place === 'erde'); if (T) { const y = f.place === 'erde' ? T.y + DL / 2 : T.y - DL / 2; ghost.position.set(T.ix + .5, y, T.iz + .5); ghost.scale.set(1.01, DL + .01, 1.01); ghost.visible = true; } return; }
   if (snapPick(h)) return;
   if (f.place === 'plank') { if (onBenchTop(a)) return; if (!['floor', 'obj', 'wall'].includes(a.t[0])) return; const { p, q } = plankPose(a, h[0]); const gm = f.real && f.parts ? ghostModel(h[0]) : null; if (gm) { gm.position.copy(p); gm.quaternion.copy(q); gm.visible = true; } else { pghost.position.copy(p); pghost.quaternion.copy(q); const sz = plankSize(h[0]); pghost.scale.set(sz[0], Math.max(sz[1], .004) * 1.15, sz[2]); pghost.visible = true; } showFace(a); return; }
   if (f.place === 'asm') { if (['body', 'pile'].includes(a.t[0]) || onBenchTop(a)) return; const b = asmPose(a, h[0]).box; ghost.position.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); ghost.scale.set(b[3] - b[0] + .01, b[4] - b[1] + .01, b[5] - b[2] + .01); ghost.material.color.set('#4fb3e8'); ghost.visible = true; return; }
@@ -3597,6 +3659,7 @@ function mmFoot() { /* Grundriss von allem, was gebaut ist (alle 1 s neu) */
   for (const o of objs.values()) { let b = o.t === 'plank' ? o._box : null;
     if (!b) { const k = o.uid + '|' + (o.c || []).join(',') + '|' + (o.r || 0) + '|' + (o.m || []).join(','), c = MMF.box.get(o.uid); if (c && c[0] === k) b = c[1]; else { const e = ents.get(o.uid); if (!e) continue; const bb = new THREE.Box3().setFromObject(e); if (bb.isEmpty()) continue; b = [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z]; MMF.box.set(o.uid, [k, b]); } }
     L.push([b, mmColor(o), b[4]]); }
+  for (const k in S.dig) { const [x, z] = k.split(',').map(Number), d = S.dig[k], v = Math.max(30, 110 - d * 6); L.push([[x, -d * DL, z, x + 1, -d * DL, z + 1], `rgb(${v},${Math.round(v * .7)},${Math.round(v * .45)})`, -d * DL]); } /* Löcher: je tiefer, desto dunkler */
   L.sort((a, b) => a[2] - b[2]); MMF.L = L; return L; }
 function mmShow() { $('#mm').style.display = S.opt.mm === false ? 'none' : ''; }
 mmShow();
@@ -4222,11 +4285,12 @@ function move(dt) {
     }
   }
   pos.y += d.y; onGround = false;
-  if (pos.y < 0) { pos.y = 0; vel.y = 0; onGround = true; }
+  const gm = gMin(pos.x - PR, pos.z - PR, pos.x + PR, pos.z + PR);
+  if (pos.y < gm) { pos.y = gm; vel.y = 0; onGround = true; }
   const hs = playerHits(pos);
   if (hs.length) { if (d.y < 0) { let top = 0; for (const b of hs) top = Math.max(top, b[4]); pos.y = top + .0005; onGround = true; } else { let bot = 99; for (const b of hs) bot = Math.min(bot, b[1]); pos.y = bot - PH - .001; } vel.y = 0; }
-  else if (pos.y === 0) onGround = true;
-  if (!onGround && d.y <= 0) { const t = pos.clone(); t.y -= .02; if (t.y < 0 || playerHits(t).length) onGround = true; }
+  else if (pos.y === gm) onGround = true;
+  if (!onGround && d.y <= 0) { const t = pos.clone(); t.y -= .02; if (t.y < gm || playerHits(t).length) onGround = true; }
   // Gegenstände aufsammeln
   for (const m of [...bodies.values()]) { const g = m.userData.body; if ((g.age || 0) > .6 && !isPaper([g.id]) && Math.hypot(g.p[0] - pos.x, g.p[2] - pos.z) < .8 && g.p[1] - pos.y < 1.6 && g.p[1] > pos.y - .5) pickup(m); }
   return l;
@@ -4561,9 +4625,9 @@ async function netOpen(code, host) {
 }
 function netClose() { if (NET) { try { NET.t.leave(); } catch (e) { } NET = null; } for (const [, a] of avatars) freeAvatar(a); avatars.clear(); }
 // --- Gleichstand halten: was sich bei mir geändert hat, geht an alle
-const netBase = { o: new Map(), cab: '', duct: '', pw: new Map(), sh: new Set(), wp: '', ppl: '' };
+const netBase = { o: new Map(), cab: '', duct: '', pw: new Map(), sh: new Set(), wp: '', ppl: '', dig: '' };
 const objStr = o => JSON.stringify(o, (k, v) => k[0] === '_' ? undefined : v);
-function netBaseFill() { netBase.o.clear(); for (const o of objs.values()) netBase.o.set(o.uid, objStr(o)); netBase.cab = JSON.stringify(S.cables); netBase.duct = JSON.stringify(S.ducts); netBase.pw.clear(); for (const k in S.pw) netBase.pw.set(k, JSON.stringify(S.pw[k])); netBase.sh = new Set(Object.keys(S.shapes || {})); netBase.wp = JSON.stringify(S.wp); netBase.ppl = JSON.stringify(S.ppl); }
+function netBaseFill() { netBase.o.clear(); for (const o of objs.values()) netBase.o.set(o.uid, objStr(o)); netBase.cab = JSON.stringify(S.cables); netBase.duct = JSON.stringify(S.ducts); netBase.pw.clear(); for (const k in S.pw) netBase.pw.set(k, JSON.stringify(S.pw[k])); netBase.sh = new Set(Object.keys(S.shapes || {})); netBase.wp = JSON.stringify(S.wp); netBase.ppl = JSON.stringify(S.ppl); netBase.dig = JSON.stringify(S.dig); }
 function netDiff() {
   if (!NET || (GUEST && !NET.ready)) return; const d = { t: 'd' }; let any = false, oo = {};
   for (const o of objs.values()) { const s = objStr(o); if (netBase.o.get(o.uid) !== s) { oo[o.uid] = JSON.parse(s); netBase.o.set(o.uid, s); any = true; } }
@@ -4573,6 +4637,7 @@ function netDiff() {
   const ds = JSON.stringify(S.ducts); if (ds !== netBase.duct) { d.duct = S.ducts; netBase.duct = ds; any = true; }
   const pw = {}; let pa = false; for (const k in S.pw) { const s = JSON.stringify(S.pw[k]); if (netBase.pw.get(k) !== s) { pw[k] = S.pw[k]; netBase.pw.set(k, s); pa = true; } } for (const k of [...netBase.pw.keys()]) if (!S.pw[k]) { pw[k] = null; netBase.pw.delete(k); pa = true; } if (pa) { d.pw = pw; any = true; }
   const sh = {}; let sa = false; for (const k in S.shapes || {}) if (!netBase.sh.has(k)) { sh[k] = S.shapes[k]; netBase.sh.add(k); sa = true; } if (sa) { d.sh = sh; any = true; }
+  const gs = JSON.stringify(S.dig); if (gs !== netBase.dig) { d.dig = S.dig; netBase.dig = gs; any = true; }
   const ws = JSON.stringify(S.wp); if (ws !== netBase.wp) { d.wp = S.wp; netBase.wp = ws; any = true; }
   if (NET.host && !GUEST) { const ps = JSON.stringify(S.ppl); if (ps !== netBase.ppl) { d.ppl = S.ppl; netBase.ppl = ps; any = true; } }
   if (any) netSend(d);
@@ -4596,9 +4661,10 @@ function netApply(m, full) {
   if (Array.isArray(m.wp)) { S.wp = m.wp.filter(w => w && typeof w.id === 'string' && Array.isArray(w.p) && w.p.length === 3).map(w => Object.assign({}, w, { n: String(w.n || 'Punkt').slice(0, 24), c: /^#[0-9a-f]{6}$/i.test(w.c) ? w.c : '#e8443a', see: Array.isArray(w.see) ? w.see.filter(x => typeof x === 'string') : [] })); netBase.wp = JSON.stringify(S.wp); wpDraw(); if (MM.big) mapSide(); MM.t = 0; }
   if (GUEST && m.ppl && typeof m.ppl === 'object') { S.ppl = {}; for (const k in m.ppl) if (/^p[a-z0-9]{4,12}$/.test(k)) S.ppl[k] = cleanName(m.ppl[k]); netBase.ppl = JSON.stringify(S.ppl); }
   if (GUEST && typeof m.hp === 'string') S.hostPid = m.hp;
+  if (m.dig && typeof m.dig === 'object') { const old = S.dig, nw = {}; for (const k in m.dig) { const v = Math.round(+m.dig[k]); if (/^-?\d+,-?\d+$/.test(k) && v > 0 && v <= DMAX) nw[k] = v; } S.dig = nw; netBase.dig = JSON.stringify(S.dig); const ch = new Set(); for (const k of new Set([...Object.keys(old), ...Object.keys(nw)])) if (old[k] !== nw[k]) ch.add(k); for (const k of ch) { const [x, z] = k.split(',').map(Number); floorRebuild(x, z); } }
   redrawCables();
 }
-function netSnap() { return { o: [...objs.values()].map(o => JSON.parse(objStr(o))), cab: S.cables, duct: S.ducts, pw: S.pw, sh: S.shapes, wp: S.wp, ppl: S.ppl, hp: S.hostPid }; }
+function netSnap() { return { o: [...objs.values()].map(o => JSON.parse(objStr(o))), cab: S.cables, duct: S.ducts, pw: S.pw, sh: S.shapes, wp: S.wp, ppl: S.ppl, hp: S.hostPid, dig: S.dig }; }
 function netHandle(m, peer) {
   if (m.t === 'hello' && NET && NET.host && !GUEST) {
     const w = WORLD, wl = (w.wl || []).map(x => x.toLowerCase()), nm = cleanName(m.n);
@@ -4621,7 +4687,7 @@ function netHandle(m, peer) {
   if (m.t === 'snap' && GUEST) { // ganze Welt vom Besitzer: alles Fremde weg, alles Neue her
     const keep = new Set((m.o || []).map(o => o && o.uid)); for (const o of [...objs.values()]) if (!keep.has(o.uid)) quietRemove(o);
     const oo = {}; for (const o of m.o || []) if (o && o.uid) oo[o.uid] = o; for (const k in S.pw) if (!(m.pw || {})[k]) { delete S.pw[k]; drawWorldCell(k); }
-    netApply({ o: oo, cab: m.cab || [], duct: m.duct || [], pw: m.pw || {}, sh: m.sh || {}, wp: m.wp || [], ppl: m.ppl || {}, hp: m.hp }); netBaseFill(); NET.ready = true; netStatus = 'verbunden'; if (playerHits(pos).length) unstuck(false); return;
+    netApply({ o: oo, cab: m.cab || [], duct: m.duct || [], pw: m.pw || {}, sh: m.sh || {}, wp: m.wp || [], ppl: m.ppl || {}, hp: m.hp, dig: m.dig || {} }); netBaseFill(); NET.ready = true; netStatus = 'verbunden'; if (playerHits(pos).length) unstuck(false); return;
   }
   if (m.t === 'd') { if (NET && NET.host && !netAllowed.has(peer)) return; netApply(m); }
 }
