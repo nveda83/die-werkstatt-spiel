@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.36.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.37.0</div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
 <div id="skside"><h3>Dein Name</h3><input id="pname" maxlength="20" placeholder="Spieler">
@@ -1094,6 +1094,19 @@ const pickables = new Set();
 const pos = new THREE.Vector3(...S.p), vel = new THREE.Vector3();
 let yaw = S.yaw || 0, pitch = S.pitch || 0, onGround = false, T = 0;
 const ck = (x, y, z) => x + ',' + y + ',' + z;
+const PID = (() => { try { let v = sessionStorage.getItem('werkstatt_pid') || localStorage.getItem('werkstatt_pid'); if (!v) { v = 'p' + Math.random().toString(36).slice(2, 12); localStorage.setItem('werkstatt_pid', v); } return v; } catch (e) { return 'p' + Math.random().toString(36).slice(2, 12); } })(); // bleibt pro Gerät gleich, auch nach Neustart
+if (!GUEST) S.hostPid = PID; S.ppl = S.ppl && typeof S.ppl === 'object' ? S.ppl : {};
+const ownerOf = o => o.own || S.hostPid; // alte Teleporter/Wegpunkte gehören dem Besitzer der Welt
+const canTp = o => ownerOf(o) === PID || !!o.alla || (Array.isArray(o.al) && o.al.includes(PID));
+const wpVis = w => ownerOf(w) === PID || !!w.all || (Array.isArray(w.see) && w.see.includes(PID));
+const pplName = id => id === PID ? 'Du' : cleanName((S.ppl || {})[id] || 'Spieler');
+function whoHTML(title, all, list, at) { /* Knöpfe: Alle + jeder Spieler, der schon mal in der Welt war; man selbst immer */
+  const ids = [...new Set([...Object.keys(S.ppl || {}), ...list])].filter(id => id !== PID && typeof id === 'string'), chip = (on, label, a) => `<button class="btn ${on ? 'y' : ''}" ${a} style="padding:4px 10px">${on ? '✓ ' : ''}${esc(label)}</button>`;
+  let h = `<div style="width:100%;margin-top:6px"><b>${esc(title)}</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${chip(true, 'Du (immer)', 'disabled')}${chip(all, 'Alle', at('*'))}`;
+  for (const id of ids) h += chip(all || list.includes(id), pplName(id), at(id));
+  h += `</div>${ids.length ? '' : '<small style="color:#cbbfa9">Sobald jemand in deiner Welt war, kannst du ihn hier einzeln auswählen.</small>'}</div>`; return h;
+}
+function whoToggle(o, allK, listK, id) { if (id === '*') o[allK] = !o[allK]; else { const L = Array.isArray(o[listK]) ? o[listK] : (o[listK] = []); const i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else L.push(id); } }
 const newUid = () => 'o' + (S.uid++) + (NET ? '_' + NET_ID.slice(0, 5) : '');
 
 function footOf(o) { const f = info(o.id); if ((o.t === 'big' || o.t === 'holo' || o.t === 'comp') && f.foot) { const [w, h, d] = f.foot; return o.r % 2 ? [d, h, w] : [w, h, d]; } return [1, 1, 1]; }
@@ -1571,6 +1584,15 @@ function boxes(mn, mx) {
 const overlap = (b, mn, mx) => mn.x < b[3] && mx.x > b[0] && mn.y < b[4] && mx.y > b[1] && mn.z < b[5] && mx.z > b[2];
 const PR = .25, PH = 1.62;
 function playerHits(p) { const mn = new THREE.Vector3(p.x - PR, p.y, p.z - PR), mx = new THREE.Vector3(p.x + PR, p.y + PH, p.z + PR); return boxes(mn, mx).filter(b => overlap(b, mn, mx)); }
+function freeSpot(p) { // nächste freie Stelle am Boden, wenn man in etwas Gebautem steckt
+  const q = new THREE.Vector3();
+  for (let r = 0; r <= 30; r += .5) for (let k = 0, n = r ? Math.max(8, Math.round(r * 12)) : 1; k < n; k++) {
+    const w = k / n * Math.PI * 2; q.set(p.x + Math.sin(w) * r, 0, p.z + Math.cos(w) * r);
+    if (!playerHits(q).length) return q;
+  }
+  return null;
+}
+function unstuck(tell) { if (seatU) standUp(); const q = freeSpot(pos); if (q && (q.x !== pos.x || q.z !== pos.z || pos.y !== 0)) { pos.copy(q); vel.set(0, 0, 0); if (tell) say('Du bist jetzt an einer freien Stelle.'); return true; } if (tell) say(q ? 'Du stehst schon frei.' : 'Keine freie Stelle in der Nähe gefunden.'); return false; }
 
 // --- Gegenstände auf dem Boden
 const bodies = new Map();
@@ -2121,6 +2143,7 @@ function place(a) {
   if (!canPlace(o)) return say('Da ist kein Platz.');
   o.uid = newUid();
   if (o.id === 'werkbank') { o.board = null; o.cut = 30; }
+  if (o.id === 'teleporter') { o.own = PID; o.al = []; }
   if (o.id === 'lagerkiste') o.items = Array(20).fill(null);
   if (f.mach && o.t === 'big') o.u = h[2] != null ? h[2] : MACH[f.mach].u;
   if (f.col) o.fill = h[2] != null ? h[2] : 100;
@@ -3014,11 +3037,13 @@ function renderMenu() {
     }
   } else if (m === 'tele') {
     const o = mobj; mtitle.textContent = 'Teleporter';
+    if (ownerOf(o) !== PID) { h += `<p><b>${esc(o.n || 'Teleporter')}</b> gehört ${esc(pplName(ownerOf(o)))}.</p><p>${canTp(o) ? '✅ Du darfst dich hierher teleportieren.' : '🔒 Du darfst dich nicht hierher teleportieren. Das kann nur ' + esc(pplName(ownerOf(o))) + ' im Teleporter erlauben.'}</p><div class="row"><div class="t">Zu einem anderen Teleporter</div><button class="btn y" data-a="tlmap">Karte öffnen</button></div>`; } else {
     h += `<div class="row"><div class="t">Name</div><input id="tlname" class="txt" maxlength="24" value="${esc(o.n || 'Teleporter')}" style="flex:1"></div>`;
     h += `<h3>Farbe vom Strahl</h3><div class="pal">${TL_COL.map(c => `<button class="btn ${(o.col || TL_COL[0]) === c ? 'y' : ''}" data-a="tlc" data-c="${c}" style="width:40px;height:40px;background:${c};border:3px solid ${(o.col || TL_COL[0]) === c ? '#fff' : '#0000'}"></button>`).join('')}</div>`;
     h += `<div class="row"><div class="t">Strahl<small>Auch wenn er aus ist, siehst du den Teleporter auf der Karte und kannst hin.</small></div><button class="btn on" data-a="tlbeam">${o.beam === false ? 'Aus' : 'An'}</button></div>`;
     h += `<div class="row"><div class="t">Namen anzeigen<small>Schild über dem Teleporter</small></div><button class="btn on" data-a="tllab">${o.lab === false ? 'Aus' : 'An'}</button></div>`;
-    h += `<div class="row"><div class="t">Zu einem anderen Teleporter</div><button class="btn y" data-a="tlmap">Karte öffnen</button></div>`;
+    h += `<div class="row" style="flex-wrap:wrap">${whoHTML('Wer darf sich hierher teleportieren?', !!o.alla, o.al || [], id => `data-a="tlv" data-v="${esc(id)}"`)}</div>`;
+    h += `<div class="row"><div class="t">Zu einem anderen Teleporter</div><button class="btn y" data-a="tlmap">Karte öffnen</button></div>`; }
   } else if (m === 'holo') {
     const o = mobj, f = info(o.id), mm = MACH[f.mach], r = Object.assign({}, MNEEDS[f.mach], { tools: ['schrauber'] }), nd = needs(r, pos);
     mtitle.textContent = 'Bauplan: ' + mm.n;
@@ -3299,6 +3324,7 @@ mbody.addEventListener('click', e => {
   if (a === 'popmark') { mobj.marks.pop(); drawBoard(mobj); renderMenu(); }
   if (a === 'clrmark') { mobj.marks = []; drawBoard(mobj); renderMenu(); }
   if (a === 'tlc' && mobj) { mobj.col = b.dataset.c; tlSig = ''; renderMenu(); return; }
+  if (a === 'tlv' && mobj && ownerOf(mobj) === PID) { whoToggle(mobj, 'alla', 'al', d.v); tlSig = ''; renderMenu(); return; }
   if (a === 'tlbeam' && mobj) { mobj.beam = mobj.beam === false; tlSig = ''; renderMenu(); return; }
   if (a === 'tllab' && mobj) { mobj.lab = mobj.lab === false; tlSig = ''; renderMenu(); return; }
   if (a === 'tlmap') { closeMenu(); mapOpen(); return; }
@@ -3326,6 +3352,7 @@ mbody.addEventListener('click', e => {
   if (a === 'vmic') { voiceMic(!VOICE.on).then(() => renderMenu()); }
   if (a === 'gmname') { const v = $('#gmname').value; PROF.n = v.trim() ? cleanName(v) : ''; saveProf(); say('Name gespeichert: ' + myName()); renderMenu(); }
   if (a === 'gmskin') { menuOpen = null; rebind = null; menuEl.classList.remove('on'); if (document.pointerLockElement) document.exitPointerLock(); openProf(); return; }
+  if (a === 'unstuck') { closeMenu(); unstuck(true); return; }
   if (a === 'gwfile' || a === 'gwcopy') { save(); const t = worldExport(WORLD), m = x => { const el = $('#gwmsg'); if (el) el.textContent = x; }; if (!t) return m('Die Welt konnte nicht gelesen werden.'); event(a === 'gwfile' ? 'wexp' : 'wcopy'); if (a === 'gwcopy') return copyText(t, m); return worldSaveFile('EasyBuild-' + fileSafe(WORLD.name) + '.json', t, m); }
   if (a === 'gwimp') { const m = x => { const el = $('#gwimsg'); if (el) el.textContent = x; }; return readImport($('#gwfilein'), $('#gwtxt'), t => { const r = worldImport(t); m(r.ok ? r.msg.replace('Tipp auf „Spielen“.', 'Du findest sie in der Weltauswahl (Welt verlassen).') : r.msg); if (r.ok) { event('wimp'); $('#gwtxt').value = ''; } }, m); }
   if (a === 'gmjoin') { const c = normCode($('#gmcode').value); if (!c) { say('Gib den Code der Welt ein.'); return; } save(); noSave = true; try { sessionStorage.removeItem('werkstatt_gast'); sessionStorage.setItem('werkstatt_join', c); } catch (e) { } location.reload(); return; }
@@ -3378,6 +3405,7 @@ function gameMenuHTML(gt) {
     h += `<h3>Gerade in</h3><p style="margin:0 0 8px">${esc(wn)} · ${CREATIVE ? 'Kreativ' : 'Karriere'}${GUEST ? ' · du bist Gast' : ''}${NET ? ' · ' + esc(netStatus || '') : ''}</p>`;
     if (NET && NET.host) h += `<p style="color:#cbbfa9;font-size:13px;margin:0 0 8px">Andere kommen mit dem Code <b>${esc(NET.code)}</b> in deine Welt.</p>`;
     h += `<div class="row"><div class="t">Welt verlassen<small>${GUEST ? 'Du gehst zurück zur Weltauswahl.' : 'Dein Spiel wird vorher gespeichert. Danach kannst du eine andere Welt wählen oder eine neue erstellen.'}</small></div><button class="btn" data-a="worlds">Verlassen</button></div>`;
+    h += `<div class="row"><div class="t">Ich hänge fest<small>Bringt dich zur nächsten freien Stelle, wenn du in etwas Gebautem steckst und nicht mehr laufen kannst.</small></div><button class="btn" data-a="unstuck">Freimachen</button></div>`;
     if (!GUEST) h += `<h3>Welt sichern</h3><p style="color:#cbbfa9;font-size:13px;margin:0 0 6px" id="gwmsg">Speicher die Welt als Datei oder kopier sie als Text. So holst du sie in einer neueren Version, auf einem anderen Gerät oder auf der anderen Seite wieder rein.</p><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn y" data-a="gwfile">💾 Als Datei speichern</button><button class="btn" data-a="gwcopy">📋 Text kopieren</button></div>`;
     h += `<h3>Welt laden</h3><p style="color:#cbbfa9;font-size:13px;margin:0 0 6px" id="gwimsg">Datei wählen oder kopierten Text einfügen. Die Welt kommt als neue Welt dazu (Weltauswahl), keine wird überschrieben.</p><div class="row" style="flex-wrap:wrap;gap:6px"><input type="file" id="gwfilein" accept=".json,.txt,application/json,text/plain" style="max-width:100%"><textarea id="gwtxt" class="txt" placeholder="Oder hier den Text einfügen" style="width:100%;height:60px;font-size:11px"></textarea><button class="btn y" data-a="gwimp">📂 Laden</button></div>`;
     h += `<h3>Bei jemandem mitspielen</h3><div class="row"><input id="gmcode" class="txt" maxlength="12" placeholder="Code der Welt" style="text-transform:uppercase"><button class="btn y" data-a="gmjoin">Beitreten</button></div>`;
@@ -3524,7 +3552,7 @@ S.wp = Array.isArray(S.wp) ? S.wp : [];
 const MM = { r: null, cam: null, big: false, half: 16, bigHalf: 60, cx: 0, cz: 0, t: 0, follow: true, err: false };
 const wpG = new THREE.Group(); scene.add(wpG);
 const WP_COL = ['#e8443a', '#3a8de8', '#3fbf5a', '#e8a33a', '#a64ee8', '#e83ab8'];
-function wpDraw() { while (wpG.children.length) wpG.remove(wpG.children[0]); for (const w of S.wp) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 30, 6), new THREE.MeshBasicMaterial({ color: w.c, transparent: true, opacity: .35, depthWrite: false })); m.position.set(w.p[0], w.p[1] + 15, w.p[2]); wpG.add(m); const d = new THREE.Mesh(new THREE.OctahedronGeometry(.25), new THREE.MeshBasicMaterial({ color: w.c })); d.position.set(w.p[0], w.p[1] + 2.4, w.p[2]); wpG.add(d); } }
+function wpDraw() { while (wpG.children.length) wpG.remove(wpG.children[0]); for (const w of S.wp.filter(wpVis)) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 30, 6), new THREE.MeshBasicMaterial({ color: w.c, transparent: true, opacity: .35, depthWrite: false })); m.position.set(w.p[0], w.p[1] + 15, w.p[2]); wpG.add(m); const d = new THREE.Mesh(new THREE.OctahedronGeometry(.25), new THREE.MeshBasicMaterial({ color: w.c })); d.position.set(w.p[0], w.p[1] + 2.4, w.p[2]); wpG.add(d); } }
 function mmInit() {
   if (MM.r || MM.err) return !!MM.r;
   try { MM.r = new THREE.WebGLRenderer({ canvas: $('#mmc'), antialias: false, alpha: true }); MM.r.setPixelRatio(1); MM.r.setClearColor(0x000000, 0); MM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200); MM.cam.up.set(0, 0, 1); } catch (e) { MM.err = true; MM.r = null; $('#mm').style.display = 'none'; }
@@ -3555,7 +3583,7 @@ function mmRender() {
   { const st = half > 150 ? 64 : 16, kk = Math.min(W, H) / 2 / half; g.strokeStyle = '#00000018'; g.lineWidth = 1; g.beginPath(); const x0 = Math.floor((MM.cx - W / 2 / kk) / st) * st, x1 = MM.cx + W / 2 / kk, z0 = Math.floor((MM.cz - H / 2 / kk) / st) * st, z1 = MM.cz + H / 2 / kk; for (let x = x0; x <= x1; x += st) { const [sx] = P(x, 0); g.moveTo(sx, 0); g.lineTo(sx, H); } for (let z = z0; z <= z1; z += st) { const [, sy] = P(0, z); g.moveTo(0, sy); g.lineTo(W, sy); } g.stroke(); }
   g.font = 'bold ' + (MM.big ? 13 : 10) + 'px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3;
   for (const t of tlList()) { const [x, y] = P(t.p.x, t.p.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = t.c; g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, MM.big ? 8 : 5, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, MM.big ? 3 : 2, 0, 7); g.fill(); g.lineWidth = 3; if (MM.big) { g.strokeStyle = '#000a'; g.strokeText(t.n, x, y - 13); g.fillStyle = '#fff'; g.fillText(t.n, x, y - 13); } }
-  for (const w of S.wp) { const [x, y] = P(w.p[0], w.p[2]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = w.c; g.strokeStyle = '#000a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y - 12); g.arc(x, y - 13, 6, Math.PI, 0); g.lineTo(x, y); g.fill(); g.stroke(); if (MM.big) { g.strokeText(w.n, x, y - 22); g.fillStyle = '#fff'; g.fillText(w.n, x, y - 22); } }
+  for (const w of S.wp.filter(wpVis)) { const [x, y] = P(w.p[0], w.p[2]); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.fillStyle = w.c; g.strokeStyle = '#000a'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 6, y - 12); g.arc(x, y - 13, 6, Math.PI, 0); g.lineTo(x, y); g.fill(); g.stroke(); if (MM.big) { g.strokeText(w.n, x, y - 22); g.fillStyle = '#fff'; g.fillText(w.n, x, y - 22); } }
   if (NET) for (const { pr } of NET.t.peers()) { if (!pr || !Array.isArray(pr.p) || pr.p.length !== 3) continue; const [x, y] = P(+pr.p[0] || 0, +pr.p[2] || 0); mmArrow(g, x, y, +pr.y || 0, MM.big ? 10 : 7, '#4fb3e8'); if (MM.big) { const n = cleanName(pr.n); g.strokeText(n, x, y - 10); g.fillStyle = '#fff'; g.fillText(n, x, y - 10); } }
   { const [x, y] = P(pos.x, pos.z); mmArrow(g, x, y, yaw, MM.big ? 11 : 8, '#ffc21a'); }
 }
@@ -3577,12 +3605,12 @@ function mapSide() {
   const TL = tlList(), dist = p => Math.round(Math.hypot(p[0] - pos.x, p[2] - pos.z));
   let h = `<h4>Teleporter</h4><div class="row"><input id="tlq" placeholder="🔍 Teleporter suchen…" autocomplete="off" value="${esc(MM.tq || '')}"></div>`;
   if (!TL.length) h += `<p style="color:#cbbfa9;margin:4px 0">Noch keine Teleporter. Kauf einen im Handy unter Elektrik (10 €), stell ihn hin und tipp ihn mit ${isTouch ? '„Benutzen“' : keyName(key('use'))} an: Dort gibst du ihm einen Namen und eine Strahl-Farbe.</p>`;
-  for (const t of [...TL].sort((a, b) => dist(a.p.toArray()) - dist(b.p.toArray()))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${dist(t.p.toArray())} m${t.beam ? '' : ' · Strahl aus'}</small></span><button class="btn y" data-ttp="${esc(t.uid)}">Hin</button></div>`;
+  for (const t of [...TL].sort((a, b) => dist(a.p.toArray()) - dist(b.p.toArray()))) h += `<div class="row" data-tln="${esc(t.n.toLowerCase())}"><span data-tsee="${esc(t.uid)}" style="cursor:pointer"><b style="color:${t.c}">●</b> ${esc(t.n)} <small style="color:#cbbfa9">${dist(t.p.toArray())} m${t.beam ? '' : ' · Strahl aus'}</small></span>${t.ok ? `<button class="btn y" data-ttp="${esc(t.uid)}">Hin</button>` : '<span style="color:#cbbfa9" title="Nicht erlaubt">🔒</span>'}</div>`;
   h += `<p id="tlnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Teleporter mit diesem Namen.</p>`;
   h += `<h4 style="margin-top:14px">Wegpunkte</h4><div class="row"><input id="wpq" placeholder="🔍 Wegpunkte suchen…" autocomplete="off" value="${esc(MM.wq || '')}"></div>`;
   h += `<p style="color:#cbbfa9;margin:4px 0;font-size:13px">${MM.wpMode ? '<b style="color:#ffc21a">Tipp jetzt auf die Karte, wo der Wegpunkt hin soll.</b>' : '„📍 Wegpunkt“ oben, dann auf die Karte tippen. Wegpunkt antippen = bearbeiten.'}</p>`;
-  for (const w of [...S.wp].sort((a, b) => dist(a.p) - dist(b.p))) { if (w.id === MM.wpSel) { h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}" style="background:#ffffff14;border-radius:8px;padding:4px;flex-wrap:wrap"><input id="wpn" value="${esc(w.n)}" maxlength="24" placeholder="Name"><button class="btn" data-wdl="${esc(w.id)}">Löschen</button><button class="btn y" data-wok="1">Fertig</button><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%">${WP_COL.map(c => `<button class="btn" data-wcol="${c}" style="width:34px;height:34px;padding:0;background:${c};border:${c === w.c ? '3px solid #fff' : '1px solid #0008'}"></button>`).join('')}</div></div>`; continue; }
-    h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}"><span data-wsee="${esc(w.id)}" style="cursor:pointer"><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${dist(w.p)} m</small></span><button class="btn" data-wed="${esc(w.id)}">Bearbeiten</button></div>`; }
+  for (const w of S.wp.filter(wpVis).sort((a, b) => dist(a.p) - dist(b.p))) { if (w.id === MM.wpSel && ownerOf(w) !== PID) { h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}" style="background:#ffffff14;border-radius:8px;padding:4px;flex-wrap:wrap"><span><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">von ${esc(pplName(ownerOf(w)))}</small></span><button class="btn y" data-wok="1">OK</button></div>`; continue; } if (w.id === MM.wpSel) { h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}" style="background:#ffffff14;border-radius:8px;padding:4px;flex-wrap:wrap"><input id="wpn" value="${esc(w.n)}" maxlength="24" placeholder="Name"><button class="btn" data-wdl="${esc(w.id)}">Löschen</button><button class="btn y" data-wok="1">Fertig</button><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%">${WP_COL.map(c => `<button class="btn" data-wcol="${c}" style="width:34px;height:34px;padding:0;background:${c};border:${c === w.c ? '3px solid #fff' : '1px solid #0008'}"></button>`).join('')}</div>${whoHTML('Wer sieht diesen Wegpunkt?', !!w.all, w.see || [], id => `data-wv="${esc(id)}"`)}</div>`; continue; }
+    h += `<div class="row" data-wln="${esc(w.n.toLowerCase())}"><span data-wsee="${esc(w.id)}" style="cursor:pointer"><b style="color:${w.c}">●</b> ${esc(w.n)} <small style="color:#cbbfa9">${dist(w.p)} m</small></span><button class="btn" data-wed="${esc(w.id)}">${ownerOf(w) === PID ? 'Bearbeiten' : 'Info'}</button></div>`; }
   h += `<p id="wpnone" style="display:none;color:#cbbfa9;margin:4px 0">Kein Wegpunkt mit diesem Namen.</p>`;
   $('#mapside').innerHTML = h; mapFilter('t', false); mapFilter('w', false);
 }
@@ -3598,19 +3626,19 @@ function mapOpen() { event('map'); if (!mmInit()) return say('Die Karte geht auf
 function mapClose() { MM.big = false; $('#mm').appendChild($('#mmw')); $('#mapbig').style.display = 'none'; closeMenu(); MM.t = 0; }
 const TL_COL = ['#36d1e8', '#e8443a', '#3fbf5a', '#f2c230', '#a64ee8', '#e83ab8', '#ffffff', '#f08a24'];
 const tlG = new THREE.Group(); scene.add(tlG); let tlSig = '', tlT = 0;
-function tlList() { const L = []; for (const o of objs.values()) if (o.id === 'teleporter') { const e = ents.get(o.uid); if (!e) continue; L.push({ uid: o.uid, o, n: o.n || 'Teleporter', c: o.col || TL_COL[0], beam: o.beam !== false, lab: o.lab !== false, p: e.position.clone() }); } return L; }
+function tlList() { const L = []; for (const o of objs.values()) if (o.id === 'teleporter') { const e = ents.get(o.uid); if (!e) continue; L.push({ uid: o.uid, o, ok: canTp(o), n: o.n || 'Teleporter', c: o.col || TL_COL[0], beam: o.beam !== false, lab: o.lab !== false, p: e.position.clone() }); } return L; }
 function tlTick(dt) { tlT -= dt; if (tlT > 0) return; tlT = .5; const L = tlList(), sig = JSON.stringify(L.map(t => [t.uid, t.n, t.c, t.beam, t.lab, t.p.x.toFixed(2), t.p.y.toFixed(2), t.p.z.toFixed(2)])); if (sig === tlSig) return; tlSig = sig;
   while (tlG.children.length) { const c = tlG.children[0]; tlG.remove(c); if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } if (c.geometry) c.geometry.dispose(); }
   for (const t of L) { if (t.beam) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: t.c, transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide })); m.position.set(t.p.x, t.p.y + 20, t.p.z); tlG.add(m); }
     if (t.lab) { const l = nameSprite(t.n); l.position.set(t.p.x, t.p.y + 1.3, t.p.z); l.scale.set(1.25, .31, 1); tlG.add(l); } } }
-function tlGo(t) { event('tp'); const b = t.p, tries = [new THREE.Vector3(b.x, b.y + .12, b.z + .7), new THREE.Vector3(b.x + .7, b.y + .12, b.z), new THREE.Vector3(b.x - .7, b.y + .12, b.z), new THREE.Vector3(b.x, b.y + .12, b.z - .7), new THREE.Vector3(b.x, b.y + 1.2, b.z)]; const ok = tries.find(v => !playerHits(v).length) || tries[4]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + t.n + '“.'); }
+function tlGo(t) { if (t.o && !canTp(t.o)) return say('Zu „' + t.n + '“ darfst du dich nicht teleportieren. Das stellt ' + pplName(ownerOf(t.o)) + ' im Teleporter ein.'); event('tp'); const b = t.p, tries = [new THREE.Vector3(b.x, b.y + .12, b.z + .7), new THREE.Vector3(b.x + .7, b.y + .12, b.z), new THREE.Vector3(b.x - .7, b.y + .12, b.z), new THREE.Vector3(b.x, b.y + .12, b.z - .7), new THREE.Vector3(b.x, b.y + 1.2, b.z)]; const ok = tries.find(v => !playerHits(v).length) || tries[4]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + t.n + '“.'); }
 function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w.p[0], w.p[1] + 1, w.p[2]), new THREE.Vector3(w.p[0] + 1, w.p[1], w.p[2]), new THREE.Vector3(w.p[0], w.p[1] + 2.5, w.p[2])]; const ok = tries.find(v => !playerHits(v).length) || tries[0]; pos.copy(ok); vel.set(0, 0, 0); SFX('tp'); say('Teleportiert zu „' + w.n + '“.'); }
 {
   $('#mm').addEventListener('pointerdown', e => { if (document.body.classList.contains('laymode')) return; e.stopPropagation(); e.preventDefault(); mapOpen(); });
   $('#mapbig').addEventListener('pointerdown', e => e.stopPropagation());
   $('#mapbig').addEventListener('input', e => { if (e.target.id === 'tlq') { MM.tq = e.target.value; mapFilter('t', true); } else if (e.target.id === 'wpq') { MM.wq = e.target.value; mapFilter('w', true); } });
   $('#mapbig').addEventListener('click', e => {
-    const b = e.target.closest('[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee],[data-wed],[data-wok],[data-wcol],[data-wsee]'); if (!b) return; const d = b.dataset;
+    const b = e.target.closest('[data-wv],[data-mp],[data-wtp],[data-wdl],[data-ttp],[data-tsee],[data-wed],[data-wok],[data-wcol],[data-wsee]'); if (!b) return; const d = b.dataset;
     if (d.ttp) { const t = tlList().find(x => x.uid === d.ttp); if (t) { tlGo(t); mapClose(); } return; }
     if (d.tsee) { const t = tlList().find(x => x.uid === d.tsee); if (t) { MM.follow = false; MM.cx = t.p.x; MM.cz = t.p.z; MM.bigHalf = Math.min(MM.bigHalf, 40); MM.t = 0; } return; }
     if (d.mp === 'x') return mapClose();
@@ -3619,11 +3647,12 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
     if (d.mp === 'me') { MM.follow = true; MM.t = 0; }
     if (d.mp === 'buy') { if (!CREATIVE && S.money + 1e-9 < 10) return say(`Ein Wegpunkt kostet 10 €. Du hast ${moneyTxt()}.`); const n = ($('#wpname').value || '').trim().slice(0, 24) || 'Punkt ' + (S.wp.length + 1); if (!CREATIVE) S.money -= 10; S.wp.push({ id: 'w' + Date.now().toString(36), n, p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), c: WP_COL[S.wp.length % WP_COL.length] }); wpDraw(); save(); $('#money').textContent = moneyTxt(); SFX('wp'); say(`Wegpunkt „${n}“ gesetzt${CREATIVE ? '' : ' (10 €)'}.`); mapSide(); MM.t = 0; }
     if (d.mp === 'wp') { MM.wpMode = !MM.wpMode; MM.wpSel = null; mapSide(); return; }
+    if (d.wv) { const w = S.wp.find(x => x.id === MM.wpSel); if (w && ownerOf(w) === PID) { wpRename(); whoToggle(w, 'all', 'see', d.wv); save(); mapSide(); } return; }
     if (d.wed) { MM.wpSel = d.wed; mapSide(); return; }
     if (d.wsee) { const w = S.wp.find(x => x.id === d.wsee); if (w) { MM.follow = false; MM.cx = w.p[0]; MM.cz = w.p[2]; MM.t = 0; } return; }
     if (d.wok) { wpRename(); MM.wpSel = null; mapSide(); return; }
-    if (d.wcol) { const w = S.wp.find(x => x.id === MM.wpSel); if (w) { wpRename(); w.c = d.wcol; wpDraw(); save(); mapSide(); MM.t = 0; } return; }
-    if (d.wdl) { S.wp = S.wp.filter(x => x.id !== d.wdl); MM.wpSel = null; wpDraw(); save(); mapSide(); MM.t = 0; }
+    if (d.wcol) { const w = S.wp.find(x => x.id === MM.wpSel); if (w && ownerOf(w) === PID) { wpRename(); w.c = d.wcol; wpDraw(); save(); mapSide(); MM.t = 0; } return; }
+    if (d.wdl) { const w0 = S.wp.find(x => x.id === d.wdl); if (w0 && ownerOf(w0) !== PID) return; S.wp = S.wp.filter(x => x.id !== d.wdl); MM.wpSel = null; wpDraw(); save(); mapSide(); MM.t = 0; }
   });
   // Karte verschieben (ziehen), zoomen (Mausrad, zwei Finger), Wegpunkt antippen = hinteleportieren
   const ptr = new Map(); let pinch = 0, moved = false;
@@ -3635,11 +3664,11 @@ function wpGo(w) { const tries = [new THREE.Vector3(...w.p), new THREE.Vector3(w
     if (ptr.size === 2) { const [a, b] = [...ptr.values()], dd = Math.hypot(a.x - b.x, a.y - b.y); if (pinch > 0) { MM.bigHalf = Math.max(8, Math.min(600, MM.bigHalf * pinch / dd)); MM.t = Math.min(MM.t, .03); } pinch = dd; moved = true; } });
   const up = e => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (!p || moved || e.type !== 'pointerup') return;
     const r = hold.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 24;
-    for (const w of S.wp) { const [wx, wy] = mmXY(w.p[0], w.p[2], r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(wx - x, wy - 8 - y); if (dd < bd) { bd = dd; best = w; } }
+    for (const w of S.wp.filter(wpVis)) { const [wx, wy] = mmXY(w.p[0], w.p[2], r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(wx - x, wy - 8 - y); if (dd < bd) { bd = dd; best = w; } }
     for (const t of tlList()) { const [tx, ty] = mmXY(t.p.x, t.p.z, r.width, r.height, MM.bigHalf, MM.cx, MM.cz); const dd = Math.hypot(tx - x, ty - y); if (dd < bd) { bd = dd; best = t; } }
     if (MM.wpMode && !(best && !best.uid)) { const k = Math.min(r.width, r.height) / 2 / MM.bigHalf, wx = MM.cx - (x - r.width / 2) / k, wz = MM.cz - (y - r.height / 2) / k; /* Wegpunkt genau hier setzen */
-      const w = { id: 'w' + Date.now().toString(36), n: 'Punkt ' + (S.wp.length + 1), p: [Math.round(wx * 100) / 100, 0, Math.round(wz * 100) / 100], c: WP_COL[S.wp.length % WP_COL.length] }; S.wp.push(w); MM.wpMode = false; MM.wpSel = w.id; wpDraw(); save(); mapSide(); MM.t = 0; SFX('wp'); setTimeout(() => { const i = $('#wpn'); if (i && !isTouch) i.select(); }, 50); return; }
-    if (best) { if (best.uid) { tlGo(best); mapClose(); } else { MM.wpSel = best.id; MM.wpMode = false; mapSide(); } } };
+      const w = { id: 'w' + Date.now().toString(36), n: 'Punkt ' + (S.wp.length + 1), p: [Math.round(wx * 100) / 100, 0, Math.round(wz * 100) / 100], c: WP_COL[S.wp.length % WP_COL.length], own: PID, see: [] }; S.wp.push(w); MM.wpMode = false; MM.wpSel = w.id; wpDraw(); save(); mapSide(); MM.t = 0; SFX('wp'); setTimeout(() => { const i = $('#wpn'); if (i && !isTouch) i.select(); }, 50); return; }
+    if (best) { if (best.uid) { if (!best.ok) return tlGo(best); tlGo(best); mapClose(); } else { MM.wpSel = best.id; MM.wpMode = false; mapSide(); } } };
   function wpRename() { const w = S.wp.find(x => x.id === MM.wpSel), i = $('#wpn'); if (!w || !i) return; w.n = (i.value || '').trim().slice(0, 24) || w.n; wpDraw(); save(); MM.t = 0; }
   $('#mapbig').addEventListener('change', e => { if (e.target.id === 'wpn') wpRename(); });
   $('#mapbig').addEventListener('keydown', e => { if (e.target.id === 'wpn' && e.key === 'Enter') { wpRename(); MM.wpSel = null; mapSide(); } });
@@ -3672,7 +3701,7 @@ function cmdRun(c, down) { if (down) event('cmd');
     else if (k === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); } catch (_) { } }
     return; }
   if (a === 'empty') { if (S.sel < 0) S.sel = S.lastSel != null ? S.lastSel : 0; else { S.lastSel = S.sel; S.sel = -1; } cableStart = null; updBar(); return say(S.sel < 0 ? 'Leere Hand' : (held() ? info(held()[0]).n : 'Feld ' + (S.sel + 1))); }
-  if (a === 'tpnext') { const L = tlList(); if (!L.length) return say('Du hast noch keinen Teleporter hingestellt.'); tpIdx = (tpIdx + 1) % L.length; return tlGo(L[tpIdx]); }
+  if (a === 'tpnext') { const L = tlList().filter(t => t.ok); if (!L.length) return say('Du hast noch keinen Teleporter hingestellt.'); tpIdx = (tpIdx + 1) % L.length; return tlGo(L[tpIdx]); }
   if (a === 'karte') { if (MM.big) mapClose(); else if (!menuOpen) mapOpen(); return; }
   act(a, true);
 }
@@ -4532,9 +4561,9 @@ async function netOpen(code, host) {
 }
 function netClose() { if (NET) { try { NET.t.leave(); } catch (e) { } NET = null; } for (const [, a] of avatars) freeAvatar(a); avatars.clear(); }
 // --- Gleichstand halten: was sich bei mir geändert hat, geht an alle
-const netBase = { o: new Map(), cab: '', duct: '', pw: new Map(), sh: new Set() };
+const netBase = { o: new Map(), cab: '', duct: '', pw: new Map(), sh: new Set(), wp: '', ppl: '' };
 const objStr = o => JSON.stringify(o, (k, v) => k[0] === '_' ? undefined : v);
-function netBaseFill() { netBase.o.clear(); for (const o of objs.values()) netBase.o.set(o.uid, objStr(o)); netBase.cab = JSON.stringify(S.cables); netBase.duct = JSON.stringify(S.ducts); netBase.pw.clear(); for (const k in S.pw) netBase.pw.set(k, JSON.stringify(S.pw[k])); netBase.sh = new Set(Object.keys(S.shapes || {})); }
+function netBaseFill() { netBase.o.clear(); for (const o of objs.values()) netBase.o.set(o.uid, objStr(o)); netBase.cab = JSON.stringify(S.cables); netBase.duct = JSON.stringify(S.ducts); netBase.pw.clear(); for (const k in S.pw) netBase.pw.set(k, JSON.stringify(S.pw[k])); netBase.sh = new Set(Object.keys(S.shapes || {})); netBase.wp = JSON.stringify(S.wp); netBase.ppl = JSON.stringify(S.ppl); }
 function netDiff() {
   if (!NET || (GUEST && !NET.ready)) return; const d = { t: 'd' }; let any = false, oo = {};
   for (const o of objs.values()) { const s = objStr(o); if (netBase.o.get(o.uid) !== s) { oo[o.uid] = JSON.parse(s); netBase.o.set(o.uid, s); any = true; } }
@@ -4544,6 +4573,8 @@ function netDiff() {
   const ds = JSON.stringify(S.ducts); if (ds !== netBase.duct) { d.duct = S.ducts; netBase.duct = ds; any = true; }
   const pw = {}; let pa = false; for (const k in S.pw) { const s = JSON.stringify(S.pw[k]); if (netBase.pw.get(k) !== s) { pw[k] = S.pw[k]; netBase.pw.set(k, s); pa = true; } } for (const k of [...netBase.pw.keys()]) if (!S.pw[k]) { pw[k] = null; netBase.pw.delete(k); pa = true; } if (pa) { d.pw = pw; any = true; }
   const sh = {}; let sa = false; for (const k in S.shapes || {}) if (!netBase.sh.has(k)) { sh[k] = S.shapes[k]; netBase.sh.add(k); sa = true; } if (sa) { d.sh = sh; any = true; }
+  const ws = JSON.stringify(S.wp); if (ws !== netBase.wp) { d.wp = S.wp; netBase.wp = ws; any = true; }
+  if (NET.host && !GUEST) { const ps = JSON.stringify(S.ppl); if (ps !== netBase.ppl) { d.ppl = S.ppl; netBase.ppl = ps; any = true; } }
   if (any) netSend(d);
 }
 setInterval(netDiff, 700);
@@ -4562,9 +4593,12 @@ function netApply(m, full) {
   if (Array.isArray(m.cab)) { S.cables = m.cab.filter(c => Array.isArray(c) && typeof c[0] === 'string' && typeof c[1] === 'string'); netBase.cab = JSON.stringify(S.cables); }
   if (Array.isArray(m.duct)) { S.ducts = m.duct; netBase.duct = JSON.stringify(S.ducts); }
   if (m.pw && typeof m.pw === 'object') for (const k in m.pw) { if (!/^-?\d+,-?\d+,-?\d+$/.test(k)) continue; const L = m.pw[k]; if (Array.isArray(L)) S.pw[k] = L.filter(d => Array.isArray(d) && d.length >= 8); else delete S.pw[k]; drawWorldCell(k); if (S.pw[k]) netBase.pw.set(k, JSON.stringify(S.pw[k])); else netBase.pw.delete(k); }
+  if (Array.isArray(m.wp)) { S.wp = m.wp.filter(w => w && typeof w.id === 'string' && Array.isArray(w.p) && w.p.length === 3).map(w => Object.assign({}, w, { n: String(w.n || 'Punkt').slice(0, 24), c: /^#[0-9a-f]{6}$/i.test(w.c) ? w.c : '#e8443a', see: Array.isArray(w.see) ? w.see.filter(x => typeof x === 'string') : [] })); netBase.wp = JSON.stringify(S.wp); wpDraw(); if (MM.big) mapSide(); MM.t = 0; }
+  if (GUEST && m.ppl && typeof m.ppl === 'object') { S.ppl = {}; for (const k in m.ppl) if (/^p[a-z0-9]{4,12}$/.test(k)) S.ppl[k] = cleanName(m.ppl[k]); netBase.ppl = JSON.stringify(S.ppl); }
+  if (GUEST && typeof m.hp === 'string') S.hostPid = m.hp;
   redrawCables();
 }
-function netSnap() { return { o: [...objs.values()].map(o => JSON.parse(objStr(o))), cab: S.cables, duct: S.ducts, pw: S.pw, sh: S.shapes }; }
+function netSnap() { return { o: [...objs.values()].map(o => JSON.parse(objStr(o))), cab: S.cables, duct: S.ducts, pw: S.pw, sh: S.shapes, wp: S.wp, ppl: S.ppl, hp: S.hostPid }; }
 function netHandle(m, peer) {
   if (m.t === 'hello' && NET && NET.host && !GUEST) {
     const w = WORLD, wl = (w.wl || []).map(x => x.toLowerCase()), nm = cleanName(m.n);
@@ -4587,13 +4621,15 @@ function netHandle(m, peer) {
   if (m.t === 'snap' && GUEST) { // ganze Welt vom Besitzer: alles Fremde weg, alles Neue her
     const keep = new Set((m.o || []).map(o => o && o.uid)); for (const o of [...objs.values()]) if (!keep.has(o.uid)) quietRemove(o);
     const oo = {}; for (const o of m.o || []) if (o && o.uid) oo[o.uid] = o; for (const k in S.pw) if (!(m.pw || {})[k]) { delete S.pw[k]; drawWorldCell(k); }
-    netApply({ o: oo, cab: m.cab || [], duct: m.duct || [], pw: m.pw || {}, sh: m.sh || {} }); netBaseFill(); NET.ready = true; netStatus = 'verbunden'; return;
+    netApply({ o: oo, cab: m.cab || [], duct: m.duct || [], pw: m.pw || {}, sh: m.sh || {}, wp: m.wp || [], ppl: m.ppl || {}, hp: m.hp }); netBaseFill(); NET.ready = true; netStatus = 'verbunden'; if (playerHits(pos).length) unstuck(false); return;
   }
   if (m.t === 'd') { if (NET && NET.host && !netAllowed.has(peer)) return; netApply(m); }
 }
 // --- Andere Spieler zeigen
 const avatars = new Map(), skinAsked = new Map();
-setInterval(() => { if (NET) NET.t.presence({ n: myName(), id: NET_ID, sh: mySkinHash(), p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), y: Math.round(yaw * 100) / 100, h: NET.host ? 1 : 0, c: NET.host ? NET.code : '' }); }, 120);
+setInterval(() => { if (NET) NET.t.presence({ n: myName(), id: NET_ID, pid: PID, sh: mySkinHash(), p: [pos.x, pos.y, pos.z].map(v => Math.round(v * 100) / 100), y: Math.round(yaw * 100) / 100, h: NET.host ? 1 : 0, c: NET.host ? NET.code : '' }); }, 120);
+setInterval(() => { /* Besitzer merkt sich jeden, der in der Welt war (für Teleporter und Wegpunkte) */ if (!NET || !NET.host || GUEST) return; if (S.ppl[PID] !== myName()) S.ppl[PID] = myName();
+  for (const { pr } of NET.t.peers()) if (pr && typeof pr.pid === 'string' && /^p[a-z0-9]{4,12}$/.test(pr.pid) && S.ppl[pr.pid] !== cleanName(pr.n)) S.ppl[pr.pid] = cleanName(pr.n); }, 1000);
 function netTick(dt) {
   if (!NET) return;
   const seen = new Set();
