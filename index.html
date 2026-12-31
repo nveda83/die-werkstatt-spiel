@@ -138,7 +138,7 @@ body.gizon #bar,body.gizon #hint,body.gizon #cross,body.gizon #pad{display:none}
   <button class="btn y" id="play" disabled>Lädt …</button>
   <div id="load">3D-Grafik wird geladen …</div>
   <div id="worlds"></div>
-  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.39.0</div>
+  <div id="ver" style="color:#a89c86;font-size:13px">Version 1.40.0</div>
   <div id="vinfo" style="display:none;font-size:13px;margin-top:6px"></div>
 </div>
 <div id="prof"><div class="box"><div><canvas id="sk3" width="340" height="440"></canvas><div id="skerr" style="display:none;background:#5a1414;color:#ffd6d6;border:1px solid #c44;border-radius:8px;padding:6px 8px;font-size:12px;max-width:340px;margin:6px auto 0;white-space:pre-wrap;user-select:text"></div><div class="hint" id="skhint"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px"><button class="btn" data-rot="-1" title="nach links drehen">⟲</button><button class="btn" data-rot="1" title="nach rechts drehen">⟳</button><button class="btn" data-tilt="1" title="von oben">⤒</button><button class="btn" data-tilt="-1" title="von unten">⤓</button><button class="btn" data-zoom="1" title="näher">＋</button><button class="btn" data-zoom="-1" title="weiter weg">－</button><button class="btn" id="skundo">↶ Zurück</button><button class="btn" id="skredo">↷ Vor</button></div></div>
@@ -1078,10 +1078,25 @@ function verInfo() { const el = document.getElementById('vinfo'); if (!el) retur
   if (NEWER_WORLD) parts.push(`<div style="color:#ffb4a8">Diese Welt ist aus Version ${esc(NEWER_WORLD)}. In dieser älteren Version wird nichts gespeichert, damit nichts kaputtgeht. Nimm die neueste Version.</div>`);
   const show = () => { el.innerHTML = parts.join(''); el.style.display = parts.length ? '' : 'none'; };
   if (!SITE) return show();
-  const onV = /\/v\/[^/]+\/[^/]*$/.test(location.pathname); parts.push(`<a href="${SITE}versionen.html" style="color:#ffc21a">Alle Versionen</a>`); show();
+  const onV = /\/v\/[^/]+\/[^/]*$/.test(location.pathname); parts.push(`<button class="btn" id="vpickb" style="margin-top:4px">🔀 Version wechseln</button>`); show(); el.onclick = e => { if (e.target.closest('#vpickb')) vPick(); }; if (location.hash === '#versionen') vPick();
   fetch(SITE + 'version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t || '').trim(); if (!/^\d+\.\d+\.\d+$/.test(v)) return;
     if (verCmp(v, GAME_VER) > 0) parts.unshift(onV ? `<div style="color:#cbbfa9">Das ist eine ältere Version. Die neueste ist ${v}: <a href="${SITE}" style="color:#ffc21a">zur neuesten</a></div>` : `<div style="color:#8fe08f">Es gibt eine neue Version (${v}). <a href="${SITE}?v=${v}" style="color:#ffc21a">Jetzt neu laden</a></div>`);
     show(); }).catch(() => { }); }
+function vPick() { /* alle Versionen auf einer Seite: wählen = dort spielen, zurück geht über den Knopf oben bzw. hier */
+  let d = document.getElementById('vpick'); if (!d) { d = document.createElement('div'); d.id = 'vpick'; d.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(20,16,12,.97);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:16px;box-sizing:border-box'; document.body.appendChild(d); }
+  d.innerHTML = '<div style="max-width:720px;width:100%;color:#eee3cf">Lädt …</div>'; d.style.display = 'flex';
+  d.onclick = e => { const b = e.target.closest('[data-vx]'); if (b) { d.style.display = 'none'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; } const k = e.target.closest('[data-vdel]'); if (k) { let n = 0; try { for (const key of Object.keys(localStorage)) if (key.startsWith('werkstatt_alt')) { localStorage.removeItem(key); n++; } } catch (_) { } k.textContent = n ? 'Gelöscht.' : 'Da war nichts.'; } };
+  fetch(SITE + 'versionen.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(J => {
+    const row = (l, r) => `<div style="display:flex;gap:10px;align-items:center;background:#3a332b;border-radius:10px;padding:8px 12px;margin:6px 0"><div style="flex:1">${l}</div>${r}</div>`, onV = /\/v\/[^/]+\/[^/]*$/.test(location.pathname);
+    let h = `<div style="max-width:720px;width:100%;color:#eee3cf"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:6px 0;color:#ffc21a">Version wechseln</h2><button class="btn y" data-vx="1">Schließen</button></div>`;
+    h += `<p style="color:#cbbfa9;font-size:14px">Du spielst gerade Version ${esc(GAME_VER)}. Tipp auf eine andere, um sie zu spielen. Aus jeder Version kommst du mit dem Knopf oben wieder zur neuesten.</p><p style="color:#cbbfa9;font-size:14px">Versionen vor 1.39.0 haben <b>eigene Spielstände</b>: Deine Welten von hier siehst du dort nicht, und sie können dort auch nicht kaputtgehen.</p>`;
+    for (const x of J.web || []) { const cur = x.v === GAME_VER, newest = x.v === J.neueste, href = newest ? SITE : SITE + 'v/' + x.v + '/';
+      h += row(`<b>Version ${esc(x.v)}</b>${newest ? ' <span style="background:#3fae4a;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px">neueste</span>' : ''}${x.alt ? ' <span style="color:#a89c86;font-size:12px">eigene Spielstände</span>' : ''} <span style="color:#a89c86;font-size:12px">${esc((x.d || '').split('-').reverse().join('.'))}</span><br><small style="color:#cbbfa9">${esc(x.t || '')}</small>`, cur ? '<span style="color:#8fe08f">läuft gerade</span>' : `<a class="btn y" href="${href}" style="text-decoration:none">Spielen</a>`); }
+    h += `<h3 style="color:#ffc21a;margin-top:16px">Die ersten Versionen in Python</h3><p style="color:#cbbfa9;font-size:14px">Die laufen nicht im Browser und nicht auf dem Tablet, nur am PC mit Python. Herunterladen, auspacken und die Startdatei (.bat) doppelklicken, bei der 2D-Version die .py-Datei. Die Startdateien installieren das Nötige beim ersten Start selbst.</p>`;
+    for (const x of J.python || []) h += row(`<b>${esc(x.n)}</b><br><small style="color:#cbbfa9">${esc(x.t || '')}</small>`, `<a class="btn" href="${SITE + x.zip}" download style="text-decoration:none">Download</a>`);
+    h += `<h3 style="color:#ffc21a;margin-top:16px">Platz schaffen</h3>` + row('Spielstände der alten Versionen (vor 1.39.0) löschen. Deine Welten in den neuen Versionen bleiben.', '<button class="btn" data-vdel="1">Löschen</button>') + '</div>';
+    d.innerHTML = h; }).catch(() => { d.innerHTML = '<div style="color:#eee3cf;max-width:720px">Die Liste der Versionen konnte nicht geladen werden. Bist du online? <button class="btn y" data-vx="1">Schließen</button></div>'; });
+}
 setTimeout(verInfo, 300);
 S.inv = (S.inv || []).map(x => x && Array.isArray(x) && info(x[0]) ? x : null); while (S.inv.length < 40) S.inv.push(null);
 S.opt = Object.assign({ look: 1, lookY: 1, invY: false, turnS: 1, fov: 75, hands: true, gizmo: 'anbauen', quick: [], hideKeys: false, vvol: 1, svol: .7 }, S.opt || {});

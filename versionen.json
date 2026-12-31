@@ -1,0 +1,382 @@
+{
+"neueste": "1.40.0",
+"web": [
+{
+"v": "1.40.0",
+"d": "2026-12-31",
+"t": "Version wechseln im Spiel, alle Versionen ab 1.0.0 mit eigenen Spielständen, Python-Versionen als Download",
+"alt": false
+},
+{
+"v": "1.39.0",
+"d": "2026-12-31",
+"t": "eigene Adresse je Version, Hinweis auf neue Version, Schutz für Welten und Mitspielen mit verschiedenen Versionen",
+"alt": false
+},
+{
+"v": "1.38.0",
+"d": "2026-12-31",
+"t": "Schaufel zum Graben, Erde zum Zuschütten, Kreativ-Abbauen 1 Sekunde, Abbauen nur mit Festem",
+"alt": true
+},
+{
+"v": "1.37.0",
+"d": "2026-12-31",
+"t": "Teleporter-Erlaubnis je Spieler, Wegpunkte teilen mit Sichtbarkeit, Ich hänge fest",
+"alt": true
+},
+{
+"v": "1.36.0",
+"d": "2026-12-29",
+"t": "Karte zweispaltig mit Suche, Lenkstange, runde und genaue Hitboxen",
+"alt": true
+},
+{
+"v": "1.35.0",
+"d": "2026-12-29",
+"t": "Karte zeigt Raster, Streifen und Gebautes überall, Wegpunkte setzen und bearbeiten",
+"alt": true
+},
+{
+"v": "1.34.0",
+"d": "2026-12-29",
+"t": "Karte auf M, erkundete Gegend bleibt sichtbar, Teleporter suchen, Mitspieler als Pfeil",
+"alt": true
+},
+{
+"v": "1.33.1",
+"d": "2026-12-25",
+"t": "Tutorial-Schritte für die neuen Sachen, unwichtige raus, weiter 150",
+"alt": true
+},
+{
+"v": "1.33.0",
+"d": "2026-12-25",
+"t": "Zurück-Taste Z nimmt den letzten Schritt zurück",
+"alt": true
+},
+{
+"v": "1.32.1",
+"d": "2026-12-25",
+"t": "Lochsäge sägt über mehrere Bretter nebeneinander",
+"alt": true
+},
+{
+"v": "1.32.0",
+"d": "2026-12-25",
+"t": "Kreativ sofort sägen und abbauen, Lenkgelenk, Holzkiste, Ablage unter der Werkbank, kein Flackern, Zollstock, Lochsäge",
+"alt": true
+},
+{
+"v": "1.31.0",
+"d": "2026-12-25",
+"t": "Welt-Reiter zuerst, Kreativ mit besten Sachen ohne Stapel, Rad an Motor, rollende Räder, Batterie aufladen",
+"alt": true
+},
+{
+"v": "1.30.0",
+"d": "2026-12-25",
+"t": "Werkbank Nochmal schneiden, Schrauber löst nur das angezielte Teil",
+"alt": true
+},
+{
+"v": "1.29.0",
+"d": "2026-12-25",
+"t": "Auseinanderschrauben, Tutorial mit 150 Schritten, Skins sichern, Esc = Spielmenü",
+"alt": true
+},
+{
+"v": "1.28.0",
+"d": "2026-12-25",
+"t": "Welten als Datei oder Text speichern und wieder laden",
+"alt": true
+},
+{
+"v": "1.27.1",
+"d": "2026-12-25",
+"t": "Spiel heißt jetzt Easy Build",
+"alt": true
+},
+{
+"v": "1.27.0",
+"d": "2026-12-25",
+"t": "Selbst gebaute Fahrzeuge fahren, Motor, Batterie und Rad frei setzbar",
+"alt": true
+},
+{
+"v": "1.26.0",
+"d": "2026-12-25",
+"t": "Stahlträger in I-Form, Zahnrad auf die Motorwelle, ineinandergreifende Zahnräder, Sitz und Lenkrad",
+"alt": true
+},
+{
+"v": "1.25.0",
+"d": "2026-12-25",
+"t": "Hitboxen nach Form, Zahnräder frei setzbar, Raster nach unten und ausschaltbar, Kurzbefehle für Items und Einstellungen",
+"alt": true
+},
+{
+"v": "1.24.1",
+"d": "2026-12-25",
+"t": "Bauvorschläge auch für Fenster und Blöcke",
+"alt": true
+},
+{
+"v": "1.24.0",
+"d": "2026-12-25",
+"t": "Glasbausteine groß und verbunden, Bauvorschläge, Pfeile bei Metall, Baugerüst",
+"alt": true
+},
+{
+"v": "1.23.0",
+"d": "2026-12-25",
+"t": "Abbauen repariert, Pfeile nur bei Holz, größere Glasbausteine, alles anpassbar, eigene Kurzbefehle",
+"alt": true
+},
+{
+"v": "1.22.1",
+"d": "2026-12-25",
+"t": "Handy geht auf dem Tablet nicht mehr sofort wieder zu",
+"alt": true
+},
+{
+"v": "1.22.0",
+"d": "2026-12-25",
+"t": "Rennen doppelt so schnell, Teleporter aus dem Shop, Karte frei ziehen",
+"alt": true
+},
+{
+"v": "1.21.0",
+"d": "2026-12-25",
+"t": "Rennen dreimal so schnell, Geräusche, Minimap, Karte und Wegpunkte",
+"alt": true
+},
+{
+"v": "1.20.0",
+"d": "2026-12-24",
+"t": "Stromsäulen entfernt, alte Steckdosen-Kabel an Solarpanels",
+"alt": true
+},
+{
+"v": "1.19.0",
+"d": "2026-12-24",
+"t": "Steuerung bearbeiten und Farbe ändern, Knopf-Formen",
+"alt": true
+},
+{
+"v": "1.18.0",
+"d": "2026-12-24",
+"t": "Knöpfe und Leiste verschieben, Größe und Farben ändern",
+"alt": true
+},
+{
+"v": "1.17.0",
+"d": "2026-12-24",
+"t": "Hand-Knopf weg, aufs Bild tippen, Springen unten rechts",
+"alt": true
+},
+{
+"v": "1.16.0",
+"d": "2026-12-24",
+"t": "Teleportieren, keine Säulen und keine Decke, Touch-Knöpfe getauscht",
+"alt": true
+},
+{
+"v": "1.15.2",
+"d": "2026-12-24",
+"t": "Laufen im Mehrspieler repariert, Rennen-Knopf für Touch",
+"alt": true
+},
+{
+"v": "1.15.1",
+"d": "2026-12-24",
+"t": "Mitspieler-Figur schaut richtig herum, Rennen mit zweimal W",
+"alt": true
+},
+{
+"v": "1.15.0",
+"d": "2026-12-24",
+"t": "Direkte Verbindung zwischen Browsern und Sprachchat",
+"alt": true
+},
+{
+"v": "1.14.0",
+"d": "2026-12-24",
+"t": "Spielmenü, Einstellungen im Menü, Vor im Skin-Editor",
+"alt": true
+},
+{
+"v": "1.13.4",
+"d": "2026-12-24",
+"t": "Schicht 2 und Datei laden aus dem Skin-Editor entfernt",
+"alt": true
+},
+{
+"v": "1.13.3",
+"d": "2026-12-24",
+"t": "Fehleranzeige und Zähler im Skin-Editor",
+"alt": true
+},
+{
+"v": "1.13.2",
+"d": "2026-12-24",
+"t": "Schicht 2 deutlicher, Anzeige der gewählten Schicht",
+"alt": true
+},
+{
+"v": "1.13.1",
+"d": "2026-12-24",
+"t": "Schicht 2 als schwebende 3D-Pixel",
+"alt": true
+},
+{
+"v": "1.13.0",
+"d": "2026-12-24",
+"t": "Eigene Bilder auf den Skin malen",
+"alt": true
+},
+{
+"v": "1.12.3",
+"d": "2026-12-24",
+"t": "Schicht 2 des Skins schwebt über Schicht 1",
+"alt": true
+},
+{
+"v": "1.12.2",
+"d": "2026-12-24",
+"t": "Skin-Editor auf Tablet und Handy",
+"alt": true
+},
+{
+"v": "1.12.1",
+"d": "2026-12-24",
+"t": "Spiel für Besucher ohne Anmeldung",
+"alt": true
+},
+{
+"v": "1.12.0",
+"d": "2026-12-24",
+"t": "Skin in 3D mit zweiter Schicht, Minecraft-Skins",
+"alt": true
+},
+{
+"v": "1.11.0",
+"d": "2026-12-24",
+"t": "Mehrspieler, Name und Skin",
+"alt": true
+},
+{
+"v": "1.10.0",
+"d": "2026-12-24",
+"t": "mehrere Welten mit Karriere und Kreativ",
+"alt": true
+},
+{
+"v": "1.9.1",
+"d": "2026-12-24",
+"t": "Farbeimer 150 m², Eintauchen nimmt 10 %",
+"alt": true
+},
+{
+"v": "1.9.0",
+"d": "2026-12-24",
+"t": "Farbeimer zum Eintauchen, Farbe geht aus",
+"alt": true
+},
+{
+"v": "1.8.1",
+"d": "2026-12-24",
+"t": "Farbe bleibt beim Abbauen, Striche enden am Rand",
+"alt": true
+},
+{
+"v": "1.8.0",
+"d": "2026-12-24",
+"t": "Malen mit Pinsel, Farbrolle und Radierpinsel",
+"alt": true
+},
+{
+"v": "1.7.1",
+"d": "2026-12-24",
+"t": "Mauerziegel größer und wie ein Ziegelstein",
+"alt": true
+},
+{
+"v": "1.7.0",
+"d": "2026-12-24",
+"t": "großer Mauerziegel",
+"alt": true
+},
+{
+"v": "1.6.1",
+"d": "2026-12-24",
+"t": "Maschinen und Elektroteile in echter Größe",
+"alt": true
+},
+{
+"v": "1.6.0",
+"d": "2026-12-24",
+"t": "Größen wie im echten Leben",
+"alt": true
+},
+{
+"v": "1.5.0",
+"d": "2026-12-24",
+"t": "Steine in echter Größe, Hitboxen nach Form",
+"alt": true
+},
+{
+"v": "1.4.1",
+"d": "2026-12-24",
+"t": "Werkbank-Menü aufgeräumt, Brett größer",
+"alt": true
+},
+{
+"v": "1.4.0",
+"d": "2026-12-24",
+"t": "Formen, Zoom und Raster beim Anzeichnen",
+"alt": true
+},
+{
+"v": "1.3.0",
+"d": "2026-12-24",
+"t": "Löcher mitten aus dem Brett sägen",
+"alt": true
+},
+{
+"v": "1.2.0",
+"d": "2026-12-24",
+"t": "Rund machen erkennt Formen",
+"alt": true
+},
+{
+"v": "1.1.0",
+"d": "2026-12-24",
+"t": "Rund machen glättet gezeichnete Linien",
+"alt": true
+},
+{
+"v": "1.0.0",
+"d": "2026-12-19",
+"t": "Erste Version mit Versionsnummer",
+"alt": true
+}
+],
+"python": [
+{
+"n": "Python 3D (Ego-Sicht, werkstatt_ego.py)",
+"zip": "python/werkstatt-ego.zip",
+"t": "Ego-Sicht mit Ursina, Vorläufer der Browser-Version"
+},
+{
+"n": "Python 3D (von schräg oben, werkstatt3d.py)",
+"zip": "python/werkstatt-3d.zip",
+"t": "Iso-Ansicht mit Pygame"
+},
+{
+"n": "Python 2D (die allererste, werkstatt.py)",
+"zip": "python/werkstatt-2d.zip",
+"t": "Fenster mit Knöpfen (Tkinter)"
+}
+]
+}
